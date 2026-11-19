@@ -1,8 +1,8 @@
 packages:
+  # apps/shop is only a dev-script wrapper here; Medusa and the storefront live one level down in
+  # their own pnpm root and lockfile, since Medusa's peers (React 18, @opentelemetry/api) would
+  # otherwise flip next, vitest and better-auth onto other variants.
   - 'apps/*'
-  # Medusa resolves its own peers (React 18, @opentelemetry/api), which would otherwise flip
-  # next, vitest and better-auth onto other variants, so it keeps its own lockfile.
-  - '!apps/shop'
   - 'packages/*'
 
 onlyBuiltDependencies:

@@ -1,0 +1,8 @@
+{
+  "name": "@ihp/shop",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm install --frozen-lockfile --prefer-offline && pnpm --recursive --parallel run dev"
+  }
+}

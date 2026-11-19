@@ -70,7 +70,9 @@
         "TURNSTILE_*",
         "PUBLIC_TURNSTILE_SITE_KEY",
         "CONTACT_INBOX",
-        "SHOP_*"
+        "SHOP_*",
+        "MEDUSA_BACKEND_URL",
+        "REVALIDATE_SECRET"
       ]
     },
     "lint": {
