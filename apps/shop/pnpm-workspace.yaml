@@ -1,7 +1,9 @@
 # Its own pnpm root, outside the repo workspace (see the root pnpm-workspace.yaml).
 packages:
-  - .
+  - backend
+  - storefront
 
 onlyBuiltDependencies:
   - '@swc/core'
   - msgpackr-extract
+  - sharp
