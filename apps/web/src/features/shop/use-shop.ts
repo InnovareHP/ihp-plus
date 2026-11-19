@@ -1,0 +1,81 @@
+'use client'
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
+import { track } from '@/lib/analytics'
+import { announceSuccess } from '@/lib/announce'
+import { shopProductRoute } from '@/lib/routes'
+import {
+  createShopProduct,
+  listShopCategories,
+  listShopProducts,
+  updateShopProduct,
+  uploadShopImages,
+} from './actions'
+import { shopEvents } from './events'
+import { shopKeys } from './query-keys'
+import type { ProductFormInput } from './schema'
+
+async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
+  const settled = await result
+  if (!settled.ok) throw new Error(settled.message)
+  return settled.data
+}
+
+export function useShopProducts() {
+  return useQuery({
+    queryKey: shopKeys.products(),
+    queryFn: () => unwrap(listShopProducts()),
+    staleTime: 30 * 1000,
+  })
+}
+
+export function useShopCategories() {
+  return useQuery({
+    queryKey: shopKeys.categories(),
+    queryFn: () => unwrap(listShopCategories()),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+export interface SaveProductVariables {
+  values: ProductFormInput
+  newImages: File[]
+}
+
+// Not optimistic: Medusa builds the variants and hands out the id, and the form page shows the
+// result rather than a list row, so there is no cached value to move ahead of the server.
+export function useSaveProduct(productId?: string) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const failed = productId ? shopEvents.productSaveFailed : shopEvents.productCreateFailed
+
+  return useMutation({
+    mutationFn: async ({ values, newImages }: SaveProductVariables) => {
+      const formData = new FormData()
+      newImages.forEach((file) => formData.append('images', file))
+      const uploaded = newImages.length ? await unwrap(uploadShopImages(formData)) : []
+      const input = { ...values, images: [...(values.images ?? []), ...uploaded] }
+      const { id } = await unwrap(
+        productId ? updateShopProduct(productId, input) : createShopProduct(input),
+      )
+      return { id, images: input.images }
+    },
+    onMutate: () => {
+      if (!productId) track(shopEvents.productCreateStarted)
+    },
+    onSuccess: ({ id }) => {
+      if (productId) {
+        track(shopEvents.productSaved, { productId: id })
+        announceSuccess('Product saved. The shop shows the new prices now.')
+        router.refresh()
+      } else {
+        track(shopEvents.productCreated, { productId: id })
+        router.push(shopProductRoute(id))
+      }
+    },
+    // The form shows the reason above its fields, so there is no toast here.
+    onError: (error: Error) => track(failed, { reason: error.message }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.products() }),
+  })
+}

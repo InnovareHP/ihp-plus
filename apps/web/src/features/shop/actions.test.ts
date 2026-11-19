@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { EMPTY_PRODUCT } from './schema'
+
+const guard = vi.hoisted(() => ({
+  requireOnboarded: vi.fn(async () => ({ user: { id: 'user-1' }, profile: {} })),
+  membershipOf: vi.fn(() => ({ organizationId: 'org-1' })),
+  canManageOrganization: vi.fn(() => true),
+}))
+const config = vi.hoisted(() => ({ isShopConfigured: vi.fn(() => true) }))
+const service = vi.hoisted(() => ({
+  ChoicesChangedError: class extends Error {},
+  createProduct: vi.fn(async () => ({ id: 'prod_new' })),
+  updateProduct: vi.fn(async () => ({ id: 'prod_1' })),
+  listProducts: vi.fn(async () => []),
+  listCategories: vi.fn(async () => []),
+  uploadImages: vi.fn(async () => [{ url: 'http://shop.test/a.png' }]),
+}))
+
+vi.mock('@/lib/auth-guard', () => guard)
+vi.mock('@/lib/shop', () => config)
+vi.mock('./service', () => service)
+
+const { createShopProduct, listShopProducts, updateShopProduct, uploadShopImages } =
+  await import('./actions')
+
+const VALID = {
+  ...EMPTY_PRODUCT,
+  title: 'Business cards',
+  tiers: [{ min: 100, max: 1000, unitPrice: 0.5 }],
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  guard.canManageOrganization.mockReturnValue(true)
+  config.isShopConfigured.mockReturnValue(true)
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+describe('shop actions', () => {
+  it('creates a valid product', async () => {
+    await expect(createShopProduct(VALID)).resolves.toEqual({ ok: true, data: { id: 'prod_new' } })
+    expect(service.createProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Business cards' }),
+    )
+  })
+
+  it('refuses someone who cannot manage the organization before touching the shop', async () => {
+    guard.canManageOrganization.mockReturnValue(false)
+
+    await expect(createShopProduct(VALID)).resolves.toEqual({
+      ok: false,
+      message: 'Only admins can manage the shop.',
+    })
+    await expect(listShopProducts()).resolves.toMatchObject({ ok: false })
+    expect(service.createProduct).not.toHaveBeenCalled()
+    expect(service.listProducts).not.toHaveBeenCalled()
+  })
+
+  it('says how to connect the shop when the portal has no key', async () => {
+    config.isShopConfigured.mockReturnValue(false)
+
+    const result = await listShopProducts()
+
+    expect(result).toMatchObject({ ok: false })
+    expect(!result.ok && result.message).toMatch(/SHOP_SECRET_KEY/)
+  })
+
+  it('rejects invalid input without calling the shop', async () => {
+    await expect(createShopProduct({ ...VALID, title: ' ' })).resolves.toEqual({
+      ok: false,
+      message: 'Check the highlighted fields and try again.',
+    })
+    expect(service.createProduct).not.toHaveBeenCalled()
+  })
+
+  it('turns a shop failure into a plain sentence', async () => {
+    service.updateProduct.mockRejectedValueOnce(new Error('ECONNREFUSED 127.0.0.1:9100'))
+
+    await expect(updateShopProduct('prod_1', VALID)).resolves.toEqual({
+      ok: false,
+      message: 'Could not save the product in the shop.',
+    })
+  })
+
+  it('passes on which choice no longer matches the product', async () => {
+    service.updateProduct.mockRejectedValueOnce(
+      new service.ChoicesChangedError('“Linen” is not one of this product’s choices.'),
+    )
+
+    await expect(updateShopProduct('prod_1', VALID)).resolves.toEqual({
+      ok: false,
+      message: '“Linen” is not one of this product’s choices.',
+    })
+  })
+
+  it('reports a product deleted in the meantime', async () => {
+    service.updateProduct.mockResolvedValueOnce(undefined as never)
+
+    await expect(updateShopProduct('prod_gone', VALID)).resolves.toEqual({
+      ok: false,
+      message: 'That product no longer exists in the shop.',
+    })
+  })
+})
+
+describe('uploadShopImages', () => {
+  function formWith(...files: File[]) {
+    const form = new FormData()
+    files.forEach((file) => form.append('images', file))
+    return form
+  }
+
+  it('uploads images', async () => {
+    const png = new File(['png'], 'front.png', { type: 'image/png' })
+
+    await expect(uploadShopImages(formWith(png))).resolves.toEqual({
+      ok: true,
+      data: [{ url: 'http://shop.test/a.png' }],
+    })
+  })
+
+  it('refuses a file that is not an image', async () => {
+    const pdf = new File(['%PDF'], 'proof.pdf', { type: 'application/pdf' })
+
+    const result = await uploadShopImages(formWith(pdf))
+
+    expect(result).toEqual({
+      ok: false,
+      message: '“proof.pdf” must be a PNG, JPEG or WebP under 8 MB.',
+    })
+    expect(service.uploadImages).not.toHaveBeenCalled()
+  })
+})

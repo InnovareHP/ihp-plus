@@ -173,6 +173,25 @@ export default async function setupStore({ container }: ExecArgs) {
           title: 'Business cards',
           handle: 'business-cards',
           description: 'Sample product: replace its prices before launch.',
+          // The portal's own record of these prices, so its editor reopens them with Gloss's extra.
+          metadata: {
+            ihp_pricing: {
+              options: [
+                {
+                  name: 'Paper',
+                  values: [
+                    { label: 'Matte', extra: 0 },
+                    { label: 'Gloss', extra: 0.1 },
+                  ],
+                },
+              ],
+              tiers: [
+                { min: 100, max: 249, unitPrice: 0.5 },
+                { min: 250, max: 499, unitPrice: 0.4 },
+                { min: 500, max: 1000, unitPrice: 0.3 },
+              ],
+            },
+          },
           status: ProductStatus.PUBLISHED,
           category_ids: [categories.find((c) => c.name === 'Business cards')!.id],
           shipping_profile_id: shippingProfile.id,

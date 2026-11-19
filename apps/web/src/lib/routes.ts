@@ -34,6 +34,7 @@ export const routes = {
   careers: '/careers',
   organization: '/organization',
   folderAccess: '/folder-access',
+  shop: '/shop',
   settings: '/settings',
   login: '/login',
   forgotPassword: '/forgot-password',
@@ -96,6 +97,12 @@ export function safeNextRoute(value: string | null, fallback: string = routes.da
 /** One post on the board, with its replies open: what a mention email links to. */
 export function bulletinPostRoute(postId: string) {
   return `${routes.bulletin}?post=${encodeURIComponent(postId)}`
+}
+
+export const NEW_SHOP_PRODUCT_ROUTE = '/shop/new'
+
+export function shopProductRoute(productId: string) {
+  return `/shop/${encodeURIComponent(productId)}`
 }
 
 export function newRequestRoute(formId: string) {

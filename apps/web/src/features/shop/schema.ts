@@ -1,0 +1,185 @@
+import { z } from 'zod'
+
+export const PRODUCT_STATUSES = ['draft', 'published'] as const
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number]
+
+export const PRODUCT_STATUS_LABELS: Record<ProductStatus, string> = {
+  draft: 'Draft — hidden from the shop',
+  published: 'Published — on sale',
+}
+
+export const MAX_OPTIONS = 3
+// Medusa makes one variant per combination of choices, so the product of choice counts is capped.
+export const MAX_VARIANTS = 100
+export const MAX_IMAGES = 6
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
+
+const money = z
+  .number({ error: 'Enter an amount in dollars' })
+  .min(0, 'An amount cannot be negative')
+  .max(100_000, 'That is more than any product here costs')
+
+export const optionValueSchema = z.object({
+  label: z.string().trim().min(1, 'Name this choice').max(60, 'Keep it under 60 characters'),
+  extra: money,
+})
+
+export const productOptionSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Name the option, e.g. Paper')
+    .max(40, 'Keep it under 40 characters'),
+  values: z
+    .array(optionValueSchema)
+    .min(1, 'Add at least one choice')
+    .max(20, 'At most 20 choices'),
+})
+
+export const priceTierSchema = z.object({
+  min: z.number({ error: 'Enter a quantity' }).int('Whole units only').min(1, 'At least 1'),
+  max: z.number({ error: 'Enter a quantity' }).int('Whole units only').min(1, 'At least 1'),
+  unitPrice: money.refine((value) => value > 0, 'A band needs a price above zero'),
+})
+
+const productFields = z.object({
+  title: z.string().trim().min(1, 'Name the product').max(120, 'Keep it under 120 characters'),
+  description: z.string().trim().max(2000, 'Keep it under 2,000 characters'),
+  status: z.enum(PRODUCT_STATUSES),
+  // Empty means no category.
+  categoryId: z.string(),
+  options: z.array(productOptionSchema).max(MAX_OPTIONS, `At most ${MAX_OPTIONS} options`),
+  tiers: z
+    .array(priceTierSchema)
+    .min(1, 'Add at least one quantity band')
+    .max(10, 'At most 10 bands'),
+  images: z.array(z.object({ url: z.url() })).max(MAX_IMAGES, `At most ${MAX_IMAGES} images`),
+})
+
+function checkProduct(product: z.output<typeof productFields>, ctx: z.RefinementCtx) {
+  product.tiers.forEach((tier, index) => {
+    if (tier.max < tier.min) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tiers', index, 'max'],
+        message: 'Must be at least the band’s minimum',
+      })
+    }
+    const previous = product.tiers[index - 1]
+    if (previous && tier.min !== previous.max + 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tiers', index, 'min'],
+        message: `Must start at ${previous.max + 1}, right after the band above`,
+      })
+    }
+  })
+
+  const names = product.options.map((option) => option.name.toLowerCase())
+  product.options.forEach((option, index) => {
+    if (names.indexOf(option.name.toLowerCase()) !== index) {
+      ctx.addIssue({ code: 'custom', path: ['options', index, 'name'], message: 'Already used' })
+    }
+    const labels = option.values.map((value) => value.label.toLowerCase())
+    option.values.forEach((value, valueIndex) => {
+      if (labels.indexOf(value.label.toLowerCase()) !== valueIndex) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['options', index, 'values', valueIndex, 'label'],
+          message: 'Already a choice',
+        })
+      }
+    })
+  })
+
+  const variants = product.options.reduce((count, option) => count * option.values.length, 1)
+  if (variants > MAX_VARIANTS) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['options'],
+      message: `These choices make ${variants} combinations; keep it to ${MAX_VARIANTS}.`,
+    })
+  }
+}
+
+export const productFormSchema = productFields.superRefine(checkProduct)
+
+// The form also holds files picked but not yet uploaded; the server action only sees URLs.
+export const productEditorSchema = productFields
+  .extend({ newImages: z.array(z.instanceof(File)) })
+  .superRefine((product, ctx) => {
+    checkProduct(product, ctx)
+    if (product.images.length + product.newImages.length > MAX_IMAGES) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['newImages'],
+        message: `A product can have at most ${MAX_IMAGES} images; remove some first.`,
+      })
+    }
+    const wrong = product.newImages.find(
+      (file) =>
+        !(IMAGE_TYPES as readonly string[]).includes(file.type) || file.size > MAX_IMAGE_BYTES,
+    )
+    if (wrong) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['newImages'],
+        message: `“${wrong.name}” must be a PNG, JPEG or WebP under 8 MB.`,
+      })
+    }
+  })
+
+export type ProductEditorInput = z.input<typeof productEditorSchema>
+export type ProductEditorValues = z.output<typeof productEditorSchema>
+
+export type ProductFormInput = z.input<typeof productFormSchema>
+export type ProductFormValues = z.output<typeof productFormSchema>
+export type ProductOption = z.output<typeof productOptionSchema>
+export type PriceTier = z.output<typeof priceTierSchema>
+
+// What the form keeps on the Medusa product, so editing reopens exactly what was typed.
+export const pricingMetadataSchema = z.object({
+  options: z.array(productOptionSchema),
+  tiers: z.array(priceTierSchema),
+})
+export type PricingMetadata = z.output<typeof pricingMetadataSchema>
+
+export const EMPTY_PRODUCT: ProductFormInput = {
+  title: '',
+  description: '',
+  status: 'draft',
+  categoryId: '',
+  options: [],
+  // The print shop's own bands: under 100 cannot be ordered and over 1,000 is a quote.
+  tiers: [
+    { min: 100, max: 249, unitPrice: 0 },
+    { min: 250, max: 499, unitPrice: 0 },
+    { min: 500, max: 1000, unitPrice: 0 },
+  ],
+  images: [],
+}
+
+export interface ProductRow {
+  id: string
+  title: string
+  status: ProductStatus | 'proposed' | 'rejected'
+  category: string | null
+  variantCount: number
+  /** The first band's unit price before any option's extra, when the portal priced it. */
+  fromPrice: number | null
+  thumbnail: string | null
+  updatedAt: string
+}
+
+export interface ProductDetail {
+  id: string
+  values: ProductFormInput
+  /** False for a product the portal did not price, whose bands were read off its first variant. */
+  pricedInPortal: boolean
+}
+
+export interface CategoryOption {
+  id: string
+  name: string
+}

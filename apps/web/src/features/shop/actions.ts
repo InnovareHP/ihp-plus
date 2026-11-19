@@ -1,0 +1,86 @@
+'use server'
+
+import { canManageOrganization, membershipOf, requireOnboarded } from '@/lib/auth-guard'
+import { isShopConfigured } from '@/lib/shop'
+import {
+  IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGES,
+  productFormSchema,
+  type CategoryOption,
+  type ProductFormInput,
+  type ProductRow,
+} from './schema'
+import {
+  ChoicesChangedError,
+  createProduct,
+  listCategories,
+  listProducts,
+  updateProduct,
+  uploadImages,
+} from './service'
+
+export type Result<T> = { ok: true; data: T } | { ok: false; message: string }
+
+const NOT_ADMIN = 'Only admins can manage the shop.'
+const NOT_CONNECTED =
+  'The shop is not connected — set SHOP_URL and SHOP_SECRET_KEY on the portal, then try again.'
+const UNREACHABLE = 'Could not reach the shop. Check that it is running, then try again.'
+const INVALID = 'Check the highlighted fields and try again.'
+const GONE = 'That product no longer exists in the shop.'
+
+// Medusa's answer is only ever logged; the admin sees a plain sentence.
+async function guarded<T>(work: () => Promise<T>, failure = UNREACHABLE): Promise<Result<T>> {
+  const { profile } = await requireOnboarded()
+  if (!canManageOrganization(membershipOf(profile))) return { ok: false, message: NOT_ADMIN }
+  if (!isShopConfigured()) return { ok: false, message: NOT_CONNECTED }
+  try {
+    return { ok: true, data: await work() }
+  } catch (error) {
+    if (error instanceof ChoicesChangedError) return { ok: false, message: error.message }
+    console.error('[shop]', error)
+    return { ok: false, message: failure }
+  }
+}
+
+export async function listShopProducts(): Promise<Result<ProductRow[]>> {
+  return guarded(listProducts)
+}
+
+export async function listShopCategories(): Promise<Result<CategoryOption[]>> {
+  return guarded(listCategories)
+}
+
+export async function createShopProduct(input: ProductFormInput): Promise<Result<{ id: string }>> {
+  const parsed = productFormSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  return guarded(() => createProduct(parsed.data), 'Could not create the product in the shop.')
+}
+
+export async function updateShopProduct(
+  productId: string,
+  input: ProductFormInput,
+): Promise<Result<{ id: string }>> {
+  const parsed = productFormSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  const result = await guarded(
+    () => updateProduct(productId, parsed.data),
+    'Could not save the product in the shop.',
+  )
+  if (result.ok && !result.data) return { ok: false, message: GONE }
+  return result as Result<{ id: string }>
+}
+
+export async function uploadShopImages(formData: FormData): Promise<Result<{ url: string }[]>> {
+  const files = formData.getAll('images').filter((value): value is File => value instanceof File)
+  if (files.length === 0) return { ok: true, data: [] }
+  if (files.length > MAX_IMAGES) return { ok: false, message: `Add at most ${MAX_IMAGES} images.` }
+  const wrong = files.find(
+    (file) =>
+      !(IMAGE_TYPES as readonly string[]).includes(file.type) || file.size > MAX_IMAGE_BYTES,
+  )
+  if (wrong) {
+    return { ok: false, message: `“${wrong.name}” must be a PNG, JPEG or WebP under 8 MB.` }
+  }
+  return guarded(() => uploadImages(files), 'Could not upload the images to the shop.')
+}

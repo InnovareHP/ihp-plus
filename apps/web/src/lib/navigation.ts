@@ -15,6 +15,7 @@ import {
   IconListCheck,
   IconSpeakerphone,
   IconShieldLock,
+  IconShoppingBag,
   IconWorldCheck,
   type Icon,
 } from '@tabler/icons-react'
@@ -279,6 +280,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         label: 'Contract drafts',
         description: 'Turn a proposal into a contract with the AI',
         icon: IconFileText,
+        manageOnly: true,
+      },
+      {
+        href: routes.shop,
+        label: 'Shop',
+        description: 'Print products and their prices in the online shop',
+        icon: IconShoppingBag,
         manageOnly: true,
       },
       {
