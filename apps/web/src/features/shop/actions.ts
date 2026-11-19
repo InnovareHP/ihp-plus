@@ -26,6 +26,8 @@ const NOT_ADMIN = 'Only admins can manage the shop.'
 const NOT_CONNECTED =
   'The shop is not connected — set SHOP_URL and SHOP_SECRET_KEY on the portal, then try again.'
 const UNREACHABLE = 'Could not reach the shop. Check that it is running, then try again.'
+const REJECTED_KEY =
+  'The shop rejected the portal’s key. Set SHOP_SECRET_KEY to the sk_… key from pnpm shop:portal-key (not the pk_… storefront key), then restart the portal.'
 const INVALID = 'Check the highlighted fields and try again.'
 const GONE = 'That product no longer exists in the shop.'
 
@@ -38,6 +40,7 @@ async function guarded<T>(work: () => Promise<T>, failure = UNREACHABLE): Promis
     return { ok: true, data: await work() }
   } catch (error) {
     if (error instanceof ChoicesChangedError) return { ok: false, message: error.message }
+    if ((error as { status?: number }).status === 401) return { ok: false, message: REJECTED_KEY }
     console.error('[shop]', error)
     return { ok: false, message: failure }
   }

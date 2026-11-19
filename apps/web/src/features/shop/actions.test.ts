@@ -82,6 +82,16 @@ describe('shop actions', () => {
     })
   })
 
+  it('says which key to set when the shop rejects the portal’s', async () => {
+    service.listProducts.mockRejectedValueOnce(
+      Object.assign(new Error('Unauthorized'), { status: 401 }),
+    )
+
+    const result = await listShopProducts()
+
+    expect(!result.ok && result.message).toMatch(/sk_… key from pnpm shop:portal-key/)
+  })
+
   it('passes on which choice no longer matches the product', async () => {
     service.updateProduct.mockRejectedValueOnce(
       new service.ChoicesChangedError('“Linen” is not one of this product’s choices.'),
