@@ -34,7 +34,8 @@
         "PORTAL_URL",
         "TURNSTILE_*",
         "PUBLIC_TURNSTILE_SITE_KEY",
-        "CONTACT_INBOX"
+        "CONTACT_INBOX",
+        "SHOP_*"
       ]
     },
     "dev": {
@@ -68,7 +69,8 @@
         "PORTAL_URL",
         "TURNSTILE_*",
         "PUBLIC_TURNSTILE_SITE_KEY",
-        "CONTACT_INBOX"
+        "CONTACT_INBOX",
+        "SHOP_*"
       ]
     },
     "lint": {
@@ -103,7 +105,8 @@
         "PORTAL_URL",
         "TURNSTILE_*",
         "PUBLIC_TURNSTILE_SITE_KEY",
-        "CONTACT_INBOX"
+        "CONTACT_INBOX",
+        "SHOP_*"
       ]
     },
     "typecheck": {

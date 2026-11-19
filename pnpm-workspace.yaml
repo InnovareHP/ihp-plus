@@ -1,10 +1,13 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - 'apps/*'
+  # Medusa resolves its own peers (React 18, @opentelemetry/api), which would otherwise flip
+  # next, vitest and better-auth onto other variants, so it keeps its own lockfile.
+  - '!apps/shop'
+  - 'packages/*'
 
 onlyBuiltDependencies:
-  - "@prisma/engines"
-  - "@tailwindcss/oxide"
+  - '@prisma/engines'
+  - '@tailwindcss/oxide'
   - esbuild
   - prisma
   - sharp

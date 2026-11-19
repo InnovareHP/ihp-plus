@@ -1,0 +1,7 @@
+# Its own pnpm root, outside the repo workspace (see the root pnpm-workspace.yaml).
+packages:
+  - .
+
+onlyBuiltDependencies:
+  - '@swc/core'
+  - msgpackr-extract
