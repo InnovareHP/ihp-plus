@@ -23,10 +23,12 @@ interface NumberFieldProps {
   label: string
   description: string
   error: string | undefined
-  money?: boolean
+  /** The currency sign for a price; a quantity has none. */
+  currency?: '$' | '₱'
 }
 
-function NumberField({ control, name, label, description, error, money }: NumberFieldProps) {
+function NumberField({ control, name, label, description, error, currency }: NumberFieldProps) {
+  const money = Boolean(currency)
   return (
     <Controller
       control={control}
@@ -40,7 +42,7 @@ function NumberField({ control, name, label, description, error, money }: Number
           onChange={(value) => field.onChange(typeof value === 'number' ? value : undefined)}
           label={label}
           description={description}
-          prefix={money ? '$' : undefined}
+          prefix={currency}
           min={money ? 0 : 1}
           decimalScale={money ? 4 : 0}
           allowDecimal={money}
@@ -65,7 +67,7 @@ export function PriceTiersField({ control, errors }: PriceTiersFieldProps) {
   function addBand() {
     const last = current?.at(-1)
     const start = last?.max ? last.max + 1 : 100
-    tiers.append({ min: start, max: start + 99, unitPrice: 0 })
+    tiers.append({ min: start, max: start + 99, unitPrice: 0, unitPricePhp: 0 })
   }
 
   return (
@@ -89,10 +91,18 @@ export function PriceTiersField({ control, errors }: PriceTiersFieldProps) {
           <NumberField
             control={control}
             name={`tiers.${index}.unitPrice`}
-            label="Price per unit"
+            label="Price per unit (USD)"
             description="Before option extras"
             error={errors.tiers?.[index]?.unitPrice?.message}
-            money
+            currency="$"
+          />
+          <NumberField
+            control={control}
+            name={`tiers.${index}.unitPricePhp`}
+            label="Price per unit (PHP)"
+            description="Before option extras"
+            error={errors.tiers?.[index]?.unitPricePhp?.message}
+            currency="₱"
           />
           <ActionIcon
             variant="subtle"

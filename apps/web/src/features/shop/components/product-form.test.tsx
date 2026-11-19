@@ -23,8 +23,14 @@ function setup(overrides: Partial<Parameters<typeof ProductForm>[0]> = {}) {
   return { ...view, onSave, user }
 }
 
-async function priceBands(user: ReturnType<typeof userEvent.setup>, prices: string[]) {
-  const inputs = screen.getAllByRole('textbox', { name: /price per unit/i })
+async function priceBands(
+  user: ReturnType<typeof userEvent.setup>,
+  currency: 'USD' | 'PHP',
+  prices: string[],
+) {
+  const inputs = screen.getAllByRole('textbox', {
+    name: new RegExp(`price per unit \\(${currency}`, 'i'),
+  })
   for (const [index, price] of prices.entries()) {
     const input = inputs[index] as HTMLElement
     await user.clear(input)
@@ -37,16 +43,20 @@ describe('ProductForm', () => {
     const { container, onSave, user } = setup()
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Business cards')
-    await priceBands(user, ['0.5', '0.4', '0.3'])
+    await priceBands(user, 'USD', ['0.5', '0.4', '0.3'])
+    await priceBands(user, 'PHP', ['28', '22', '17'])
     await user.click(screen.getByRole('button', { name: 'Add option' }))
     await user.type(screen.getByRole('textbox', { name: 'Option 1' }), 'Paper')
     await user.type(screen.getByRole('textbox', { name: 'Choice' }), 'Matte')
     await user.click(screen.getByRole('button', { name: 'Add choice' }))
     const [, gloss] = screen.getAllByRole('textbox', { name: 'Choice' })
     await user.type(gloss as HTMLElement, 'Gloss')
-    const [, glossExtra] = screen.getAllByRole('textbox', { name: /extra per unit/i })
+    const [, glossExtra] = screen.getAllByRole('textbox', { name: /extra \(usd/i })
     await user.clear(glossExtra as HTMLElement)
     await user.type(glossExtra as HTMLElement, '0.1')
+    const [, glossPesos] = screen.getAllByRole('textbox', { name: /extra \(php/i })
+    await user.clear(glossPesos as HTMLElement)
+    await user.type(glossPesos as HTMLElement, '5')
 
     expect(screen.getByText('2 variants in the shop')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Create product' }))
@@ -60,15 +70,15 @@ describe('ProductForm', () => {
           {
             name: 'Paper',
             values: [
-              { label: 'Matte', extra: 0 },
-              { label: 'Gloss', extra: 0.1 },
+              { label: 'Matte', extra: 0, extraPhp: 0 },
+              { label: 'Gloss', extra: 0.1, extraPhp: 5 },
             ],
           },
         ],
         tiers: [
-          { min: 100, max: 249, unitPrice: 0.5 },
-          { min: 250, max: 499, unitPrice: 0.4 },
-          { min: 500, max: 1000, unitPrice: 0.3 },
+          { min: 100, max: 249, unitPrice: 0.5, unitPricePhp: 28 },
+          { min: 250, max: 499, unitPrice: 0.4, unitPricePhp: 22 },
+          { min: 500, max: 1000, unitPrice: 0.3, unitPricePhp: 17 },
         ],
         newImages: [],
       }),
@@ -82,7 +92,7 @@ describe('ProductForm', () => {
     await user.click(screen.getByRole('button', { name: 'Create product' }))
 
     expect(await screen.findByText('Name the product')).toBeInTheDocument()
-    expect(screen.getAllByText('A band needs a price above zero')).toHaveLength(3)
+    expect(screen.getAllByText('A band needs a price above zero')).toHaveLength(6)
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
     expect(onSave).not.toHaveBeenCalled()
@@ -95,7 +105,8 @@ describe('ProductForm', () => {
     const { user } = setup({ onSave })
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Pens')
-    await priceBands(user, ['1', '0.9', '0.8'])
+    await priceBands(user, 'USD', ['1', '0.9', '0.8'])
+    await priceBands(user, 'PHP', ['55', '50', '45'])
     await user.click(screen.getByRole('button', { name: 'Create product' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the shop')
@@ -106,14 +117,15 @@ describe('ProductForm', () => {
     const defaults: ProductFormInput = {
       ...EMPTY_PRODUCT,
       title: 'Business cards',
-      options: [{ name: 'Paper', values: [{ label: 'Matte', extra: 0 }] }],
-      tiers: [{ min: 100, max: 1000, unitPrice: 0.5 }],
+      options: [{ name: 'Paper', values: [{ label: 'Matte', extra: 0, extraPhp: 0 }] }],
+      tiers: [{ min: 100, max: 1000, unitPrice: 0.5, unitPricePhp: 28 }],
     }
     const { container } = setup({ productId: 'prod_1', defaults })
 
     expect(screen.getByRole('textbox', { name: 'Option 1' })).toHaveAttribute('readonly')
     expect(screen.getByRole('textbox', { name: 'Choice' })).toHaveAttribute('readonly')
-    expect(screen.getByRole('textbox', { name: /extra per unit/i })).not.toHaveAttribute('readonly')
+    expect(screen.getByRole('textbox', { name: /extra \(usd/i })).not.toHaveAttribute('readonly')
+    expect(screen.getByRole('textbox', { name: /extra \(php/i })).not.toHaveAttribute('readonly')
     expect(screen.queryByRole('button', { name: 'Add option' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()

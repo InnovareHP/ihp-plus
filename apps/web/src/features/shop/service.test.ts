@@ -24,14 +24,14 @@ const VALUES: ProductFormValues = {
     {
       name: 'Paper',
       values: [
-        { label: 'Matte', extra: 0 },
-        { label: 'Gloss', extra: 0.1 },
+        { label: 'Matte', extra: 0, extraPhp: 0 },
+        { label: 'Gloss', extra: 0.1, extraPhp: 5 },
       ],
     },
   ],
   tiers: [
-    { min: 100, max: 249, unitPrice: 0.5 },
-    { min: 250, max: 1000, unitPrice: 0.4 },
+    { min: 100, max: 249, unitPrice: 0.5, unitPricePhp: 28 },
+    { min: 250, max: 1000, unitPrice: 0.4, unitPricePhp: 22 },
   ],
   images: [{ url: 'http://shop.test/static/front.png' }],
 }
@@ -51,14 +51,16 @@ const STORED = {
       id: 'variant_matte',
       options: [{ option_id: 'opt_paper', value: 'Matte' }],
       prices: [
-        { amount: 0.4, min_quantity: 250, max_quantity: 1000 },
-        { amount: 0.5, min_quantity: 100, max_quantity: 249 },
+        { currency_code: 'usd', amount: 0.4, min_quantity: 250, max_quantity: 1000 },
+        { currency_code: 'php', amount: 22, min_quantity: 250, max_quantity: 1000 },
+        { currency_code: 'usd', amount: 0.5, min_quantity: 100, max_quantity: 249 },
+        { currency_code: 'php', amount: 28, min_quantity: 100, max_quantity: 249 },
       ],
     },
     {
       id: 'variant_gloss',
       options: [{ option_id: 'opt_paper', value: 'Gloss' }],
-      prices: [{ amount: 0.6, min_quantity: 100, max_quantity: 249 }],
+      prices: [{ currency_code: 'usd', amount: 0.6, min_quantity: 100, max_quantity: 249 }],
     },
   ],
 }
@@ -93,7 +95,7 @@ describe('createProduct', () => {
       manage_inventory: false,
     })
     expect(body.variants[1].prices.map((price: { amount: number }) => price.amount)).toEqual([
-      0.6, 0.5,
+      0.6, 33, 0.5, 27,
     ])
   })
 })
@@ -119,7 +121,7 @@ describe('updateProduct', () => {
   it('refuses a choice the product does not have rather than dropping its prices', async () => {
     const changed = {
       ...VALUES,
-      options: [{ name: 'Paper', values: [{ label: 'Linen', extra: 0 }] }],
+      options: [{ name: 'Paper', values: [{ label: 'Linen', extra: 0, extraPhp: 0 }] }],
     }
 
     await expect(updateProduct('prod_1', changed)).rejects.toBeInstanceOf(ChoicesChangedError)
@@ -160,10 +162,32 @@ describe('loadProduct', () => {
       {
         name: 'Paper',
         values: [
-          { label: 'Matte', extra: 0 },
-          { label: 'Gloss', extra: 0 },
+          { label: 'Matte', extra: 0, extraPhp: 0 },
+          { label: 'Gloss', extra: 0, extraPhp: 0 },
         ],
       },
     ])
+  })
+
+  it('reopens a product priced before pesos with ₱0, for the form to ask for', async () => {
+    medusa.admin.product.retrieve.mockResolvedValue({
+      product: {
+        ...STORED,
+        metadata: {
+          ihp_pricing: {
+            options: [{ name: 'Paper', values: [{ label: 'Matte', extra: 0 }] }],
+            tiers: [{ min: 100, max: 1000, unitPrice: 0.5 }],
+          },
+        },
+      },
+    })
+
+    const product = await loadProduct('prod_1')
+
+    expect(product?.pricedInPortal).toBe(true)
+    expect(product?.values.tiers).toEqual([
+      { min: 100, max: 1000, unitPrice: 0.5, unitPricePhp: 0 },
+    ])
+    expect(product?.values.options[0]?.values).toEqual([{ label: 'Matte', extra: 0, extraPhp: 0 }])
   })
 })

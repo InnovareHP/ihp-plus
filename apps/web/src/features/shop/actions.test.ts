@@ -26,7 +26,7 @@ const { createShopProduct, listShopProducts, updateShopProduct, uploadShopImages
 const VALID = {
   ...EMPTY_PRODUCT,
   title: 'Business cards',
-  tiers: [{ min: 100, max: 1000, unitPrice: 0.5 }],
+  tiers: [{ min: 100, max: 1000, unitPrice: 0.5, unitPricePhp: 28 }],
 }
 
 beforeEach(() => {

@@ -21,7 +21,12 @@ interface MedusaOption {
 interface MedusaVariant {
   id: string
   options?: { option_id?: string | null; value: string }[] | null
-  prices?: { amount: number; min_quantity?: number | null; max_quantity?: number | null }[]
+  prices?: {
+    currency_code: string
+    amount: number
+    min_quantity?: number | null
+    max_quantity?: number | null
+  }[]
 }
 
 interface MedusaProduct {
@@ -98,14 +103,24 @@ function readPricing(product: MedusaProduct): { options: ProductOption[]; tiers:
     .filter((option) => option.title !== DEFAULT_OPTION.name)
     .map((option) => ({
       name: option.title,
-      values: (option.values ?? []).map((value) => ({ label: value.value, extra: 0 })),
+      values: (option.values ?? []).map((value) => ({
+        label: value.value,
+        extra: 0,
+        extraPhp: 0,
+      })),
     }))
-  const tiers = [...(product.variants?.[0]?.prices ?? [])]
+  const prices = product.variants?.[0]?.prices ?? []
+  const tiers = prices
+    .filter((price) => price.currency_code === 'usd')
     .sort((a, b) => (a.min_quantity ?? 0) - (b.min_quantity ?? 0))
     .map((price) => ({
       min: price.min_quantity ?? 1,
       max: price.max_quantity ?? price.min_quantity ?? 1,
       unitPrice: price.amount,
+      unitPricePhp:
+        prices.find(
+          (peso) => peso.currency_code === 'php' && peso.min_quantity === price.min_quantity,
+        )?.amount ?? 0,
     }))
   return { options, tiers }
 }

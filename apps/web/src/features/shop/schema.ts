@@ -16,13 +16,14 @@ export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
 
 const money = z
-  .number({ error: 'Enter an amount in dollars' })
+  .number({ error: 'Enter an amount' })
   .min(0, 'An amount cannot be negative')
   .max(100_000, 'That is more than any product here costs')
 
 export const optionValueSchema = z.object({
   label: z.string().trim().min(1, 'Name this choice').max(60, 'Keep it under 60 characters'),
   extra: money,
+  extraPhp: money,
 })
 
 export const productOptionSchema = z.object({
@@ -41,6 +42,7 @@ export const priceTierSchema = z.object({
   min: z.number({ error: 'Enter a quantity' }).int('Whole units only').min(1, 'At least 1'),
   max: z.number({ error: 'Enter a quantity' }).int('Whole units only').min(1, 'At least 1'),
   unitPrice: money.refine((value) => value > 0, 'A band needs a price above zero'),
+  unitPricePhp: money.refine((value) => value > 0, 'A band needs a price above zero'),
 })
 
 const productFields = z.object({
@@ -138,10 +140,14 @@ export type ProductFormValues = z.output<typeof productFormSchema>
 export type ProductOption = z.output<typeof productOptionSchema>
 export type PriceTier = z.output<typeof priceTierSchema>
 
-// What the form keeps on the Medusa product, so editing reopens exactly what was typed.
+// What the form keeps on the Medusa product; products priced before pesos reopen at ₱0 to be filled.
 export const pricingMetadataSchema = z.object({
-  options: z.array(productOptionSchema),
-  tiers: z.array(priceTierSchema),
+  options: z.array(
+    productOptionSchema.extend({
+      values: z.array(optionValueSchema.extend({ extraPhp: z.number().default(0) })),
+    }),
+  ),
+  tiers: z.array(priceTierSchema.extend({ unitPricePhp: z.number().default(0) })),
 })
 export type PricingMetadata = z.output<typeof pricingMetadataSchema>
 
@@ -153,9 +159,9 @@ export const EMPTY_PRODUCT: ProductFormInput = {
   options: [],
   // The print shop's own bands: under 100 cannot be ordered and over 1,000 is a quote.
   tiers: [
-    { min: 100, max: 249, unitPrice: 0 },
-    { min: 250, max: 499, unitPrice: 0 },
-    { min: 500, max: 1000, unitPrice: 0 },
+    { min: 100, max: 249, unitPrice: 0, unitPricePhp: 0 },
+    { min: 250, max: 499, unitPrice: 0, unitPricePhp: 0 },
+    { min: 500, max: 1000, unitPrice: 0, unitPricePhp: 0 },
   ],
   images: [],
 }

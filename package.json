@@ -34,6 +34,7 @@
     "shop:db:setup": "dotenv -e .env -- pnpm --dir apps/shop/backend db:setup",
     "shop:db:migrate": "dotenv -e .env -- pnpm --dir apps/shop/backend db:migrate",
     "shop:setup-store": "dotenv -e .env -- pnpm --dir apps/shop/backend setup-store",
+    "shop:add-philippines": "dotenv -e .env -- pnpm --dir apps/shop/backend add-philippines",
     "shop:portal-key": "dotenv -e .env -- pnpm --dir apps/shop/backend portal-key",
     "infra:up": "docker compose --env-file .env -f infra/compose.dev.yml up -d",
     "infra:down": "docker compose --env-file .env -f infra/compose.dev.yml down",

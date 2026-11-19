@@ -14,8 +14,9 @@ import {
   linkSalesChannelsToStockLocationWorkflow,
   updateStoresWorkflow,
 } from '@medusajs/medusa/core-flows'
+import addPhilippines from './add-philippines'
 
-// One-time setup the storefront cannot run without: a US region, a sales channel and the
+// One-time setup the storefront cannot run without: US and PH regions, a sales channel and the
 // publishable key that scopes the store API to it, shipping, and one sample tiered product.
 export default async function setupStore({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -160,12 +161,17 @@ export default async function setupStore({ container }: ExecArgs) {
     },
   })
 
-  // Amounts are dollars (Medusa v2 stores major units); the bands are the plan's 100 to 1,000 tiers.
-  const tiers = (perCard: [number, number, number]) => [
-    { currency_code: 'usd', amount: perCard[0], min_quantity: 100, max_quantity: 249 },
-    { currency_code: 'usd', amount: perCard[1], min_quantity: 250, max_quantity: 499 },
-    { currency_code: 'usd', amount: perCard[2], min_quantity: 500, max_quantity: 1000 },
-  ]
+  // Amounts are dollars and pesos (Medusa v2 stores major units); the bands are the plan's 100 to 1,000 tiers.
+  const bands = [
+    [100, 249],
+    [250, 499],
+    [500, 1000],
+  ] as const
+  const tiers = (usd: number[], php: number[]) =>
+    bands.flatMap(([min_quantity, max_quantity], index) => [
+      { currency_code: 'usd', amount: usd[index]!, min_quantity, max_quantity },
+      { currency_code: 'php', amount: php[index]!, min_quantity, max_quantity },
+    ])
   await createProductsWorkflow(container).run({
     input: {
       products: [
@@ -180,15 +186,15 @@ export default async function setupStore({ container }: ExecArgs) {
                 {
                   name: 'Paper',
                   values: [
-                    { label: 'Matte', extra: 0 },
-                    { label: 'Gloss', extra: 0.1 },
+                    { label: 'Matte', extra: 0, extraPhp: 0 },
+                    { label: 'Gloss', extra: 0.1, extraPhp: 5 },
                   ],
                 },
               ],
               tiers: [
-                { min: 100, max: 249, unitPrice: 0.5 },
-                { min: 250, max: 499, unitPrice: 0.4 },
-                { min: 500, max: 1000, unitPrice: 0.3 },
+                { min: 100, max: 249, unitPrice: 0.5, unitPricePhp: 28 },
+                { min: 250, max: 499, unitPrice: 0.4, unitPricePhp: 22 },
+                { min: 500, max: 1000, unitPrice: 0.3, unitPricePhp: 17 },
               ],
             },
           },
@@ -203,19 +209,21 @@ export default async function setupStore({ container }: ExecArgs) {
               options: { Paper: 'Matte' },
               // Printed to order, so there is no stock to count.
               manage_inventory: false,
-              prices: tiers([0.5, 0.4, 0.3]),
+              prices: tiers([0.5, 0.4, 0.3], [28, 22, 17]),
             },
             {
               title: 'Gloss',
               options: { Paper: 'Gloss' },
               manage_inventory: false,
-              prices: tiers([0.6, 0.5, 0.4]),
+              prices: tiers([0.6, 0.5, 0.4], [33, 27, 22]),
             },
           ],
         },
       ],
     },
   })
+
+  await addPhilippines({ container } as ExecArgs)
 
   logger.info(
     `Store ready. Set NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${publishableKey!.token} for the storefront.`,

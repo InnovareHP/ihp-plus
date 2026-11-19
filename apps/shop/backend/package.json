@@ -8,6 +8,7 @@
     "start": "medusa start --port 9100",
     "db:setup": "node scripts/db-create.mjs && medusa db:migrate",
     "db:migrate": "medusa db:migrate",
+    "add-philippines": "medusa exec ./src/scripts/add-philippines.ts",
     "portal-key": "medusa exec ./src/scripts/portal-key.ts",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .medusa .turbo",

@@ -82,7 +82,9 @@ export function ProductOptionsField({ control, errors, locked }: ProductOptionsF
           <Button
             variant="default"
             leftSection={<IconPlus size={16} aria-hidden />}
-            onClick={() => options.append({ name: '', values: [{ label: '', extra: 0 }] })}
+            onClick={() =>
+              options.append({ name: '', values: [{ label: '', extra: 0, extraPhp: 0 }] })
+            }
             disabled={options.fields.length >= MAX_OPTIONS}
           >
             Add option

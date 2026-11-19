@@ -3,26 +3,26 @@ import { choiceKey, variantsFor } from './pricing'
 import { productFormSchema, EMPTY_PRODUCT } from './schema'
 
 const TIERS = [
-  { min: 100, max: 249, unitPrice: 0.5 },
-  { min: 250, max: 1000, unitPrice: 0.4 },
+  { min: 100, max: 249, unitPrice: 0.5, unitPricePhp: 28 },
+  { min: 250, max: 1000, unitPrice: 0.4, unitPricePhp: 22 },
 ]
 
 describe('variantsFor', () => {
-  it('makes one variant per combination, each band priced with the choices’ extras', () => {
+  it('makes one variant per combination, each band priced in both currencies with extras', () => {
     const variants = variantsFor(
       [
         {
           name: 'Paper',
           values: [
-            { label: 'Matte', extra: 0 },
-            { label: 'Gloss', extra: 0.1 },
+            { label: 'Matte', extra: 0, extraPhp: 0 },
+            { label: 'Gloss', extra: 0.1, extraPhp: 5 },
           ],
         },
         {
           name: 'Corners',
           values: [
-            { label: 'Square', extra: 0 },
-            { label: 'Rounded', extra: 0.015 },
+            { label: 'Square', extra: 0, extraPhp: 0 },
+            { label: 'Rounded', extra: 0.015, extraPhp: 0.75 },
           ],
         },
       ],
@@ -40,7 +40,9 @@ describe('variantsFor', () => {
       options: { Paper: 'Gloss', Corners: 'Rounded' },
       prices: [
         { currency_code: 'usd', amount: 0.615, min_quantity: 100, max_quantity: 249 },
+        { currency_code: 'php', amount: 33.75, min_quantity: 100, max_quantity: 249 },
         { currency_code: 'usd', amount: 0.515, min_quantity: 250, max_quantity: 1000 },
+        { currency_code: 'php', amount: 27.75, min_quantity: 250, max_quantity: 1000 },
       ],
     })
   })
@@ -50,7 +52,7 @@ describe('variantsFor', () => {
 
     expect(rest).toHaveLength(0)
     expect(only?.options).toEqual({ Default: 'Default' })
-    expect(only?.prices.map((price) => price.amount)).toEqual([0.5, 0.4])
+    expect(only?.prices.map((price) => price.amount)).toEqual([0.5, 28, 0.4, 22])
   })
 
   it('keys choices regardless of order and case', () => {
@@ -65,8 +67,8 @@ describe('productFormSchema', () => {
     ...EMPTY_PRODUCT,
     title: 'Business cards',
     tiers: [
-      { min: 100, max: 249, unitPrice: 0.5 },
-      { min: 250, max: 1000, unitPrice: 0.4 },
+      { min: 100, max: 249, unitPrice: 0.5, unitPricePhp: 28 },
+      { min: 250, max: 1000, unitPrice: 0.4, unitPricePhp: 22 },
     ],
   }
 
@@ -78,8 +80,8 @@ describe('productFormSchema', () => {
     const result = productFormSchema.safeParse({
       ...valid,
       tiers: [
-        { min: 100, max: 50, unitPrice: 0.5 },
-        { min: 300, max: 1000, unitPrice: 0.4 },
+        { min: 100, max: 50, unitPrice: 0.5, unitPricePhp: 28 },
+        { min: 300, max: 1000, unitPrice: 0.4, unitPricePhp: 22 },
       ],
     })
 
@@ -90,16 +92,27 @@ describe('productFormSchema', () => {
     ])
   })
 
+  it('rejects a band with no peso price, so nothing goes on sale unpriced in the Philippines', () => {
+    const result = productFormSchema.safeParse({
+      ...valid,
+      tiers: [{ min: 100, max: 1000, unitPrice: 0.5, unitPricePhp: 0 }],
+    })
+
+    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+      'tiers.0.unitPricePhp',
+    ])
+  })
+
   it('rejects a repeated choice and a band priced at zero', () => {
     const result = productFormSchema.safeParse({
       ...valid,
-      tiers: [{ min: 100, max: 1000, unitPrice: 0 }],
+      tiers: [{ min: 100, max: 1000, unitPrice: 0, unitPricePhp: 50 }],
       options: [
         {
           name: 'Paper',
           values: [
-            { label: 'Matte', extra: 0 },
-            { label: 'matte', extra: 0 },
+            { label: 'Matte', extra: 0, extraPhp: 0 },
+            { label: 'matte', extra: 0, extraPhp: 0 },
           ],
         },
       ],
