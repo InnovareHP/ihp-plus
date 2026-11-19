@@ -16,27 +16,45 @@ module.exports = defineConfig({
   },
   // The portal is the admin UI, signed in through Better Auth, so Medusa's own dashboard and login stay off.
   admin: { disable: true },
-  modules: process.env.SHOP_STRIPE_SECRET_KEY
-    ? [
-        {
-          resolve: '@medusajs/medusa/payment',
-          options: {
-            providers: [
-              {
-                resolve: '@medusajs/medusa/payment-stripe',
-                id: 'stripe',
-                options: {
-                  apiKey: process.env.SHOP_STRIPE_SECRET_KEY,
-                  webhookSecret: process.env.SHOP_STRIPE_WEBHOOK_SECRET,
-                  // Same pin as the portal's lib/stripe.ts, so both read one response shape.
-                  apiVersion: '2026-08-26.dahlia',
-                  capture: true,
-                  automaticPaymentMethods: true,
-                },
-              },
-            ],
+  modules: [
+    {
+      resolve: '@medusajs/medusa/file',
+      options: {
+        providers: [
+          {
+            resolve: '@medusajs/medusa/file-local',
+            id: 'local',
+            // Image links are built from this; Medusa's default assumes port 9000, the S3 container here.
+            // shortcut: files live on this server's disk, which Railway wipes on deploy; switch to file-s3 there.
+            options: {
+              backend_url: `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static`,
+            },
           },
-        },
-      ]
-    : [],
+        ],
+      },
+    },
+    ...(process.env.SHOP_STRIPE_SECRET_KEY
+      ? [
+          {
+            resolve: '@medusajs/medusa/payment',
+            options: {
+              providers: [
+                {
+                  resolve: '@medusajs/medusa/payment-stripe',
+                  id: 'stripe',
+                  options: {
+                    apiKey: process.env.SHOP_STRIPE_SECRET_KEY,
+                    webhookSecret: process.env.SHOP_STRIPE_WEBHOOK_SECRET,
+                    // Same pin as the portal's lib/stripe.ts, so both read one response shape.
+                    apiVersion: '2026-08-26.dahlia',
+                    capture: true,
+                    automaticPaymentMethods: true,
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
+  ],
 })

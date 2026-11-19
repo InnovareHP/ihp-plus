@@ -1,2 +1,4 @@
 .medusa/
 uploads/
+# Product images the local file provider writes; they belong to the shop, not the repo.
+static/
