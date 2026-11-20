@@ -38,6 +38,7 @@ export default function ProductActions({
 
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
+  const [quantity, setQuantity] = useState(1)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -116,6 +117,13 @@ export default function ProductActions({
     return false
   }, [selectedVariant])
 
+  // Stock caps the quantity only when it is tracked and back orders are off.
+  const maxQuantity =
+    selectedVariant?.manage_inventory && !selectedVariant.allow_backorder
+      ? Math.max(selectedVariant.inventory_quantity ?? 0, 1)
+      : 99
+  const clampedQuantity = Math.min(quantity, maxQuantity)
+
   const actionsRef = useRef<HTMLDivElement>(null)
 
   const inView = useIntersection(actionsRef, "0px")
@@ -128,7 +136,7 @@ export default function ProductActions({
 
     await addToCart({
       variantId: selectedVariant.id,
-      quantity: 1,
+      quantity: clampedQuantity,
       countryCode,
     })
 
@@ -161,6 +169,39 @@ export default function ProductActions({
         </div>
 
         <ProductPrice product={product} variant={selectedVariant} />
+
+        <div className="flex items-center justify-between">
+          <span className="text-small-regular text-ui-fg-base" id="quantity-label">
+            Quantity
+          </span>
+          <div
+            className="flex items-center border border-ui-border-base rounded-md"
+            role="group"
+            aria-labelledby="quantity-label"
+          >
+            <button
+              type="button"
+              className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
+              onClick={() => setQuantity(Math.max(clampedQuantity - 1, 1))}
+              disabled={clampedQuantity <= 1 || isAdding}
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span className="w-8 text-center" aria-live="polite" data-testid="product-quantity">
+              {clampedQuantity}
+            </span>
+            <button
+              type="button"
+              className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
+              onClick={() => setQuantity(Math.min(clampedQuantity + 1, maxQuantity))}
+              disabled={clampedQuantity >= maxQuantity || isAdding}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+        </div>
 
         <Button
           onClick={handleAddToCart}
