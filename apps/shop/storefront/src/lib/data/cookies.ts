@@ -35,18 +35,19 @@ export const getCacheTag = async (tag: string): Promise<string> => {
 
 export const getCacheOptions = async (
   tag: string
-): Promise<{ tags: string[] } | {}> => {
+): Promise<{ tags?: string[]; revalidate?: number }> => {
   if (typeof window !== "undefined") {
     return {}
   }
 
   const cacheTag = await getCacheTag(tag)
 
+  // Catalog edits come from the portal, which cannot revalidate these tags, so entries also expire.
   if (!cacheTag) {
-    return {}
+    return { revalidate: 60 }
   }
 
-  return { tags: [`${cacheTag}`] }
+  return { tags: [`${cacheTag}`], revalidate: 60 }
 }
 
 export const setAuthToken = async (token: string) => {

@@ -38,7 +38,11 @@ export default function ProductActions({
 
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
-  const [quantity, setQuantity] = useState(1)
+  // The portal's first quantity band is the minimum order, kept in the product's metadata.
+  const minQuantity =
+    (product.metadata?.ihp_pricing as { tiers?: { min?: number }[] } | undefined)?.tiers?.[0]
+      ?.min ?? 1
+  const [quantity, setQuantity] = useState(minQuantity)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -121,8 +125,8 @@ export default function ProductActions({
   const maxQuantity =
     selectedVariant?.manage_inventory && !selectedVariant.allow_backorder
       ? Math.max(selectedVariant.inventory_quantity ?? 0, 1)
-      : 99
-  const clampedQuantity = Math.min(quantity, maxQuantity)
+      : 100_000
+  const clampedQuantity = Math.max(Math.min(quantity, maxQuantity), minQuantity)
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -182,15 +186,25 @@ export default function ProductActions({
             <button
               type="button"
               className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
-              onClick={() => setQuantity(Math.max(clampedQuantity - 1, 1))}
-              disabled={clampedQuantity <= 1 || isAdding}
+              onClick={() => setQuantity(Math.max(clampedQuantity - 1, minQuantity))}
+              disabled={clampedQuantity <= minQuantity || isAdding}
               aria-label="Decrease quantity"
             >
               −
             </button>
-            <span className="w-8 text-center" aria-live="polite" data-testid="product-quantity">
-              {clampedQuantity}
-            </span>
+            {/* Print runs are in the hundreds, so the amount is typed as well as stepped. */}
+            <input
+              type="number"
+              inputMode="numeric"
+              className="w-20 h-10 text-center bg-transparent"
+              min={minQuantity}
+              max={maxQuantity}
+              value={quantity}
+              onChange={(event) => setQuantity(Number(event.target.value))}
+              onBlur={() => setQuantity(clampedQuantity)}
+              aria-labelledby="quantity-label"
+              data-testid="product-quantity"
+            />
             <button
               type="button"
               className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
