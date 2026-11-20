@@ -39,8 +39,8 @@ describe('variantsFor', () => {
       title: 'Gloss / Rounded',
       options: { Paper: 'Gloss', Corners: 'Rounded' },
       prices: [
-        { currency_code: 'usd', amount: 0.615, min_quantity: 100, max_quantity: 249 },
-        { currency_code: 'php', amount: 33.75, min_quantity: 100, max_quantity: 249 },
+        { currency_code: 'usd', amount: 0.615, min_quantity: 1, max_quantity: 249 },
+        { currency_code: 'php', amount: 33.75, min_quantity: 1, max_quantity: 249 },
         { currency_code: 'usd', amount: 0.515, min_quantity: 250, max_quantity: 1000 },
         { currency_code: 'php', amount: 27.75, min_quantity: 250, max_quantity: 1000 },
       ],

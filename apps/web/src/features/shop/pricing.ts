@@ -44,20 +44,24 @@ export function variantsFor(options: readonly ProductOption[], tiers: readonly P
     return {
       title: picked.map((choice) => choice.label).join(' / '),
       options: Object.fromEntries(picked.map((choice) => [choice.option, choice.label])),
-      prices: tiers.flatMap((tier) => [
-        {
-          currency_code: 'usd' as const,
-          amount: roundPrice(tier.unitPrice + extra),
-          min_quantity: tier.min,
-          max_quantity: tier.max,
-        },
-        {
-          currency_code: 'php' as const,
-          amount: roundPrice(tier.unitPricePhp + extraPhp),
-          min_quantity: tier.min,
-          max_quantity: tier.max,
-        },
-      ]),
+      prices: tiers.flatMap((tier, index) => {
+        // Medusa prices a product page with no quantity, so the first band must reach down to 1.
+        const min = index === 0 ? 1 : tier.min
+        return [
+          {
+            currency_code: 'usd' as const,
+            amount: roundPrice(tier.unitPrice + extra),
+            min_quantity: min,
+            max_quantity: tier.max,
+          },
+          {
+            currency_code: 'php' as const,
+            amount: roundPrice(tier.unitPricePhp + extraPhp),
+            min_quantity: min,
+            max_quantity: tier.max,
+          },
+        ]
+      }),
     }
   })
 }

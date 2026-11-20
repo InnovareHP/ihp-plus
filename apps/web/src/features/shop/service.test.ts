@@ -113,7 +113,7 @@ describe('updateProduct', () => {
     expect(body.variants[1].prices[0]).toEqual({
       currency_code: 'usd',
       amount: 0.6,
-      min_quantity: 100,
+      min_quantity: 1,
       max_quantity: 249,
     })
   })
