@@ -42,9 +42,10 @@ const Payment = ({
     setError(null)
     setSelectedPaymentMethod(method)
     if (isStripeLike(method)) {
+      // A failed session leaves the card form loading, so the reason must reach the shopper.
       await initiatePaymentSession(cart, {
         provider_id: method,
-      })
+      }).catch((err: Error) => setError(err.message))
     }
   }
 

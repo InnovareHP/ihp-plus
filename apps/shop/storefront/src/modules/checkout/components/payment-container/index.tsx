@@ -9,6 +9,7 @@ import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-det
 import { CardElement } from "@stripe/react-stripe-js"
 import { StripeCardElementOptions } from "@stripe/stripe-js"
 import PaymentTest from "../payment-test"
+import { stripeKey } from "../payment-wrapper"
 import { StripeContext } from "../payment-wrapper/stripe-wrapper"
 
 type PaymentContainerProps = {
@@ -121,8 +122,13 @@ export const StripeCardContainer = ({
               }}
             />
           </div>
-        ) : (
+        ) : stripeKey ? (
           <SkeletonCardDetails />
+        ) : (
+          // Without a publishable key Stripe never loads, so the skeleton would spin forever.
+          <Text className="my-4 text-ui-fg-error" role="alert">
+            Card payments are not set up yet. Please contact us to complete your order.
+          </Text>
         ))}
     </PaymentContainer>
   )

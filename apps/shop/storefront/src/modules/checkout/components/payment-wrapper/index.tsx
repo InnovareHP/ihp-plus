@@ -11,7 +11,7 @@ type PaymentWrapperProps = {
   children: React.ReactNode
 }
 
-const stripeKey =
+export const stripeKey =
   process.env.NEXT_PUBLIC_STRIPE_KEY ||
   process.env.NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY
 
