@@ -105,6 +105,17 @@ export function shopProductRoute(productId: string) {
   return `/shop/${encodeURIComponent(productId)}`
 }
 
+export const SHOP_TABS = ['products', 'orders'] as const
+export type ShopTab = (typeof SHOP_TABS)[number]
+
+/** The shop page's orders tab, where the order list lives. */
+export const SHOP_ORDERS_ROUTE = '/shop?tab=orders'
+
+// "orders" is a literal segment, so it outranks the [productId] route beside it.
+export function shopOrderRoute(orderId: string) {
+  return `/shop/orders/${encodeURIComponent(orderId)}`
+}
+
 export function newRequestRoute(formId: string) {
   return `${routes.requests}/new/${formId}`
 }

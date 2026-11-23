@@ -13,6 +13,7 @@ const service = vi.hoisted(() => ({
   updateProduct: vi.fn(async () => ({ id: 'prod_1' })),
   listProducts: vi.fn(async () => []),
   listCategories: vi.fn(async () => []),
+  listOrders: vi.fn(async () => ({ rows: [], total: 0, pageCount: 1 })),
   uploadImages: vi.fn(async () => [{ url: 'http://shop.test/a.png' }]),
 }))
 
@@ -20,7 +21,7 @@ vi.mock('@/lib/auth-guard', () => guard)
 vi.mock('@/lib/shop', () => config)
 vi.mock('./service', () => service)
 
-const { createShopProduct, listShopProducts, updateShopProduct, uploadShopImages } =
+const { createShopProduct, listShopOrders, listShopProducts, updateShopProduct, uploadShopImages } =
   await import('./actions')
 
 const VALID = {
@@ -63,6 +64,15 @@ describe('shop actions', () => {
 
     expect(result).toMatchObject({ ok: false })
     expect(!result.ok && result.message).toMatch(/SHOP_SECRET_KEY/)
+  })
+
+  it('lists orders only for an admin, reading a hand-edited query safely', async () => {
+    await listShopOrders({ search: ' 1042 ', status: 'bogus', page: '-3' })
+    expect(service.listOrders).toHaveBeenCalledWith({ search: '1042', status: 'all', page: 1 })
+
+    guard.canManageOrganization.mockReturnValue(false)
+    await expect(listShopOrders({})).resolves.toMatchObject({ ok: false })
+    expect(service.listOrders).toHaveBeenCalledTimes(1)
   })
 
   it('rejects invalid input without calling the shop', async () => {

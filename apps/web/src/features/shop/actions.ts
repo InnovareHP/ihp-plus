@@ -6,8 +6,10 @@ import {
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   MAX_IMAGES,
+  orderQuerySchema,
   productFormSchema,
   type CategoryOption,
+  type OrderPage,
   type ProductFormInput,
   type ProductRow,
 } from './schema'
@@ -15,6 +17,7 @@ import {
   ChoicesChangedError,
   createProduct,
   listCategories,
+  listOrders,
   listProducts,
   updateProduct,
   uploadImages,
@@ -52,6 +55,11 @@ async function guarded<T>(work: () => Promise<T>, failure = UNREACHABLE): Promis
 
 export async function listShopProducts(): Promise<Result<ProductRow[]>> {
   return guarded(listProducts)
+}
+
+export async function listShopOrders(input: unknown): Promise<Result<OrderPage>> {
+  const query = orderQuerySchema.parse(input ?? {})
+  return guarded(() => listOrders(query), 'Could not load orders from the shop.')
 }
 
 export async function listShopCategories(): Promise<Result<CategoryOption[]>> {

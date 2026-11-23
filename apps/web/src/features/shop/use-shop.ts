@@ -1,6 +1,6 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { track } from '@/lib/analytics'
 import { announceSuccess } from '@/lib/announce'
@@ -8,13 +8,14 @@ import { shopProductRoute } from '@/lib/routes'
 import {
   createShopProduct,
   listShopCategories,
+  listShopOrders,
   listShopProducts,
   updateShopProduct,
   uploadShopImages,
 } from './actions'
 import { shopEvents } from './events'
 import { shopKeys } from './query-keys'
-import type { ProductFormInput } from './schema'
+import type { OrderQuery, ProductFormInput } from './schema'
 
 async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
   const settled = await result
@@ -27,6 +28,17 @@ export function useShopProducts() {
     queryKey: shopKeys.products(),
     queryFn: () => unwrap(listShopProducts()),
     staleTime: 30 * 1000,
+  })
+}
+
+export function useShopOrders(query: OrderQuery) {
+  return useQuery({
+    queryKey: shopKeys.orders(query),
+    queryFn: () => unwrap(listShopOrders(query)),
+    placeholderData: keepPreviousData,
+    // New orders arrive while the tab is open, so the list refreshes itself every minute.
+    staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000,
   })
 }
 

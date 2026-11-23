@@ -1,0 +1,47 @@
+'use client'
+
+import { Tabs } from '@mantine/core'
+import { IconPackage, IconReceipt } from '@tabler/icons-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { ScrollingTabsList } from '@/components/scrolling-tabs-list'
+import { SHOP_TABS, type ShopTab } from '@/lib/routes'
+import { OrdersTable } from './orders-table'
+import { ProductsTable } from './products-table'
+
+function tabOf(value: string | null): ShopTab {
+  return (SHOP_TABS as readonly string[]).includes(value ?? '') ? (value as ShopTab) : 'products'
+}
+
+export function ShopTabs() {
+  const searchParams = useSearchParams()
+  const pathname = usePathname()
+  const router = useRouter()
+  const tab = tabOf(searchParams.get('tab'))
+
+  function openTab(next: string | null) {
+    const value = tabOf(next)
+    // Only the tab survives the switch, so the orders search never filters the product list.
+    router.replace(value === 'products' ? pathname : `${pathname}?tab=${value}`, { scroll: false })
+  }
+
+  return (
+    <Tabs value={tab} onChange={openTab} keepMounted={false}>
+      <ScrollingTabsList mb="lg">
+        <Tabs.Tab value="products" leftSection={<IconPackage size={16} aria-hidden />}>
+          Products
+        </Tabs.Tab>
+        <Tabs.Tab value="orders" leftSection={<IconReceipt size={16} aria-hidden />}>
+          Orders
+        </Tabs.Tab>
+      </ScrollingTabsList>
+
+      {/* keepMounted={false}: an unopened tab must not poll the shop. */}
+      <Tabs.Panel value="products">
+        <ProductsTable />
+      </Tabs.Panel>
+      <Tabs.Panel value="orders">
+        <OrdersTable />
+      </Tabs.Panel>
+    </Tabs>
+  )
+}

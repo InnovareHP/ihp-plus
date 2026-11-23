@@ -8,13 +8,60 @@ const medusa = vi.hoisted(() => ({
     productCategory: { list: vi.fn() },
     shippingProfile: { list: vi.fn() },
     upload: { create: vi.fn() },
+    order: { list: vi.fn(), retrieve: vi.fn() },
   },
 }))
 
 vi.mock('@/lib/shop', () => ({ shop: medusa }))
 
-const { ChoicesChangedError, createProduct, loadProduct, slugOf, updateProduct } =
-  await import('./service')
+const {
+  ChoicesChangedError,
+  createProduct,
+  listOrders,
+  loadOrder,
+  loadProduct,
+  slugOf,
+  updateProduct,
+} = await import('./service')
+
+const ORDER = {
+  id: 'order_1',
+  display_id: 1042,
+  status: 'pending',
+  payment_status: 'captured',
+  fulfillment_status: 'not_fulfilled',
+  email: 'ana@example.com',
+  currency_code: 'php',
+  total: 11200,
+  subtotal: 11000,
+  shipping_total: 200,
+  tax_total: 0,
+  discount_total: 0,
+  created_at: '2026-11-20T03:00:00Z',
+  items: [
+    {
+      id: 'item_1',
+      title: 'Default',
+      product_title: 'Business cards',
+      variant_title: 'Default',
+      quantity: 500,
+      unit_price: 22,
+      total: 11000,
+      thumbnail: null,
+    },
+  ],
+  shipping_address: {
+    first_name: 'Ana',
+    last_name: 'Cruz',
+    address_1: '12 Rizal St',
+    city: 'Makati',
+    postal_code: '1200',
+    country_code: 'ph',
+  },
+  billing_address: null,
+  shipping_methods: [{ name: 'Standard' }],
+  payment_collections: [{ payments: [{ provider_id: 'pp_stripe_stripe' }] }],
+}
 
 const VALUES: ProductFormValues = {
   title: 'Business cards',
@@ -210,5 +257,78 @@ describe('loadProduct', () => {
       { min: 100, max: 1000, unitPrice: 0.5, unitPricePhp: 0 },
     ])
     expect(product?.values.options[0]?.values).toEqual([{ label: 'Matte', extra: 0, extraPhp: 0 }])
+  })
+})
+
+describe('listOrders', () => {
+  it('searches by order number, filters by status and pages newest first', async () => {
+    medusa.admin.order.list.mockResolvedValue({ orders: [ORDER], count: 60 })
+
+    const page = await listOrders({ search: '#1042', status: 'pending', page: 3 })
+
+    expect(medusa.admin.order.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        q: '1042',
+        status: 'pending',
+        offset: 50,
+        limit: 25,
+        order: '-created_at',
+      }),
+    )
+    expect(page.total).toBe(60)
+    expect(page.pageCount).toBe(3)
+    expect(page.rows[0]).toMatchObject({
+      displayId: 1042,
+      customer: 'Ana Cruz',
+      email: 'ana@example.com',
+      paymentStatus: 'captured',
+      itemCount: 500,
+      currency: 'php',
+    })
+  })
+
+  it('asks for every order when nothing is filtered', async () => {
+    medusa.admin.order.list.mockResolvedValue({ orders: [], count: 0 })
+
+    await listOrders({ search: '', status: 'all', page: 1 })
+
+    const params = medusa.admin.order.list.mock.calls[0]?.[0]
+    expect(params).not.toHaveProperty('q')
+    expect(params).not.toHaveProperty('status')
+  })
+})
+
+describe('loadOrder', () => {
+  it('reads the lines, totals and addresses an admin checks an order by', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({ order: ORDER })
+
+    const order = await loadOrder('order_1')
+
+    expect(order?.items).toEqual([
+      {
+        id: 'item_1',
+        title: 'Business cards',
+        choices: null,
+        quantity: 500,
+        unitPrice: 22,
+        total: 11000,
+        thumbnail: null,
+      },
+    ])
+    expect(order?.shippingAddress).toEqual({
+      name: 'Ana Cruz',
+      company: null,
+      lines: ['12 Rizal St', 'Makati, 1200', 'PH'],
+      phone: null,
+    })
+    expect(order?.billingAddress).toBeNull()
+    expect(order?.shippingMethod).toBe('Standard')
+    expect(order?.paymentProvider).toBe('pp_stripe_stripe')
+  })
+
+  it('reports an order that does not exist', async () => {
+    medusa.admin.order.retrieve.mockRejectedValue(Object.assign(new Error('gone'), { status: 404 }))
+
+    await expect(loadOrder('order_gone')).resolves.toBeUndefined()
   })
 })

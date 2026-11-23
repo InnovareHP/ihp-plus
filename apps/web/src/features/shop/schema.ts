@@ -189,3 +189,75 @@ export interface CategoryOption {
   id: string
   name: string
 }
+
+export const ORDER_STATUSES = [
+  'pending',
+  'requires_action',
+  'completed',
+  'canceled',
+  'archived',
+  'draft',
+] as const
+export type OrderStatus = (typeof ORDER_STATUSES)[number]
+
+// The statuses a shop admin filters by; drafts never reach this list.
+export const ORDER_FILTERS = ['all', 'pending', 'requires_action', 'completed', 'canceled'] as const
+
+export const ORDER_PAGE_SIZE = 25
+
+export const orderQuerySchema = z.object({
+  search: z.string().trim().max(100).catch('').default(''),
+  status: z.enum(ORDER_FILTERS).catch('all').default('all'),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1).default(1),
+})
+export type OrderQuery = z.infer<typeof orderQuerySchema>
+export const DEFAULT_ORDER_QUERY: OrderQuery = orderQuerySchema.parse({})
+
+export interface OrderRow {
+  id: string
+  displayId: number
+  status: string
+  paymentStatus: string
+  fulfillmentStatus: string
+  customer: string
+  email: string | null
+  total: number
+  currency: string
+  itemCount: number
+  placedAt: string
+}
+
+export interface OrderPage {
+  rows: OrderRow[]
+  total: number
+  pageCount: number
+}
+
+export interface OrderAddress {
+  name: string
+  company: string | null
+  lines: string[]
+  phone: string | null
+}
+
+export interface OrderLine {
+  id: string
+  title: string
+  choices: string | null
+  quantity: number
+  unitPrice: number
+  total: number
+  thumbnail: string | null
+}
+
+export interface OrderDetail extends OrderRow {
+  items: OrderLine[]
+  subtotal: number
+  shippingTotal: number
+  taxTotal: number
+  discountTotal: number
+  shippingMethod: string | null
+  shippingAddress: OrderAddress | null
+  billingAddress: OrderAddress | null
+  paymentProvider: string | null
+}

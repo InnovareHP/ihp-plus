@@ -1,8 +1,14 @@
 import { shop } from '@/lib/shop'
 import { choiceKey, DEFAULT_OPTION, variantsFor } from './pricing'
 import {
+  ORDER_PAGE_SIZE,
   pricingMetadataSchema,
   type CategoryOption,
+  type OrderAddress,
+  type OrderDetail,
+  type OrderPage,
+  type OrderQuery,
+  type OrderRow,
   type PriceTier,
   type ProductDetail,
   type ProductFormValues,
@@ -253,6 +259,146 @@ export async function updateProduct(productId: string, values: ProductFormValues
 
   await shop.admin.product.update(productId, { ...sharedFields(values), variants })
   return { id: productId }
+}
+
+interface MedusaAddress {
+  first_name?: string | null
+  last_name?: string | null
+  company?: string | null
+  address_1?: string | null
+  address_2?: string | null
+  city?: string | null
+  province?: string | null
+  postal_code?: string | null
+  country_code?: string | null
+  phone?: string | null
+}
+
+interface MedusaOrder {
+  id: string
+  display_id: number
+  status: string
+  payment_status?: string | null
+  fulfillment_status?: string | null
+  email?: string | null
+  currency_code: string
+  total: number
+  subtotal?: number | null
+  shipping_total?: number | null
+  tax_total?: number | null
+  discount_total?: number | null
+  created_at: string
+  items?:
+    | {
+        id: string
+        title: string
+        product_title?: string | null
+        variant_title?: string | null
+        quantity: number
+        unit_price: number
+        total?: number | null
+        thumbnail?: string | null
+      }[]
+    | null
+  shipping_address?: MedusaAddress | null
+  billing_address?: MedusaAddress | null
+  shipping_methods?: { name: string }[] | null
+  payment_collections?: { payments?: { provider_id: string }[] | null }[] | null
+}
+
+const ORDER_LIST_FIELDS =
+  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
+const ORDER_DETAIL_FIELDS =
+  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments'
+
+function personOf(address: MedusaAddress | null | undefined) {
+  return [address?.first_name, address?.last_name].filter(Boolean).join(' ').trim()
+}
+
+function addressOf(address: MedusaAddress | null | undefined): OrderAddress | null {
+  if (!address) return null
+  const cityLine = [address.city, address.province, address.postal_code].filter(Boolean).join(', ')
+  const lines = [
+    address.address_1,
+    address.address_2,
+    cityLine,
+    address.country_code?.toUpperCase(),
+  ].filter((line): line is string => Boolean(line))
+  const name = personOf(address)
+  if (!name && lines.length === 0) return null
+  return { name, company: address.company || null, lines, phone: address.phone || null }
+}
+
+function orderRowOf(order: MedusaOrder): OrderRow {
+  return {
+    id: order.id,
+    displayId: order.display_id,
+    status: order.status,
+    paymentStatus: order.payment_status ?? 'not_paid',
+    fulfillmentStatus: order.fulfillment_status ?? 'not_fulfilled',
+    customer:
+      personOf(order.shipping_address) || order.shipping_address?.company || order.email || 'Guest',
+    email: order.email ?? null,
+    total: order.total,
+    currency: order.currency_code,
+    itemCount: (order.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
+    placedAt: order.created_at,
+  }
+}
+
+export async function listOrders(query: OrderQuery): Promise<OrderPage> {
+  // An admin pasting "#1042" means order 1042, which Medusa's search matches by its number.
+  const search = query.search.replace(/^#/, '').trim()
+  const { orders, count } = (await shop.admin.order.list({
+    limit: ORDER_PAGE_SIZE,
+    offset: (query.page - 1) * ORDER_PAGE_SIZE,
+    order: '-created_at',
+    fields: ORDER_LIST_FIELDS,
+    ...(search ? { q: search } : {}),
+    ...(query.status === 'all' ? {} : { status: query.status }),
+  })) as { orders: MedusaOrder[]; count: number }
+  return {
+    rows: orders.map(orderRowOf),
+    total: count,
+    pageCount: Math.max(1, Math.ceil(count / ORDER_PAGE_SIZE)),
+  }
+}
+
+export async function loadOrder(orderId: string): Promise<OrderDetail | undefined> {
+  let order: MedusaOrder
+  try {
+    ;({ order } = (await shop.admin.order.retrieve(orderId, {
+      fields: ORDER_DETAIL_FIELDS,
+    })) as { order: MedusaOrder })
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return undefined
+    throw error
+  }
+
+  return {
+    ...orderRowOf(order),
+    items: (order.items ?? []).map((item) => ({
+      id: item.id,
+      title: item.product_title || item.title,
+      // The portal's products without options get one "Default" variant, which says nothing.
+      choices:
+        item.variant_title && item.variant_title !== DEFAULT_OPTION.name
+          ? item.variant_title
+          : null,
+      quantity: item.quantity,
+      unitPrice: item.unit_price,
+      total: item.total ?? item.unit_price * item.quantity,
+      thumbnail: item.thumbnail ?? null,
+    })),
+    subtotal: order.subtotal ?? order.total,
+    shippingTotal: order.shipping_total ?? 0,
+    taxTotal: order.tax_total ?? 0,
+    discountTotal: order.discount_total ?? 0,
+    shippingMethod: order.shipping_methods?.[0]?.name ?? null,
+    shippingAddress: addressOf(order.shipping_address),
+    billingAddress: addressOf(order.billing_address),
+    paymentProvider: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
+  }
 }
 
 export async function uploadImages(files: File[]) {

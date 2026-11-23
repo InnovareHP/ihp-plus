@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { LinkButton } from '@/components/link-button'
 import { PageHeader } from '@/components/page-header'
 import { PageShell } from '@/components/page-shell'
-import { ProductsTable } from '@/features/shop/components/products-table'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
+import { ShopTabs } from '@/features/shop/components/shop-tabs'
 import { requireOrganizationManager } from '@/lib/auth-guard'
 import { NEW_SHOP_PRODUCT_ROUTE } from '@/lib/routes'
 import { isShopConfigured } from '@/lib/shop'
@@ -18,12 +18,12 @@ export default async function ShopPage() {
     <PageShell>
       <PageHeader
         title="Shop"
-        description="The print products customers can order online, with their prices by quantity."
+        description="The print products customers can order online, and the orders they place."
         actions={
           connected ? <LinkButton href={NEW_SHOP_PRODUCT_ROUTE}>Add product</LinkButton> : null
         }
       />
-      {connected ? <ProductsTable /> : <ShopNotConnected />}
+      {connected ? <ShopTabs /> : <ShopNotConnected />}
     </PageShell>
   )
 }
