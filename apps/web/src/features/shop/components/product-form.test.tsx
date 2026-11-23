@@ -113,6 +113,31 @@ describe('ProductForm', () => {
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Pens')
   })
 
+  it('keeps images that uploaded before a failed save, so a retry does not resend them', async () => {
+    const onSave = vi.fn(async () => {
+      throw Object.assign(new Error('Could not create the product in the shop.'), {
+        images: [{ url: 'http://shop.test/static/front.png' }],
+      })
+    })
+    const { user } = setup({ onSave })
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Pens')
+    await priceBands(user, 'USD', ['1', '0.9', '0.8'])
+    await priceBands(user, 'PHP', ['55', '50', '45'])
+    await user.click(screen.getByRole('button', { name: 'Create product' }))
+
+    expect(await screen.findByRole('img', { name: /product image 1/i })).toHaveAttribute(
+      'src',
+      'http://shop.test/static/front.png',
+    )
+  })
+
+  it('says when categories could not load instead of an empty list', () => {
+    setup({ categories: [], categoriesFailed: true })
+
+    expect(screen.getByText(/could not load the shop’s categories/i)).toBeInTheDocument()
+  })
+
   it('fixes an existing product’s choices but still lets their extras change', async () => {
     const defaults: ProductFormInput = {
       ...EMPTY_PRODUCT,

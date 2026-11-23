@@ -40,8 +40,12 @@ async function guarded<T>(work: () => Promise<T>, failure = UNREACHABLE): Promis
     return { ok: true, data: await work() }
   } catch (error) {
     if (error instanceof ChoicesChangedError) return { ok: false, message: error.message }
-    if ((error as { status?: number }).status === 401) return { ok: false, message: REJECTED_KEY }
+    const { status, message } = error as { status?: number; message?: string }
+    if (status === 401) return { ok: false, message: REJECTED_KEY }
     console.error('[shop]', error)
+    // A 400 means Medusa read the request and refused it, and its reason is the admin's next step.
+    if (status === 400 && message)
+      return { ok: false, message: `${failure} The shop said: ${message}` }
     return { ok: false, message: failure }
   }
 }

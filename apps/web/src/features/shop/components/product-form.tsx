@@ -28,6 +28,7 @@ export interface ProductFormProps {
   pricedInPortal?: boolean
   categories: readonly CategoryOption[]
   categoriesLoading: boolean
+  categoriesFailed?: boolean
   /** Resolves with the product's images once saved, the picked files now among them. */
   onSave: (values: ProductEditorValues) => Promise<{ url: string }[]>
 }
@@ -40,6 +41,7 @@ export function ProductForm({
   pricedInPortal = true,
   categories,
   categoriesLoading,
+  categoriesFailed = false,
   onSave,
 }: ProductFormProps) {
   const {
@@ -48,6 +50,7 @@ export function ProductForm({
     handleSubmit,
     reset,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProductEditorInput, unknown, ProductEditorValues>({
     resolver: zodResolver(productEditorSchema),
@@ -62,6 +65,10 @@ export function ProductForm({
       // The picked files are uploaded now, so a second save must not send them again.
       reset({ ...values, images, newImages: [] })
     } catch (error) {
+      if (error && typeof error === 'object' && 'images' in error && Array.isArray(error.images)) {
+        setValue('images', error.images as { url: string }[])
+        setValue('newImages', [])
+      }
       setError('root', {
         message: error instanceof Error ? error.message : 'Could not save this product.',
       })
@@ -105,6 +112,11 @@ export function ProductForm({
                   ref={field.ref}
                   label="Category"
                   placeholder={categoriesLoading ? 'Loading categories…' : 'Pick a category'}
+                  description={
+                    categoriesFailed
+                      ? 'Could not load the shop’s categories. Save without one, or reload to try again.'
+                      : undefined
+                  }
                   data={categories.map((category) => ({
                     value: category.id,
                     label: category.name,

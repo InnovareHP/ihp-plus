@@ -82,6 +82,18 @@ describe('shop actions', () => {
     })
   })
 
+  it('passes on why the shop refused a product', async () => {
+    service.createProduct.mockRejectedValueOnce(
+      Object.assign(new Error('Variant prices must be positive.'), { status: 400 }),
+    )
+
+    await expect(createShopProduct(VALID)).resolves.toEqual({
+      ok: false,
+      message:
+        'Could not create the product in the shop. The shop said: Variant prices must be positive.',
+    })
+  })
+
   it('says which key to set when the shop rejects the portal’s', async () => {
     service.listProducts.mockRejectedValueOnce(
       Object.assign(new Error('Unauthorized'), { status: 401 }),

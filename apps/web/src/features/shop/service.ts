@@ -173,11 +173,40 @@ function sharedFields(values: ProductFormValues) {
   }
 }
 
+export function slugOf(title: string) {
+  const slug = title
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+  return slug || 'product'
+}
+
+// Medusa derives the handle from the title and refuses a duplicate, so a second "Business cards"
+// gets "business-cards-2" instead of failing.
+async function uniqueHandle(title: string) {
+  const base = slugOf(title)
+  const candidates = [base, ...Array.from({ length: 19 }, (_, index) => `${base}-${index + 2}`)]
+  const { products } = (await shop.admin.product.list({
+    handle: candidates,
+    limit: candidates.length,
+    fields: 'handle',
+  })) as { products: { handle: string }[] }
+  const taken = new Set(products.map((product) => product.handle))
+  return candidates.find((handle) => !taken.has(handle)) ?? `${base}-${Date.now().toString(36)}`
+}
+
 export async function createProduct(values: ProductFormValues) {
-  const { salesChannelId, shippingProfileId } = await storeDefaults()
+  const [{ salesChannelId, shippingProfileId }, handle] = await Promise.all([
+    storeDefaults(),
+    uniqueHandle(values.title),
+  ])
   const options = values.options.length ? values.options : [DEFAULT_OPTION]
   const { product } = (await shop.admin.product.create({
     ...sharedFields(values),
+    handle,
     options: options.map((option) => ({
       title: option.name,
       values: option.values.map((value) => value.label),

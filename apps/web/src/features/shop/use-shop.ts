@@ -43,6 +43,16 @@ export interface SaveProductVariables {
   newImages: File[]
 }
 
+// Carries the images already uploaded when the save after them fails, so a retry does not resend them.
+export class SaveProductError extends Error {
+  constructor(
+    message: string,
+    readonly images: { url: string }[],
+  ) {
+    super(message)
+  }
+}
+
 // Not optimistic: Medusa builds the variants and hands out the id, and the form page shows the
 // result rather than a list row, so there is no cached value to move ahead of the server.
 export function useSaveProduct(productId?: string) {
@@ -56,10 +66,14 @@ export function useSaveProduct(productId?: string) {
       newImages.forEach((file) => formData.append('images', file))
       const uploaded = newImages.length ? await unwrap(uploadShopImages(formData)) : []
       const input = { ...values, images: [...(values.images ?? []), ...uploaded] }
-      const { id } = await unwrap(
-        productId ? updateShopProduct(productId, input) : createShopProduct(input),
-      )
-      return { id, images: input.images }
+      try {
+        const { id } = await unwrap(
+          productId ? updateShopProduct(productId, input) : createShopProduct(input),
+        )
+        return { id, images: input.images }
+      } catch (error) {
+        throw new SaveProductError((error as Error).message, input.images)
+      }
     },
     onMutate: () => {
       if (!productId) track(shopEvents.productCreateStarted)

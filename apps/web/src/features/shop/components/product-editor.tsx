@@ -20,7 +20,8 @@ export function ProductEditor({ productId, defaults, pricedInPortal }: ProductEd
       defaults={defaults}
       pricedInPortal={pricedInPortal}
       categories={categories.data ?? []}
-      categoriesLoading={categories.isPending}
+      categoriesLoading={categories.isPending && !categories.isError}
+      categoriesFailed={categories.isError}
       onSave={async ({ newImages, ...values }) => {
         const { images } = await save.mutateAsync({ values, newImages })
         return images

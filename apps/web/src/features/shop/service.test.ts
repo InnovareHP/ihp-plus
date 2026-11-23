@@ -13,7 +13,8 @@ const medusa = vi.hoisted(() => ({
 
 vi.mock('@/lib/shop', () => ({ shop: medusa }))
 
-const { ChoicesChangedError, createProduct, loadProduct, updateProduct } = await import('./service')
+const { ChoicesChangedError, createProduct, loadProduct, slugOf, updateProduct } =
+  await import('./service')
 
 const VALUES: ProductFormValues = {
   title: 'Business cards',
@@ -70,6 +71,7 @@ beforeEach(() => {
   medusa.client.fetch.mockResolvedValue({ stores: [{ default_sales_channel_id: 'sc_web' }] })
   medusa.admin.shippingProfile.list.mockResolvedValue({ shipping_profiles: [{ id: 'sp_default' }] })
   medusa.admin.product.create.mockResolvedValue({ product: { id: 'prod_new' } })
+  medusa.admin.product.list.mockResolvedValue({ products: [] })
   medusa.admin.product.retrieve.mockResolvedValue({ product: STORED })
 })
 
@@ -97,6 +99,25 @@ describe('createProduct', () => {
     expect(body.variants[1].prices.map((price: { amount: number }) => price.amount)).toEqual([
       0.6, 33, 0.5, 27,
     ])
+    expect(body.handle).toBe('business-cards')
+  })
+
+  it('gives a second product with the same name the next free handle', async () => {
+    medusa.admin.product.list.mockResolvedValue({
+      products: [{ handle: 'business-cards' }, { handle: 'business-cards-2' }],
+    })
+
+    await createProduct(VALUES)
+
+    expect(medusa.admin.product.create.mock.calls[0]?.[0].handle).toBe('business-cards-3')
+  })
+})
+
+describe('slugOf', () => {
+  it('makes a URL-safe handle from any title', () => {
+    expect(slugOf('Flyers — A5 (Gloss) ')).toBe('flyers-a5-gloss')
+    expect(slugOf('Café menus')).toBe('cafe-menus')
+    expect(slugOf('名刺')).toBe('product')
   })
 })
 
