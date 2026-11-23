@@ -24,3 +24,11 @@ export const convertToLocale = ({
       }).format(amount)
     : amount.toString()
 }
+
+// Print unit prices go below a cent ($0.045), so they keep up to four decimals.
+export const convertUnitToLocale = (params: ConvertToLocaleParams) =>
+  convertToLocale({
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+    ...params,
+  })

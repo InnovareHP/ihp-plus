@@ -1,5 +1,5 @@
+import { SUPPORT_EMAIL } from "@lib/constants"
 import { Heading } from "@medusajs/ui"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import React from "react"
 
 const Help = () => {
@@ -9,12 +9,17 @@ const Help = () => {
       <div className="text-base-regular my-2">
         <ul className="gap-y-2 flex flex-col">
           <li>
-            <LocalizedClientLink href="/contact">Contact</LocalizedClientLink>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">
+              Email us at {SUPPORT_EMAIL}
+            </a>
           </li>
           <li>
-            <LocalizedClientLink href="/contact">
-              Returns & Exchanges
-            </LocalizedClientLink>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=Reprint%20request`}
+              className="underline"
+            >
+              Report a print problem
+            </a>
           </li>
         </ul>
       </div>

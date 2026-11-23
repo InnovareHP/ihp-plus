@@ -339,7 +339,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
     }
-    const cartId = getCartId()
+    const cartId = await getCartId()
     if (!cartId) {
       throw new Error("No existing cart found when setting addresses")
     }
@@ -422,7 +422,11 @@ export async function placeOrder(cartId?: string) {
     redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
   }
 
-  return cartRes.cart
+  // Medusa answers a failed completion (e.g. a declined payment) with the cart and an error.
+  throw new Error(
+    cartRes.error?.message ||
+      "We couldn't place your order. Check your payment details and try again."
+  )
 }
 
 /**

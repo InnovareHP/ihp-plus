@@ -4,6 +4,7 @@ import Back from "@modules/common/icons/back"
 import FastDelivery from "@modules/common/icons/fast-delivery"
 import Refresh from "@modules/common/icons/refresh"
 
+import { getIhpPricing, getQuantityLimits } from "@lib/util/ihp-pricing"
 import Accordion from "./accordion"
 import { HttpTypes } from "@medusajs/types"
 
@@ -14,11 +15,11 @@ type ProductTabsProps = {
 const ProductTabs = ({ product }: ProductTabsProps) => {
   const tabs = [
     {
-      label: "Product Information",
+      label: "Product details",
       component: <ProductInfoTab product={product} />,
     },
     {
-      label: "Shipping & Returns",
+      label: "Printing and returns",
       component: <ShippingInfoTab />,
     },
   ]
@@ -42,39 +43,45 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
 }
 
 const ProductInfoTab = ({ product }: ProductTabsProps) => {
+  const { min } = getQuantityLimits(product)
+  const bands = getIhpPricing(product)?.tiers ?? []
+  const details = [
+    { label: "Category", value: product.categories?.[0]?.name },
+    {
+      label: "Options",
+      value: (product.options ?? [])
+        .filter((option) => (option.values?.length ?? 0) > 1)
+        .map(
+          (option) =>
+            `${option.title}: ${(option.values ?? [])
+              .map((v) => v.value)
+              .join(", ")}`
+        )
+        .join("; "),
+    },
+    { label: "Minimum order", value: min.toLocaleString("en-US") },
+    {
+      label: "Quantity bands",
+      value: bands
+        .map(
+          (band) =>
+            `${band.min.toLocaleString("en-US")}–${band.max.toLocaleString(
+              "en-US"
+            )}`
+        )
+        .join(", "),
+    },
+  ].filter((detail) => detail.value)
+
   return (
-    <div className="text-small-regular py-8">
-      <div className="grid grid-cols-2 gap-x-8">
-        <div className="flex flex-col gap-y-4">
-          <div>
-            <span className="font-semibold">Material</span>
-            <p>{product.material ? product.material : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Country of origin</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Type</span>
-            <p>{product.type ? product.type.value : "-"}</p>
-          </div>
+    <dl className="text-small-regular py-8 flex flex-col gap-y-4">
+      {details.map((detail) => (
+        <div key={detail.label}>
+          <dt className="font-semibold">{detail.label}</dt>
+          <dd>{detail.value}</dd>
         </div>
-        <div className="flex flex-col gap-y-4">
-          <div>
-            <span className="font-semibold">Weight</span>
-            <p>{product.weight ? `${product.weight} g` : "-"}</p>
-          </div>
-          <div>
-            <span className="font-semibold">Dimensions</span>
-            <p>
-              {product.length && product.width && product.height
-                ? `${product.length}L x ${product.width}W x ${product.height}H`
-                : "-"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      ))}
+    </dl>
   )
 }
 
@@ -85,31 +92,33 @@ const ShippingInfoTab = () => {
         <div className="flex items-start gap-x-2">
           <FastDelivery />
           <div>
-            <span className="font-semibold">Fast delivery</span>
+            <span className="font-semibold">Made to order</span>
             <p className="max-w-sm">
-              Your package will arrive in 3-5 business days at your pick up
-              location or in the comfort of your home.
+              Every order is printed for you. We send a proof first, and
+              production starts once you approve it; turnaround is counted from
+              that approval.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Refresh />
           <div>
-            <span className="font-semibold">Simple exchanges</span>
+            <span className="font-semibold">Reprints on us</span>
             <p className="max-w-sm">
-              Is the fit not quite right? No worries - we&apos;ll exchange your
-              product for a new one.
+              If we made a mistake &ndash; a print fault or something that
+              doesn&apos;t match your approved proof &ndash; we&apos;ll reprint
+              it at no cost.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Back />
           <div>
-            <span className="font-semibold">Easy returns</span>
+            <span className="font-semibold">No returns on custom prints</span>
             <p className="max-w-sm">
-              Just return your product and we&apos;ll refund your money. No
-              questions asked – we&apos;ll do our best to make sure your return
-              is hassle-free.
+              Because each order is printed to your artwork, we can&apos;t
+              accept returns once it&apos;s produced. Check your proof carefully
+              before approving it.
             </p>
           </div>
         </div>

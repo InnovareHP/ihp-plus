@@ -5,6 +5,8 @@ import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@medusajs/ui"
 import Divider from "@modules/common/components/divider"
+import ErrorMessage from "@modules/checkout/components/error-message"
+import { getPriceQuote, getQuantityLimits } from "@lib/util/ihp-pricing"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
@@ -30,6 +32,7 @@ const optionsAsKeymap = (
 
 export default function ProductActions({
   product,
+  region,
   disabled,
 }: ProductActionsProps) {
   const router = useRouter()
@@ -38,11 +41,12 @@ export default function ProductActions({
 
   const [options, setOptions] = useState<Record<string, string | undefined>>({})
   const [isAdding, setIsAdding] = useState(false)
-  // The portal's first quantity band is the minimum order, kept in the product's metadata.
-  const minQuantity =
-    (product.metadata?.ihp_pricing as { tiers?: { min?: number }[] } | undefined)?.tiers?.[0]
-      ?.min ?? 1
-  const [quantity, setQuantity] = useState(minQuantity)
+  const [addError, setAddError] = useState<string | null>(null)
+  const limits = getQuantityLimits(product)
+  const minQuantity = limits.min
+  // Kept as typed text so the field can be empty mid-edit; parsed and clamped where used.
+  const [quantityInput, setQuantityInput] = useState(String(minQuantity))
+  const [quantityNote, setQuantityNote] = useState<string | null>(null)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -109,24 +113,77 @@ export default function ProductActions({
       return true
     }
 
-    // If there is inventory available, we can add to cart
+    // Stock below the minimum order cannot fill a single order.
     if (
       selectedVariant?.manage_inventory &&
-      (selectedVariant?.inventory_quantity || 0) > 0
+      (selectedVariant?.inventory_quantity || 0) >= minQuantity
     ) {
       return true
     }
 
     // Otherwise, we can't add to cart
     return false
-  }, [selectedVariant])
+  }, [selectedVariant, minQuantity])
 
   // Stock caps the quantity only when it is tracked and back orders are off.
   const maxQuantity =
     selectedVariant?.manage_inventory && !selectedVariant.allow_backorder
-      ? Math.max(selectedVariant.inventory_quantity ?? 0, 1)
-      : 100_000
-  const clampedQuantity = Math.max(Math.min(quantity, maxQuantity), minQuantity)
+      ? Math.max(
+          Math.min(selectedVariant.inventory_quantity ?? 0, limits.max),
+          minQuantity
+        )
+      : limits.max
+  const typedQuantity = Math.floor(Number(quantityInput))
+  const clampedQuantity = Math.max(
+    Math.min(typedQuantity || minQuantity, maxQuantity),
+    minQuantity
+  )
+
+  const setQuantity = (value: number) => {
+    setQuantityNote(null)
+    setQuantityInput(String(value))
+  }
+
+  const commitQuantity = () => {
+    if (quantityInput !== "" && typedQuantity !== clampedQuantity) {
+      setQuantityNote(
+        typedQuantity < minQuantity
+          ? `Changed to the minimum order of ${minQuantity.toLocaleString(
+              "en-US"
+            )}.`
+          : `Changed to the most you can order, ${maxQuantity.toLocaleString(
+              "en-US"
+            )}.`
+      )
+    }
+    setQuantityInput(String(clampedQuantity))
+  }
+
+  const optionValues = Object.fromEntries(
+    (product.options ?? []).map((option) => [
+      option.title ?? "",
+      options[option.id],
+    ])
+  )
+  const quote = getPriceQuote({
+    product,
+    variant: selectedVariant,
+    quantity: clampedQuantity,
+    optionValues,
+    currencyCode: region.currency_code,
+  })
+  const missingOptions = (product.options ?? [])
+    .filter((option) => !options[option.id])
+    .map((option) => option.title?.toLowerCase())
+  const actionLabel = !isValidVariant
+    ? missingOptions.length
+      ? `Choose ${missingOptions.join(" and ")}`
+      : "Choose another combination"
+    : !quote
+    ? "Not available in your region"
+    : !inStock
+    ? "Out of stock"
+    : "Add to cart"
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -137,14 +194,22 @@ export default function ProductActions({
     if (!selectedVariant?.id) return null
 
     setIsAdding(true)
+    setAddError(null)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: clampedQuantity,
-      countryCode,
-    })
-
-    setIsAdding(false)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: clampedQuantity,
+        countryCode,
+      })
+    } catch {
+      // Next hides server action messages in production, so the shopper gets a plain one.
+      setAddError(
+        "We couldn't add this to your cart. Check the quantity and try again."
+      )
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   return (
@@ -172,10 +237,13 @@ export default function ProductActions({
           )}
         </div>
 
-        <ProductPrice product={product} variant={selectedVariant} />
+        <ProductPrice quote={quote} isFrom={!selectedVariant} />
 
         <div className="flex items-center justify-between">
-          <span className="text-small-regular text-ui-fg-base" id="quantity-label">
+          <span
+            className="text-small-regular text-ui-fg-base"
+            id="quantity-label"
+          >
             Quantity
           </span>
           <div
@@ -186,7 +254,9 @@ export default function ProductActions({
             <button
               type="button"
               className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
-              onClick={() => setQuantity(Math.max(clampedQuantity - 1, minQuantity))}
+              onClick={() =>
+                setQuantity(Math.max(clampedQuantity - 1, minQuantity))
+              }
               disabled={clampedQuantity <= minQuantity || isAdding}
               aria-label="Decrease quantity"
             >
@@ -194,21 +264,27 @@ export default function ProductActions({
             </button>
             {/* Print runs are in the hundreds, so the amount is typed as well as stepped. */}
             <input
-              type="number"
+              type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               className="w-20 h-10 text-center bg-transparent"
-              min={minQuantity}
-              max={maxQuantity}
-              value={quantity}
-              onChange={(event) => setQuantity(Number(event.target.value))}
-              onBlur={() => setQuantity(clampedQuantity)}
+              value={quantityInput}
+              onChange={(event) => {
+                setQuantityNote(null)
+                setQuantityInput(event.target.value.replace(/\D/g, ""))
+              }}
+              onBlur={commitQuantity}
+              onKeyDown={(event) => event.key === "Enter" && commitQuantity()}
               aria-labelledby="quantity-label"
+              aria-describedby="quantity-help"
               data-testid="product-quantity"
             />
             <button
               type="button"
               className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
-              onClick={() => setQuantity(Math.min(clampedQuantity + 1, maxQuantity))}
+              onClick={() =>
+                setQuantity(Math.min(clampedQuantity + 1, maxQuantity))
+              }
               disabled={clampedQuantity >= maxQuantity || isAdding}
               aria-label="Increase quantity"
             >
@@ -216,12 +292,21 @@ export default function ProductActions({
             </button>
           </div>
         </div>
+        <p
+          id="quantity-help"
+          className="text-small-regular text-ui-fg-subtle"
+          aria-live="polite"
+        >
+          Minimum order {minQuantity.toLocaleString("en-US")}
+          {quantityNote && <span className="block">{quantityNote}</span>}
+        </p>
 
         <Button
           onClick={handleAddToCart}
           disabled={
             !inStock ||
             !selectedVariant ||
+            !quote ||
             !!disabled ||
             isAdding ||
             !isValidVariant
@@ -231,18 +316,17 @@ export default function ProductActions({
           isLoading={isAdding}
           data-testid="add-product-button"
         >
-          {!selectedVariant && !options
-            ? "Select variant"
-            : !inStock || !isValidVariant
-            ? "Out of stock"
-            : "Add to cart"}
+          {actionLabel}
         </Button>
+        <ErrorMessage error={addError} data-testid="add-to-cart-error" />
         <MobileActions
           product={product}
           variant={selectedVariant}
           options={options}
           updateOptions={setOptionValue}
           inStock={inStock}
+          quote={quote}
+          actionLabel={actionLabel}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           show={!inView}

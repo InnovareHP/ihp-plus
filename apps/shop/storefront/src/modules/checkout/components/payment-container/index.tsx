@@ -85,8 +85,8 @@ export const StripeCardContainer = ({
     return {
       style: {
         base: {
-          fontFamily: "Inter, sans-serif",
-          color: "#424270",
+          fontFamily: "Poppins, sans-serif",
+          color: "#222222",
           "::placeholder": {
             color: "rgb(107 114 128)",
           },
@@ -127,7 +127,8 @@ export const StripeCardContainer = ({
         ) : (
           // Without a publishable key Stripe never loads, so the skeleton would spin forever.
           <Text className="my-4 text-ui-fg-error" role="alert">
-            Card payments are not set up yet. Please contact us to complete your order.
+            Card payments are not set up yet. Please contact us to complete your
+            order.
           </Text>
         ))}
     </PaymentContainer>

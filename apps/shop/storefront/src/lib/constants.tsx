@@ -31,7 +31,7 @@ export const paymentInfoMap: Record<
     icon: <PayPal />,
   },
   pp_system_default: {
-    title: "Manual Payment",
+    title: "Bank transfer or invoice",
     icon: <CreditCard />,
   },
   // Add more payment providers here
@@ -73,3 +73,6 @@ export const noDivisionCurrencies = [
   "xdr",
   "xau",
 ]
+
+// Same inbox the portal's sign-in page points to.
+export const SUPPORT_EMAIL = "support@innovarehp.com"
