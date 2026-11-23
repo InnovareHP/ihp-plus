@@ -61,18 +61,19 @@ export const getPriceQuote = ({
   optionValues: Record<string, string | undefined>
   currencyCode: string
 }): PriceQuote | null => {
-  const { cheapestPrice, variantPrice } = getProductPrice({
-    product,
-    variantId: variant?.id,
-  })
-  const medusaPrice = variant ? variantPrice : cheapestPrice
-  if (!medusaPrice) {
-    return null
-  }
-
   const pricing = getIhpPricing(product)
   const currency = currencyCode.toLowerCase()
+  // Medusa prices a page at quantity 1, which a product whose first band starts at 100 has no
+  // price for, so the portal's bands are the source and Medusa's price only the fallback.
   if (!pricing || (currency !== "usd" && currency !== "php")) {
+    const { cheapestPrice, variantPrice } = getProductPrice({
+      product,
+      variantId: variant?.id,
+    })
+    const medusaPrice = variant ? variantPrice : cheapestPrice
+    if (!medusaPrice) {
+      return null
+    }
     const unit = medusaPrice.calculated_price_number
     return {
       unit,
@@ -96,7 +97,11 @@ export const getPriceQuote = ({
     unit: round4((php ? tier.unitPricePhp : tier.unitPrice) + extra),
   }))
   const band = bands.find((b) => quantity <= b.max) ?? bands[bands.length - 1]
-  const unit = band?.unit ?? medusaPrice.calculated_price_number
+  // Products priced before pesos store ₱0 until the portal saves them again.
+  if (!band || band.unit <= 0) {
+    return null
+  }
+  const unit = band.unit
 
   return {
     unit,
