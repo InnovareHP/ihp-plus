@@ -1,0 +1,72 @@
+import type { MedusaContainer } from '@medusajs/framework/types'
+import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
+import { addToCartWorkflow, updateLineItemInCartWorkflow } from '@medusajs/medusa/core-flows'
+
+type Tier = { min?: number; max?: number }
+
+// The portal keeps the real minimum order in metadata because Medusa's first price band starts at 1.
+async function assertWithinBands(
+  container: MedusaContainer,
+  lines: { variantId: string; quantity: number }[],
+) {
+  if (!lines.length) return
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: variants } = await query.graph({
+    entity: 'variant',
+    fields: ['id', 'product.title', 'product.metadata'],
+    filters: { id: lines.map((line) => line.variantId) },
+  })
+
+  for (const line of lines) {
+    const product = variants.find((variant) => variant.id === line.variantId)?.product
+    const tiers = (product?.metadata?.ihp_pricing as { tiers?: Tier[] } | undefined)?.tiers
+    const min = tiers?.[0]?.min
+    const max = tiers?.[tiers.length - 1]?.max
+    const title = product?.title ?? 'This product'
+    if (typeof min === 'number' && line.quantity < min) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        `${title} has a minimum order of ${min}. Choose ${min} or more.`,
+      )
+    }
+    if (typeof max === 'number' && line.quantity > max) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        `${title} can be ordered up to ${max} at a time. Choose ${max} or fewer.`,
+      )
+    }
+  }
+}
+
+addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const {
+    data: [cart],
+  } = await query.graph({
+    entity: 'cart',
+    fields: ['items.variant_id', 'items.quantity'],
+    filters: { id: input.cart_id },
+  })
+
+  // Adding a variant already in the cart merges into its line, so the merged total is checked.
+  const lines = input.items.flatMap((item) => {
+    if (!item.variant_id) return []
+    const existing = cart?.items?.find((line) => line?.variant_id === item.variant_id)
+    return [
+      {
+        variantId: item.variant_id,
+        quantity: Number(item.quantity) + Number(existing?.quantity ?? 0),
+      },
+    ]
+  })
+  await assertWithinBands(container, lines)
+})
+
+updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
+  const quantity = input.update.quantity
+  // A quantity of 0 removes the line, which is always allowed.
+  if (quantity == null || Number(quantity) === 0) return
+  const item = cart.items?.find((line: { id: string }) => line.id === input.item_id)
+  if (!item?.variant_id) return
+  await assertWithinBands(container, [{ variantId: item.variant_id, quantity: Number(quantity) }])
+})
