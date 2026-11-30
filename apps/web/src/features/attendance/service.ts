@@ -77,7 +77,7 @@ import { fillHolidays, fillUpcomingHolidays, holidaySelect, toHolidayRow } from 
 import { absencesOf, personDateKey } from './utils/absences'
 import { dailyTaskKpis } from './utils/daily-task-kpis'
 import { employeeSummaries } from './utils/employee-summaries'
-import { statementTotals, timeWorked } from './utils/billing-statement'
+import { statementTotals } from './utils/billing-statement'
 import { datesOfMonth, isMonthKey, monthOf } from './utils/calendar'
 import { holidayFor } from './utils/holidays'
 import { holidayCountries, isHolidayCountry } from './utils/public-holidays'
@@ -2069,13 +2069,9 @@ export async function saveBillingStatement(
     )
   }
 
-  // Who is billing, on which basis, and the time worked come from the record, whatever was sent.
-  const [defaults, log] = await Promise.all([
-    statementDefaultsOf(caller),
-    loadAttendance({ from: parsed.data.periodStart, to: parsed.data.periodEnd }),
-  ])
-  const { daysWorked, hoursWorked } = timeWorked(log.days, log.absences)
-  const statement = { ...parsed.data, ...defaults, daysWorked, hoursWorked }
+  // Who is billing and on which basis come from the record, whatever the form sent.
+  const defaults = await statementDefaultsOf(caller)
+  const statement = { ...parsed.data, ...defaults }
   const data = {
     invoiceDate: dateOf(statement.invoiceDate),
     periodStart: dateOf(statement.periodStart),
