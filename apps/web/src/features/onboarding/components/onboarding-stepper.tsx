@@ -20,6 +20,7 @@ import {
 import { useCompleteOnboarding } from '../hooks/use-complete-onboarding'
 import { clearDraft, readDraft, writeDraft } from '../utils/draft'
 import { EmploymentStep, type TeamOption } from './employment-step'
+import classes from './onboarding-stepper.module.css'
 import { PersonalStep } from './personal-step'
 import { PhotoStep } from './photo-step'
 import { ReviewStep } from './review-step'
@@ -142,9 +143,14 @@ export function OnboardingStepper({
 
   return (
     <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
-      <Text size="sm" c="dimmed" mb="md">
-        Step {step + 1} of {ONBOARDING_STEPS.length}
-      </Text>
+      <Group gap={6} mb="md" wrap="nowrap">
+        <Text size="sm" c="dimmed">
+          Step {step + 1} of {ONBOARDING_STEPS.length}
+        </Text>
+        <Text size="sm" fw={600} truncate hiddenFrom="sm">
+          {current.label}
+        </Text>
+      </Group>
       <VisuallyHidden aria-live="polite">
         Step {step + 1} of {ONBOARDING_STEPS.length}: {current.label}
       </VisuallyHidden>
@@ -155,6 +161,7 @@ export function OnboardingStepper({
         allowNextStepsSelect={false}
         size="sm"
         contentPadding="xl"
+        classNames={{ stepBody: classes.stepBody }}
       >
         <Stepper.Step
           label={ONBOARDING_STEPS[0].label}
@@ -184,7 +191,7 @@ export function OnboardingStepper({
 
       <FormError message={errors.root?.message} title="Could not finish setup" />
 
-      <Group justify="space-between" mt="xl">
+      <Group justify="space-between" mt="xl" className={classes.actions}>
         {step > 0 ? (
           <Button type="button" variant="default" onClick={() => goToStep(step - 1)}>
             Back

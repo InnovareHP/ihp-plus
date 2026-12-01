@@ -1,0 +1,16 @@
+/* A phone stacks each label over its answer; wider screens line the answers up in one column. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2px;
+
+  @media (min-width: $mantine-breakpoint-xs) {
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: var(--mantine-spacing-xs);
+    align-items: baseline;
+  }
+}
+
+.value {
+  overflow-wrap: anywhere;
+}

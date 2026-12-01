@@ -1,0 +1,40 @@
+/* Four labelled steps cannot share a phone's width, so the numbered dots stay and the "Step N of 4" line names the step. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .stepBody {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* On a phone Back and Continue ride the bottom edge at full width, so the next step is always a thumb away. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--mantine-spacing-md) * -1);
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+    padding-bottom: calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+    background-color: var(--mantine-color-body);
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .actions > button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .actions > button[type='submit'],
+  .actions > button:last-child {
+    flex: 2;
+  }
+
+  .actions > span:empty {
+    display: none;
+  }
+}
