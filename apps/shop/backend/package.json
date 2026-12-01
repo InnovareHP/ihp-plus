@@ -15,6 +15,7 @@
     "setup-store": "medusa exec ./src/scripts/setup-store.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "3.1172.0",
     "@medusajs/cli": "2.22.7",
     "@medusajs/framework": "2.22.7",
     "@medusajs/medusa": "2.22.7",

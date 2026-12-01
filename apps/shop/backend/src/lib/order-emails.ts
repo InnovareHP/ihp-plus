@@ -1,0 +1,161 @@
+import type { ShopEmail } from './email'
+
+export interface EmailOrder {
+  id: string
+  display_id: number
+  email: string
+  currency_code: string
+  total: number
+  country_code?: string | null
+  first_name?: string | null
+  items: { title: string; quantity: number }[]
+}
+
+export interface EmailTracking {
+  tracking_number?: string | null
+  tracking_url?: string | null
+}
+
+const BRAND = '#1346C5'
+const INK = '#222222'
+
+const escape = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  )
+
+export function money(amount: number, currency: string) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: currency.toUpperCase(),
+  }).format(amount)
+}
+
+/** The guest-safe order page; the order id is unguessable, so the link alone opens it. */
+export function orderUrl(order: Pick<EmailOrder, 'id' | 'country_code'>) {
+  const base = (process.env.SHOP_STOREFRONT_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+  return `${base}/${order.country_code || 'us'}/order/${order.id}`
+}
+
+function layout(heading: string, paragraphs: string[], action: { label: string; url: string }) {
+  const body = paragraphs
+    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:${INK}">${p}</p>`)
+    .join('')
+  return `<!doctype html><html lang="en"><body style="margin:0;background:#F7F9FC;font-family:Poppins,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:560px;background:#FFFFFF;border-radius:12px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
+<p style="margin:0 0 24px;font-weight:700;color:${BRAND};font-size:18px">IHP+ Print Shop</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:28px;color:${INK}">${heading}</h1>
+${body}
+<a href="${action.url}" style="display:inline-block;background:${BRAND};color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${action.label}</a>
+</td></tr></table></td></tr></table></body></html>`
+}
+
+function itemLines(order: EmailOrder) {
+  return order.items.map((item) => `${item.quantity.toLocaleString('en-US')} × ${item.title}`)
+}
+
+function greeting(order: EmailOrder) {
+  return order.first_name ? `Hi ${order.first_name},` : 'Hi,'
+}
+
+export function orderPlacedEmail(order: EmailOrder): ShopEmail {
+  const url = orderUrl(order)
+  const total = money(order.total, order.currency_code)
+  const lines = itemLines(order)
+  const intro = `Thanks for your order. We'll prepare a proof and let you know as soon as it ships.`
+  return {
+    to: order.email,
+    subject: `Order #${order.display_id} received`,
+    html: layout(
+      `Order #${order.display_id} received`,
+      [
+        escape(greeting(order)),
+        intro,
+        lines.map(escape).join('<br>'),
+        `<strong>Total: ${total}</strong>`,
+      ],
+      { label: 'View your order', url },
+    ),
+    text: [
+      greeting(order),
+      '',
+      intro,
+      '',
+      ...lines,
+      '',
+      `Total: ${total}`,
+      '',
+      `View your order: ${url}`,
+    ].join('\n'),
+  }
+}
+
+export function orderShippedEmail(order: EmailOrder, tracking: EmailTracking[]): ShopEmail {
+  const url = orderUrl(order)
+  const numbers = tracking.filter((t) => t.tracking_number)
+  const trackingText = numbers.length
+    ? numbers.map(
+        (t) =>
+          `Tracking number: ${t.tracking_number}${t.tracking_url ? ` (${t.tracking_url})` : ''}`,
+      )
+    : ['Tracking details will appear on your order page if the carrier provides them.']
+  const trackingHtml = numbers.length
+    ? numbers
+        .map((t) => {
+          const number = escape(t.tracking_number!)
+          return t.tracking_url
+            ? `Tracking number: <a href="${escape(t.tracking_url)}" style="color:${BRAND}">${number}</a>`
+            : `Tracking number: ${number}`
+        })
+        .join('<br>')
+    : escape(trackingText[0]!)
+  return {
+    to: order.email,
+    subject: `Order #${order.display_id} has shipped`,
+    html: layout(
+      `Order #${order.display_id} is on its way`,
+      [escape(greeting(order)), 'Your order has shipped.', trackingHtml],
+      { label: 'Track your order', url },
+    ),
+    text: [
+      greeting(order),
+      '',
+      'Your order has shipped.',
+      ...trackingText,
+      '',
+      `Track your order: ${url}`,
+    ].join('\n'),
+  }
+}
+
+export function orderDeliveredEmail(order: EmailOrder): ShopEmail {
+  const url = orderUrl(order)
+  const body =
+    'Your order has been delivered. If anything is wrong with it, reply to this email and we will put it right.'
+  return {
+    to: order.email,
+    subject: `Order #${order.display_id} was delivered`,
+    html: layout(`Order #${order.display_id} was delivered`, [escape(greeting(order)), body], {
+      label: 'View your order',
+      url,
+    }),
+    text: [greeting(order), '', body, '', `View your order: ${url}`].join('\n'),
+  }
+}
+
+export function orderCanceledEmail(order: EmailOrder): ShopEmail {
+  const url = orderUrl(order)
+  const body =
+    'Your order has been canceled. Any payment taken will be refunded to the card you used.'
+  return {
+    to: order.email,
+    subject: `Order #${order.display_id} was canceled`,
+    html: layout(`Order #${order.display_id} was canceled`, [escape(greeting(order)), body], {
+      label: 'View your order',
+      url,
+    }),
+    text: [greeting(order), '', body, '', `View your order: ${url}`].join('\n'),
+  }
+}

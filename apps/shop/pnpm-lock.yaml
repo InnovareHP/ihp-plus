@@ -10,6 +10,9 @@ importers:
 
   backend:
     dependencies:
+      '@aws-sdk/client-sesv2':
+        specifier: 3.1172.0
+        version: 3.1172.0
       '@medusajs/cli':
         specifier: 2.22.7
         version: 2.22.7(@types/node@22.20.5)
@@ -263,6 +266,10 @@ packages:
 
   '@aws-sdk/client-s3@3.1172.0':
     resolution: {integrity: sha512-ByCRHFlL9yui61J5e4w9nrDZcRUbAzd+78z9Q1DQWoAT2HE1XwjtDGEx86GdNTu1+oSyerNhl8eijF6jMUvEpg==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-sesv2@3.1172.0':
+    resolution: {integrity: sha512-TtYh8ZcWJVGQcK0znoh+emqg4v/GHKasI44qj0pVGw/7oagJmhqcaaHrGK6OEH62PWXC0VsEqX96hsNTDObcqQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.0':
@@ -7408,6 +7415,18 @@ snapshots:
       '@aws-sdk/core': 3.981.0
       '@aws-sdk/credential-provider-node': 3.972.97
       '@aws-sdk/middleware-sdk-s3': 3.972.90
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.0
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-sesv2@3.1172.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.0
+      '@aws-sdk/credential-provider-node': 3.972.97
       '@aws-sdk/signature-v4-multi-region': 3.996.52
       '@aws-sdk/types': 3.975.1
       '@smithy/core': 3.41.0
