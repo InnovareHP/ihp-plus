@@ -112,12 +112,26 @@ export default async function Footer() {
               <span className="txt-small-plus txt-ui-fg-base">IHP+</span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
                 <li>
-                  <a href="https://www.ihpplusglobal.com" className="hover:text-ui-fg-base">
+                  <LocalizedClientLink
+                    href="/track-order"
+                    className="hover:text-ui-fg-base"
+                  >
+                    Track your order
+                  </LocalizedClientLink>
+                </li>
+                <li>
+                  <a
+                    href="https://www.ihpplusglobal.com"
+                    className="hover:text-ui-fg-base"
+                  >
                     Main site
                   </a>
                 </li>
                 <li>
-                  <a href="https://www.ihpplusglobal.com/careers" className="hover:text-ui-fg-base">
+                  <a
+                    href="https://www.ihpplusglobal.com/careers"
+                    className="hover:text-ui-fg-base"
+                  >
                     Careers
                   </a>
                 </li>
