@@ -8,17 +8,24 @@ import {
   MAX_IMAGES,
   orderQuerySchema,
   productFormSchema,
+  shipOrderSchema,
   type CategoryOption,
   type OrderPage,
   type ProductFormInput,
   type ProductRow,
+  type ShipOrderValues,
 } from './schema'
 import {
+  cancelOrder,
+  capturePayment,
   ChoicesChangedError,
   createProduct,
   listCategories,
   listOrders,
   listProducts,
+  markDelivered,
+  OrderStateError,
+  shipOrder,
   updateProduct,
   uploadImages,
 } from './service'
@@ -42,7 +49,9 @@ async function guarded<T>(work: () => Promise<T>, failure = UNREACHABLE): Promis
   try {
     return { ok: true, data: await work() }
   } catch (error) {
-    if (error instanceof ChoicesChangedError) return { ok: false, message: error.message }
+    if (error instanceof ChoicesChangedError || error instanceof OrderStateError) {
+      return { ok: false, message: error.message }
+    }
     const { status, message } = error as { status?: number; message?: string }
     if (status === 401) return { ok: false, message: REJECTED_KEY }
     console.error('[shop]', error)
@@ -98,4 +107,38 @@ export async function uploadShopImages(formData: FormData): Promise<Result<{ url
     return { ok: false, message: `“${wrong.name}” must be a PNG, JPEG or WebP under 8 MB.` }
   }
   return guarded(() => uploadImages(files), 'Could not upload the images to the shop.')
+}
+
+const ORDER_ID = /^order_[A-Za-z0-9]+$/
+const FULFILLMENT_ID = /^ful_[A-Za-z0-9]+$/
+const BAD_ORDER = 'That order could not be found.'
+
+export async function captureShopPayment(orderId: string): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  return guarded(() => capturePayment(orderId), 'Could not capture the payment.')
+}
+
+export async function shipShopOrder(
+  orderId: string,
+  input: ShipOrderValues,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  const parsed = shipOrderSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  return guarded(() => shipOrder(orderId, parsed.data), 'Could not mark the order shipped.')
+}
+
+export async function markShopOrderDelivered(
+  orderId: string,
+  fulfillmentId: string,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId) || !FULFILLMENT_ID.test(fulfillmentId)) {
+    return { ok: false, message: BAD_ORDER }
+  }
+  return guarded(() => markDelivered(orderId, fulfillmentId), 'Could not mark the order delivered.')
+}
+
+export async function cancelShopOrder(orderId: string): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  return guarded(() => cancelOrder(orderId), 'Could not cancel the order.')
 }

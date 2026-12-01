@@ -6,16 +6,20 @@ import { track } from '@/lib/analytics'
 import { announceSuccess } from '@/lib/announce'
 import { shopProductRoute } from '@/lib/routes'
 import {
+  cancelShopOrder,
+  captureShopPayment,
   createShopProduct,
   listShopCategories,
   listShopOrders,
   listShopProducts,
+  markShopOrderDelivered,
+  shipShopOrder,
   updateShopProduct,
   uploadShopImages,
 } from './actions'
 import { shopEvents } from './events'
 import { shopKeys } from './query-keys'
-import type { OrderQuery, ProductFormInput } from './schema'
+import type { OrderQuery, ProductFormInput, ShipOrderValues } from './schema'
 
 async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
   const settled = await result
@@ -103,5 +107,51 @@ export function useSaveProduct(productId?: string) {
     // The form shows the reason above its fields, so there is no toast here.
     onError: (error: Error) => track(failed, { reason: error.message }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.products() }),
+  })
+}
+
+export type OrderAction =
+  | { kind: 'capture' }
+  | { kind: 'ship'; values: ShipOrderValues }
+  | { kind: 'deliver'; fulfillmentId: string }
+  | { kind: 'cancel' }
+
+const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
+  capture: 'Payment captured.',
+  ship: 'Marked as shipped. The shop emails the customer their tracking details.',
+  deliver: 'Marked as delivered. The shop emails the customer.',
+  cancel: 'Order canceled. Any payment taken is refunded, and the shop emails the customer.',
+}
+
+function runOrderAction(orderId: string, action: OrderAction) {
+  switch (action.kind) {
+    case 'capture':
+      return captureShopPayment(orderId)
+    case 'ship':
+      return shipShopOrder(orderId, action.values)
+    case 'deliver':
+      return markShopOrderDelivered(orderId, action.fulfillmentId)
+    case 'cancel':
+      return cancelShopOrder(orderId)
+  }
+}
+
+// Not optimistic: Medusa decides the resulting payment and fulfillment states, and the page is a
+// server render, so it refreshes from the shop once the action lands.
+export function useOrderAction(orderId: string) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (action: OrderAction) => unwrap(runOrderAction(orderId, action)),
+    onMutate: (action) => track(shopEvents.orderActionStarted, { orderId, action: action.kind }),
+    onSuccess: (_data, action) => {
+      track(shopEvents.orderActionSucceeded, { orderId, action: action.kind })
+      announceSuccess(ORDER_ACTION_DONE[action.kind])
+      router.refresh()
+    },
+    onError: (error: Error, action) =>
+      track(shopEvents.orderActionFailed, { orderId, action: action.kind, reason: error.message }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.all }),
   })
 }

@@ -8,18 +8,33 @@ const medusa = vi.hoisted(() => ({
     productCategory: { list: vi.fn() },
     shippingProfile: { list: vi.fn() },
     upload: { create: vi.fn() },
-    order: { list: vi.fn(), retrieve: vi.fn() },
+    order: {
+      list: vi.fn(),
+      retrieve: vi.fn(),
+      createFulfillment: vi.fn(),
+      createShipment: vi.fn(),
+      markAsDelivered: vi.fn(),
+      complete: vi.fn(),
+      cancel: vi.fn(),
+      cancelFulfillment: vi.fn(),
+    },
+    payment: { capture: vi.fn() },
   },
 }))
 
 vi.mock('@/lib/shop', () => ({ shop: medusa }))
 
 const {
+  cancelOrder,
+  capturePayment,
   ChoicesChangedError,
   createProduct,
   listOrders,
   loadOrder,
   loadProduct,
+  markDelivered,
+  OrderStateError,
+  shipOrder,
   slugOf,
   updateProduct,
 } = await import('./service')
@@ -330,5 +345,125 @@ describe('loadOrder', () => {
     medusa.admin.order.retrieve.mockRejectedValue(Object.assign(new Error('gone'), { status: 404 }))
 
     await expect(loadOrder('order_gone')).resolves.toBeUndefined()
+  })
+})
+
+describe('order fulfillment', () => {
+  const SHIPPED = {
+    id: 'ful_1',
+    created_at: '2026-11-21T00:00:00Z',
+    shipped_at: '2026-11-21T01:00:00Z' as string | null,
+    delivered_at: null,
+    canceled_at: null as string | null,
+    labels: [{ tracking_number: '1Z9', tracking_url: 'https://ups.test/1Z9' }],
+    items: [{ line_item_id: 'item_1', quantity: 500 }],
+  }
+  const PACKED = { ...SHIPPED, shipped_at: null, labels: [] }
+  const fulfilled = (quantity: number) =>
+    ORDER.items.map((item) => ({ ...item, detail: { fulfilled_quantity: quantity } }))
+
+  it('packs the remaining units, then ships them with the tracking number', async () => {
+    medusa.admin.order.retrieve
+      .mockResolvedValueOnce({ order: { ...ORDER, items: fulfilled(0), fulfillments: [] } })
+      .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [PACKED] } })
+
+    await shipOrder('order_1', { trackingNumber: '1Z9', trackingUrl: 'https://ups.test/1Z9' })
+
+    expect(medusa.admin.order.createFulfillment).toHaveBeenCalledWith('order_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+    })
+    expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+      labels: [{ tracking_number: '1Z9', tracking_url: 'https://ups.test/1Z9', label_url: '' }],
+    })
+  })
+
+  it('ships a packed fulfillment left by a failed attempt instead of packing again', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(500), fulfillments: [PACKED] },
+    })
+
+    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })
+
+    expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
+    expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+      labels: [],
+    })
+  })
+
+  it('refuses to ship an order with nothing left to ship', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(500), fulfillments: [SHIPPED] },
+    })
+
+    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
+      OrderStateError,
+    )
+  })
+
+  it('marks a shipment delivered and completes the order once all of it is delivered', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(500), fulfillments: [SHIPPED] },
+    })
+
+    await markDelivered('order_1', 'ful_1')
+
+    expect(medusa.admin.order.markAsDelivered).toHaveBeenCalledWith('order_1', 'ful_1')
+    expect(medusa.admin.order.complete).toHaveBeenCalledWith('order_1', {})
+  })
+
+  it('refuses to cancel a shipped order', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({ order: { ...ORDER, fulfillments: [SHIPPED] } })
+
+    await expect(cancelOrder('order_1')).rejects.toThrow('A shipped order cannot be canceled.')
+    expect(medusa.admin.order.cancel).not.toHaveBeenCalled()
+  })
+
+  it('cancels a packed fulfillment before canceling the order', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({ order: { ...ORDER, fulfillments: [PACKED] } })
+
+    await cancelOrder('order_1')
+
+    expect(medusa.admin.order.cancelFulfillment).toHaveBeenCalledWith('order_1', 'ful_1', {})
+    expect(medusa.admin.order.cancel).toHaveBeenCalledWith('order_1')
+  })
+
+  it('captures an authorized payment and refuses when none is waiting', async () => {
+    medusa.admin.order.retrieve.mockResolvedValueOnce({
+      order: {
+        ...ORDER,
+        payment_status: 'authorized',
+        payment_collections: [{ payments: [{ id: 'pay_1', provider_id: 'pp_system_default' }] }],
+      },
+    })
+    await capturePayment('order_1')
+    expect(medusa.admin.payment.capture).toHaveBeenCalledWith('pay_1', {})
+
+    medusa.admin.order.retrieve.mockResolvedValueOnce({ order: ORDER })
+    await expect(capturePayment('order_1')).rejects.toThrow(OrderStateError)
+  })
+
+  it('loads live shipments with their tracking and what is left to ship', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: {
+        ...ORDER,
+        items: fulfilled(500),
+        fulfillments: [SHIPPED, { ...SHIPPED, id: 'ful_0', canceled_at: '2026-11-20T05:00:00Z' }],
+      },
+    })
+
+    const order = await loadOrder('order_1')
+
+    expect(order?.unfulfilledCount).toBe(0)
+    expect(order?.fulfillments).toEqual([
+      {
+        id: 'ful_1',
+        createdAt: SHIPPED.created_at,
+        shippedAt: SHIPPED.shipped_at,
+        deliveredAt: null,
+        tracking: [{ number: '1Z9', url: 'https://ups.test/1Z9' }],
+      },
+    ])
   })
 })

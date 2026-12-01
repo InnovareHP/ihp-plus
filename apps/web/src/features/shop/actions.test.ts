@@ -15,14 +15,27 @@ const service = vi.hoisted(() => ({
   listCategories: vi.fn(async () => []),
   listOrders: vi.fn(async () => ({ rows: [], total: 0, pageCount: 1 })),
   uploadImages: vi.fn(async () => [{ url: 'http://shop.test/a.png' }]),
+  OrderStateError: class extends Error {},
+  capturePayment: vi.fn(async () => undefined),
+  shipOrder: vi.fn(async () => undefined),
+  markDelivered: vi.fn(async () => undefined),
+  cancelOrder: vi.fn(async (): Promise<void> => undefined),
 }))
 
 vi.mock('@/lib/auth-guard', () => guard)
 vi.mock('@/lib/shop', () => config)
 vi.mock('./service', () => service)
 
-const { createShopProduct, listShopOrders, listShopProducts, updateShopProduct, uploadShopImages } =
-  await import('./actions')
+const {
+  cancelShopOrder,
+  createShopProduct,
+  listShopOrders,
+  listShopProducts,
+  markShopOrderDelivered,
+  shipShopOrder,
+  updateShopProduct,
+  uploadShopImages,
+} = await import('./actions')
 
 const VALID = {
   ...EMPTY_PRODUCT,
@@ -161,5 +174,39 @@ describe('uploadShopImages', () => {
       message: '“proof.pdf” must be a PNG, JPEG or WebP under 8 MB.',
     })
     expect(service.uploadImages).not.toHaveBeenCalled()
+  })
+})
+
+describe('order actions', () => {
+  it('ships with a valid tracking link and refuses a malformed one', async () => {
+    const values = { trackingNumber: '1Z9', trackingUrl: 'https://ups.test/1Z9' }
+    await expect(shipShopOrder('order_1', values)).resolves.toEqual({ ok: true, data: undefined })
+    expect(service.shipOrder).toHaveBeenCalledWith('order_1', values)
+
+    const bad = await shipShopOrder('order_1', { trackingNumber: '1Z9', trackingUrl: 'ups' })
+    expect(bad.ok).toBe(false)
+  })
+
+  it('refuses ids that are not Medusa ids before calling the shop', async () => {
+    expect((await cancelShopOrder('../admin')).ok).toBe(false)
+    expect((await markShopOrderDelivered('order_1', 'nope')).ok).toBe(false)
+    expect(service.cancelOrder).not.toHaveBeenCalled()
+    expect(service.markDelivered).not.toHaveBeenCalled()
+  })
+
+  it('passes the reason an order cannot change through to the admin', async () => {
+    service.cancelOrder.mockRejectedValueOnce(
+      new service.OrderStateError('A shipped order cannot be canceled.'),
+    )
+    await expect(cancelShopOrder('order_1')).resolves.toEqual({
+      ok: false,
+      message: 'A shipped order cannot be canceled.',
+    })
+  })
+
+  it('refuses someone who cannot manage the organization', async () => {
+    guard.canManageOrganization.mockReturnValue(false)
+    expect((await cancelShopOrder('order_1')).ok).toBe(false)
+    expect(service.cancelOrder).not.toHaveBeenCalled()
   })
 })

@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/page-header'
 import { PageSection } from '@/components/page-section'
 import { PageShell } from '@/components/page-shell'
 import { OrderAddress } from '@/features/shop/components/order-address'
+import { OrderFulfillmentPanel } from '@/features/shop/components/order-fulfillment-panel'
 import { OrderItemsTable } from '@/features/shop/components/order-items-table'
 import { OrderStatusBadge } from '@/features/shop/components/order-status-badge'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
@@ -62,6 +63,15 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
             kind="Fulfillment"
           />
         </Group>
+
+        <PageSection
+          title="Shipping"
+          description={
+            order.shippingMethod ? `The customer chose ${order.shippingMethod}.` : undefined
+          }
+        >
+          <OrderFulfillmentPanel order={order} />
+        </PageSection>
 
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
           <PageSection title="Customer">

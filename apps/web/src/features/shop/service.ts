@@ -14,6 +14,7 @@ import {
   type ProductFormValues,
   type ProductOption,
   type ProductRow,
+  type ShipOrderValues,
 } from './schema'
 
 // The SDK's response types live in @medusajs/types, which is kept out of this workspace, so the
@@ -298,18 +299,41 @@ interface MedusaOrder {
         unit_price: number
         total?: number | null
         thumbnail?: string | null
+        detail?: { fulfilled_quantity?: number | null } | null
       }[]
     | null
   shipping_address?: MedusaAddress | null
   billing_address?: MedusaAddress | null
   shipping_methods?: { name: string }[] | null
-  payment_collections?: { payments?: { provider_id: string }[] | null }[] | null
+  payment_collections?:
+    | {
+        payments?:
+          | {
+              id: string
+              provider_id: string
+              captured_at?: string | null
+              canceled_at?: string | null
+            }[]
+          | null
+      }[]
+    | null
+  fulfillments?: MedusaFulfillment[] | null
+}
+
+interface MedusaFulfillment {
+  id: string
+  created_at: string
+  shipped_at?: string | null
+  delivered_at?: string | null
+  canceled_at?: string | null
+  labels?: { tracking_number?: string | null; tracking_url?: string | null }[] | null
+  items?: { line_item_id?: string | null; quantity: number }[] | null
 }
 
 const ORDER_LIST_FIELDS =
   'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
 const ORDER_DETAIL_FIELDS =
-  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments'
+  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
 
 function personOf(address: MedusaAddress | null | undefined) {
   return [address?.first_name, address?.last_name].filter(Boolean).join(' ').trim()
@@ -398,7 +422,114 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
     shippingAddress: addressOf(order.shipping_address),
     billingAddress: addressOf(order.billing_address),
     paymentProvider: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
+    fulfillments: (order.fulfillments ?? [])
+      .filter((fulfillment) => !fulfillment.canceled_at)
+      .map((fulfillment) => ({
+        id: fulfillment.id,
+        createdAt: fulfillment.created_at,
+        shippedAt: fulfillment.shipped_at ?? null,
+        deliveredAt: fulfillment.delivered_at ?? null,
+        tracking: (fulfillment.labels ?? []).flatMap((label) =>
+          label.tracking_number
+            ? [{ number: label.tracking_number, url: label.tracking_url || null }]
+            : [],
+        ),
+      })),
+    capturablePaymentId: capturablePaymentOf(order),
+    unfulfilledCount:
+      order.status === 'canceled'
+        ? 0
+        : unfulfilledOf(order).reduce((sum, line) => sum + line.quantity, 0),
   }
+}
+
+function capturablePaymentOf(order: MedusaOrder) {
+  if (order.status === 'canceled' || order.payment_status !== 'authorized') return null
+  const payments = order.payment_collections?.flatMap((collection) => collection.payments ?? [])
+  return payments?.find((payment) => !payment.captured_at && !payment.canceled_at)?.id ?? null
+}
+
+function unfulfilledOf(order: MedusaOrder) {
+  return (order.items ?? []).flatMap((item) => {
+    const quantity = item.quantity - (item.detail?.fulfilled_quantity ?? 0)
+    return quantity > 0 ? [{ id: item.id, quantity }] : []
+  })
+}
+
+export class OrderStateError extends Error {}
+
+async function retrieveOrder(orderId: string) {
+  const { order } = (await shop.admin.order.retrieve(orderId, {
+    fields: ORDER_DETAIL_FIELDS,
+  })) as { order: MedusaOrder }
+  return order
+}
+
+export async function capturePayment(orderId: string) {
+  const paymentId = capturablePaymentOf(await retrieveOrder(orderId))
+  if (!paymentId) throw new OrderStateError('This order has no payment waiting to be captured.')
+  await shop.admin.payment.capture(paymentId, {})
+}
+
+/**
+ * Ships everything not yet shipped: reuses a packed-but-unshipped fulfillment (a retry after a
+ * failed shipment) or packs the remaining units first.
+ */
+export async function shipOrder(orderId: string, tracking: ShipOrderValues) {
+  const order = await retrieveOrder(orderId)
+  if (order.status === 'canceled') throw new OrderStateError('This order was canceled.')
+  const live = (order.fulfillments ?? []).filter((f) => !f.canceled_at)
+  let pending = live.find((f) => !f.shipped_at)
+  if (!pending) {
+    const items = unfulfilledOf(order)
+    if (!items.length) throw new OrderStateError('Everything on this order has already shipped.')
+    await shop.admin.order.createFulfillment(orderId, { items })
+    const after = await retrieveOrder(orderId)
+    const known = new Set(live.map((f) => f.id))
+    pending = (after.fulfillments ?? []).find((f) => !f.canceled_at && !known.has(f.id))
+    if (!pending) throw new Error('Medusa created no fulfillment')
+  }
+  await shop.admin.order.createShipment(orderId, pending.id, {
+    items: (pending.items ?? []).flatMap((item) =>
+      item.line_item_id ? [{ id: item.line_item_id, quantity: item.quantity }] : [],
+    ),
+    labels: tracking.trackingNumber
+      ? [
+          {
+            tracking_number: tracking.trackingNumber,
+            tracking_url: tracking.trackingUrl,
+            label_url: '',
+          },
+        ]
+      : [],
+  })
+}
+
+export async function markDelivered(orderId: string, fulfillmentId: string) {
+  const order = await retrieveOrder(orderId)
+  const fulfillment = order.fulfillments?.find((f) => f.id === fulfillmentId && !f.canceled_at)
+  if (!fulfillment?.shipped_at)
+    throw new OrderStateError('Ship this order before marking it delivered.')
+  if (!fulfillment.delivered_at) await shop.admin.order.markAsDelivered(orderId, fulfillmentId)
+  // Medusa leaves a delivered order pending, so the last delivery closes it out as completed.
+  const others = (order.fulfillments ?? []).filter((f) => !f.canceled_at && f.id !== fulfillmentId)
+  if (unfulfilledOf(order).length === 0 && others.every((f) => f.delivered_at)) {
+    await shop.admin.order.complete(orderId, {})
+  }
+}
+
+export async function cancelOrder(orderId: string) {
+  const order = await retrieveOrder(orderId)
+  if (order.status === 'canceled') return
+  const live = (order.fulfillments ?? []).filter((f) => !f.canceled_at)
+  if (live.some((f) => f.shipped_at)) {
+    throw new OrderStateError('A shipped order cannot be canceled.')
+  }
+  // Medusa refuses to cancel an order that still has packed fulfillments.
+  for (const fulfillment of live) {
+    await shop.admin.order.cancelFulfillment(orderId, fulfillment.id, {})
+  }
+  await shop.admin.order.cancel(orderId)
 }
 
 export async function uploadImages(files: File[]) {

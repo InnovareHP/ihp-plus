@@ -260,4 +260,27 @@ export interface OrderDetail extends OrderRow {
   shippingAddress: OrderAddress | null
   billingAddress: OrderAddress | null
   paymentProvider: string | null
+  fulfillments: OrderFulfillment[]
+  /** The authorized payment still waiting for capture, if any. */
+  capturablePaymentId: string | null
+  /** Units not yet in any live fulfillment. */
+  unfulfilledCount: number
 }
+
+export interface OrderFulfillment {
+  id: string
+  createdAt: string
+  shippedAt: string | null
+  deliveredAt: string | null
+  tracking: { number: string; url: string | null }[]
+}
+
+// Both are optional: a local courier or pickup has no tracking, and the order still ships.
+export const shipOrderSchema = z.object({
+  trackingNumber: z.string().trim().max(100, 'Keep the tracking number under 100 characters.'),
+  trackingUrl: z.union([
+    z.literal(''),
+    z.url({ protocol: /^https?$/, error: 'Enter a full link starting with https://.' }).max(500),
+  ]),
+})
+export type ShipOrderValues = z.infer<typeof shipOrderSchema>
