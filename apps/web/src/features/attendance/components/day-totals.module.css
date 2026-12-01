@@ -1,0 +1,18 @@
+/* Three equal tiles share a phone's width; wider screens let each tile hug its number. */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    grid-template-columns: repeat(3, minmax(7rem, max-content));
+    gap: var(--mantine-spacing-sm);
+  }
+}
+
+.tile {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-default-hover);
+}

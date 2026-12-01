@@ -1,0 +1,30 @@
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  margin: 0;
+  padding: var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+}
+
+.places {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+}
+
+.facts dd,
+.places dd {
+  margin: 0;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+}

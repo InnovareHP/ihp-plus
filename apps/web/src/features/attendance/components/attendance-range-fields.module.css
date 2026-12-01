@@ -1,0 +1,6 @@
+/* Under 360 px two native date fields cut their own text to "mm/dd/", so they stack instead. */
+@media (max-width: 359px) {
+  .range.range {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

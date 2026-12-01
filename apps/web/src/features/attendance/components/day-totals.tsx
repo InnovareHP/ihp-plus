@@ -1,5 +1,6 @@
-import { Group, Stack, Text } from '@mantine/core'
+import { Box, Stack, Text } from '@mantine/core'
 import { formatHours } from '@ihp/clock'
+import classes from './day-totals.module.css'
 
 export interface DayTotalsProps {
   workedSeconds: number
@@ -10,17 +11,17 @@ export interface DayTotalsProps {
 /** The three numbers a day is judged by, in the order people ask for them. */
 export function DayTotals({ workedSeconds, breakSeconds, lateSeconds }: DayTotalsProps) {
   return (
-    <Group gap="xl" component="dl" m={0}>
+    <Box component="dl" className={classes.totals}>
       <Total label="Worked" value={formatHours(workedSeconds)} />
       <Total label="Breaks" value={formatHours(breakSeconds)} />
       <Total label="Late" value={lateSeconds > 0 ? formatHours(lateSeconds) : 'On time'} />
-    </Group>
+    </Box>
   )
 }
 
 function Total({ label, value }: { label: string; value: string }) {
   return (
-    <Stack gap={0}>
+    <Stack gap={0} className={classes.tile}>
       <Text component="dt" size="xs" c="dimmed">
         {label}
       </Text>

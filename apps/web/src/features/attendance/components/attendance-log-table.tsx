@@ -1,11 +1,14 @@
 'use client'
 
-import { Text } from '@mantine/core'
-import type { ReactNode } from 'react'
+import { Text, UnstyledButton } from '@mantine/core'
+import { useState, type ReactNode } from 'react'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import type { AttendanceDayRow } from '../schema'
-import { formatHours, formatTimeOfDay } from '@ihp/clock'
+import { formatHours, formatTimeOfDay, workDateKey } from '@ihp/clock'
+import { AttendanceDaySheet } from './attendance-day-sheet'
+import { AttendanceDaySummary } from './attendance-day-summary'
+import classes from './attendance-log-table.module.css'
 import { AttendanceStatusBadge } from './attendance-status-badge'
 import { SelfieLinks } from './selfie-links'
 
@@ -43,15 +46,35 @@ export function AttendanceLogTable({
   emptyHint,
   timeZone,
 }: AttendanceLogTableProps) {
+  const [openId, setOpenId] = useState<string>()
+  // Read once, in the organization's zone, so a card does not lose its mark mid-session.
+  const [today] = useState(() => workDateKey(new Date(), timeZone))
+  const openDay = days?.find((day) => day.id === openId)
+  const titleOf = (day: AttendanceDayRow) =>
+    `${day.workDate === today ? 'Today, ' : ''}${dayLabel(day.workDate)}`
+
   const columns: DataTableColumn<AttendanceDayRow>[] = [
     {
       key: 'workDate',
       header: 'Day',
       rowHeader: true,
+      // On a phone the title's tap area stretches over the whole card, which opens the day's details.
       render: (day) => (
-        <Text size="sm" fw={500}>
-          {dayLabel(day.workDate)}
-        </Text>
+        <UnstyledButton
+          className={classes.open}
+          aria-haspopup="dialog"
+          aria-label={`Details for ${showPerson ? `${day.userName}, ` : ''}${titleOf(day)}`}
+          onClick={() => setOpenId(day.id)}
+        >
+          <Text size="sm" fw={500} span>
+            {day.workDate === today ? (
+              <Text span inherit c="brand" fw={700}>
+                Today ·{' '}
+              </Text>
+            ) : null}
+            {dayLabel(day.workDate)}
+          </Text>
+        </UnstyledButton>
       ),
     },
     ...(showPerson
@@ -59,17 +82,52 @@ export function AttendanceLogTable({
           {
             key: 'person',
             header: 'Employee',
+            hideOnPhone: true,
             render: (day: AttendanceDayRow) => <Text size="sm">{day.userName}</Text>,
           },
         ]
       : []),
-    { key: 'in', header: 'In', render: (day) => formatTimeOfDay(day.clockInAt, timeZone) },
-    { key: 'out', header: 'Out', render: (day) => formatTimeOfDay(day.clockOutAt, timeZone) },
+    {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (day) => (
+        <AttendanceDaySummary day={day} showPerson={showPerson} timeZone={timeZone} />
+      ),
+    },
+    {
+      key: 'in',
+      header: 'In',
+      hideOnPhone: true,
+      render: (day) => formatTimeOfDay(day.clockInAt, timeZone),
+    },
+    {
+      key: 'out',
+      header: 'Out',
+      hideOnPhone: true,
+      render: (day) =>
+        day.isOpen ? (
+          <Text size="sm" c="dimmed">
+            Still in
+          </Text>
+        ) : (
+          formatTimeOfDay(day.clockOutAt, timeZone)
+        ),
+    },
     {
       key: 'worked',
       header: 'Worked',
       align: 'right',
-      render: (day) => formatHours(day.workedSeconds),
+      hideOnPhone: true,
+      // A running day's total is only settled at clock-out, so "0m" would read as no work done.
+      render: (day) =>
+        day.isOpen ? (
+          <Text size="sm" c="dimmed">
+            In progress
+          </Text>
+        ) : (
+          formatHours(day.workedSeconds)
+        ),
     },
     {
       key: 'break',
@@ -82,6 +140,7 @@ export function AttendanceLogTable({
       key: 'late',
       header: 'Late',
       align: 'right',
+      hideOnPhone: true,
       render: (day) =>
         day.lateSeconds > 0 ? (
           <Text size="sm" c="red">
@@ -96,6 +155,7 @@ export function AttendanceLogTable({
     {
       key: 'status',
       header: 'Status',
+      phoneBadge: true,
       render: (day) => <AttendanceStatusBadge day={day} />,
     },
     {
@@ -118,19 +178,29 @@ export function AttendanceLogTable({
   ]
 
   return (
-    <DataTable
-      label="Attendance"
-      columns={columns}
-      rows={days}
-      rowKey={(day) => day.id}
-      isPending={isPending}
-      isError={isError}
-      isFetching={isFetching}
-      onRetry={onRetry}
-      errorTitle="Could not load attendance"
-      minWidth={880}
-      stickyHeader
-      empty={<EmptyState title="No days here yet" description={emptyHint} />}
-    />
+    <>
+      <DataTable
+        label="Attendance"
+        columns={columns}
+        rows={days}
+        rowKey={(day) => day.id}
+        isPending={isPending}
+        isError={isError}
+        isFetching={isFetching}
+        onRetry={onRetry}
+        errorTitle="Could not load attendance"
+        minWidth={880}
+        isRowHighlighted={(day) => day.workDate === today}
+        stickyHeader
+        empty={<EmptyState title="No days here yet" description={emptyHint} />}
+      />
+      <AttendanceDaySheet
+        day={openDay}
+        title={openDay ? titleOf(openDay) : ''}
+        onClose={() => setOpenId(undefined)}
+        showPerson={showPerson}
+        timeZone={timeZone}
+      />
+    </>
   )
 }

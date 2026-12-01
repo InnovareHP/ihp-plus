@@ -5,7 +5,9 @@ import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { RowActionsMenu } from '@/components/row-actions-menu'
 import type { AttendanceCorrectionRow } from '../schema'
+import { askedForOf } from '../utils/correction'
 import { CorrectionStatusBadge } from './correction-status-badge'
+import { CorrectionSummary } from './correction-summary'
 
 export interface MyCorrectionsTableProps {
   corrections: readonly AttendanceCorrectionRow[] | undefined
@@ -46,19 +48,27 @@ export function MyCorrectionsTable({
       ),
     },
     {
+      key: 'summary',
+      header: 'Request',
+      phoneOnly: true,
+      render: (row) => <CorrectionSummary correction={row} />,
+    },
+    {
       key: 'asked',
       header: 'Asked for',
-      render: (row) =>
-        `${row.clockInTime}–${row.clockOutTime}${row.breakMinutes > 0 ? `, ${row.breakMinutes} min break` : ''}`,
+      hideOnPhone: true,
+      render: askedForOf,
     },
     {
       key: 'status',
       header: 'Status',
+      phoneBadge: true,
       render: (row) => (
         <Stack gap={2} align="flex-start">
           <CorrectionStatusBadge status={row.status} />
+          {/* On a phone the badge rides the card's corner, so the note moves into the summary. */}
           {row.decisionNote ? (
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               {row.decidedBy ? `${row.decidedBy}: ` : ''}
               {row.decisionNote}
             </Text>

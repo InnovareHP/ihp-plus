@@ -3,6 +3,7 @@ import type { AttendanceAbsenceRow, AttendanceDayRow, BillingStatementValues } f
 import { billingStatementSchema } from '../schema'
 import {
   billingStatementHtml,
+  formatStatementRange,
   loadStatementLetterhead,
   statementFileName,
   statementTotals,
@@ -154,5 +155,15 @@ describe('billingStatementHtml', () => {
     expect(billingStatementHtml(VALUES, { from: '2026-09-01', to: '2026-09-30' })).not.toContain(
       '<img',
     )
+  })
+})
+
+describe('formatStatementRange', () => {
+  it('names the month and year once when both ends share them', () => {
+    expect(formatStatementRange('2026-11-17', '2026-11-30')).toMatch(/^Nov 17\s–\s30, 2026$/)
+  })
+
+  it('keeps both months when the period crosses one', () => {
+    expect(formatStatementRange('2026-10-16', '2026-11-02')).toMatch(/^Oct 16\s–\sNov 2, 2026$/)
   })
 })

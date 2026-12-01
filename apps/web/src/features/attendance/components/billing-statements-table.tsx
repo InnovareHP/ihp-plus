@@ -7,6 +7,7 @@ import { RowActionsMenu } from '@/components/row-actions-menu'
 import type { BillingStatementRow } from '../schema'
 import { formatStatementDate, formatUsd } from '../utils/billing-statement'
 import type { StatementOutput } from '../utils/statement-output'
+import { BillingStatementSummary } from './billing-statement-summary'
 
 export interface BillingStatementsTableProps {
   title: string
@@ -46,15 +47,22 @@ export function BillingStatementsTable({
           <Text size="sm" fw={500}>
             {row.invoiceNumber}
           </Text>
-          <Text size="xs" c="dimmed">
+          <Text size="xs" c="dimmed" visibleFrom="sm">
             {formatStatementDate(row.invoiceDate)}
           </Text>
         </Stack>
       ),
     },
     {
+      key: 'summary',
+      header: 'Statement',
+      phoneOnly: true,
+      render: (row) => <BillingStatementSummary statement={row} />,
+    },
+    {
       key: 'period',
       header: 'Billing period',
+      hideOnPhone: true,
       render: (row) =>
         `${formatStatementDate(row.periodStart)} – ${formatStatementDate(row.periodEnd)}`,
     },
@@ -62,12 +70,14 @@ export function BillingStatementsTable({
       key: 'hours',
       header: 'Hours',
       align: 'right',
+      hideOnPhone: true,
       render: (row) => row.hoursWorked.toFixed(2),
     },
     {
       key: 'total',
       header: 'Total due',
       align: 'right',
+      phoneBadge: true,
       render: (row) => (
         <Text size="sm" fw={600}>
           {formatUsd(row.totalCents)}
