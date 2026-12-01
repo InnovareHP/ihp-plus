@@ -22,7 +22,6 @@ import { FormError } from '@/components/form-error'
 import { announceSuccess } from '@/lib/announce'
 import { useSaveStatement } from '../hooks/use-statements'
 import { StatementIdentity } from './statement-identity'
-import { WorkedTime } from './worked-time'
 import { billingStatementSchema, type BillingStatementValues } from '../schema'
 import {
   formatStatementDate,
@@ -40,7 +39,7 @@ export interface BillingStatementModalProps {
   period: StatementPeriod
   /** How many of the seeded days were paid leave rather than clocked, said under the summary. */
   paidDaysOff?: number
-  /** Filled from the timesheet, the session and the last statement; days and hours are fixed. */
+  /** Filled from the timesheet, the session and the last statement; every field stays editable. */
   initial: BillingStatementValues
 }
 
@@ -143,8 +142,8 @@ export function BillingStatementModal({
           <FormError message={errors.root?.message} title="Could not create the statement" />
           <Text size="sm" c="dimmed">
             Billing period {formatStatementDate(period.from)} – {formatStatementDate(period.to)}.
-            Days and hours come from your timesheet; change the range above to bill a different
-            period.
+            Days and hours start from your timesheet; adjust them if needed, or change the range
+            above to bill a different period.
           </Text>
 
           <Fieldset legend="Contractor">
@@ -188,9 +187,40 @@ export function BillingStatementModal({
                 the total.
               </Text>
             ) : null}
-            <Stack gap="sm">
-              {/* Read-only: the server recounts both from the timesheet whatever is sent. */}
-              <WorkedTime daysWorked={initial.daysWorked} hoursWorked={initial.hoursWorked} />
+            <SimpleGrid cols={{ base: 1, sm: 3 }}>
+              <Controller
+                control={control}
+                name="daysWorked"
+                render={({ field }) => (
+                  <NumberInput
+                    label="Days worked"
+                    min={0}
+                    max={366}
+                    allowDecimal={false}
+                    value={field.value}
+                    onChange={(value) => field.onChange(Number(value || 0))}
+                    onBlur={field.onBlur}
+                    error={errors.daysWorked?.message}
+                    errorProps={{ role: 'alert' }}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="hoursWorked"
+                render={({ field }) => (
+                  <NumberInput
+                    label="Hours worked"
+                    min={0}
+                    decimalScale={2}
+                    value={field.value}
+                    onChange={(value) => field.onChange(Number(value || 0))}
+                    onBlur={field.onBlur}
+                    error={errors.hoursWorked?.message}
+                    errorProps={{ role: 'alert' }}
+                  />
+                )}
+              />
               <Controller
                 control={control}
                 name="hourlyRateCents"
@@ -209,7 +239,7 @@ export function BillingStatementModal({
                   />
                 )}
               />
-            </Stack>
+            </SimpleGrid>
           </Fieldset>
 
           <Fieldset legend="Compensation">

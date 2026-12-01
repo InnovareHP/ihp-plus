@@ -1657,11 +1657,8 @@ describe('billing statements', () => {
   })
 
   it('keeps the statement under its invoice number with a total the server works out', async () => {
-    // 10 hours on the timesheet bills 8; whatever the form sent is ignored.
-    prisma.attendanceDay.findMany.mockResolvedValue([
-      dayRecord({ clockOutAt: new Date('2026-09-22T18:00:00.000Z'), workedSeconds: 10 * 3600 }),
-    ])
-    const saved = await saveBillingStatement({ ...STATEMENT, daysWorked: 99, hoursWorked: 999 })
+    // Days and hours are the contractor's to correct, so the server keeps what was sent.
+    const saved = await saveBillingStatement({ ...STATEMENT, daysWorked: 18, hoursWorked: 150 })
 
     const call = prisma.attendanceStatement.upsert.mock.calls[0]?.[0]
     expect(call.where).toEqual({
@@ -1672,11 +1669,11 @@ describe('billing statements', () => {
       userId: 'user-1',
       periodStart: new Date('2026-09-01T00:00:00.000Z'),
       sendTo: 'payroll@ihp.test',
-      daysWorked: 1,
-      hoursWorked: 8,
-      totalCents: 43_500,
+      daysWorked: 18,
+      hoursWorked: 150,
+      totalCents: 682_500,
     })
-    expect(call.update.totalCents).toBe(43_500)
+    expect(call.update.totalCents).toBe(682_500)
     expect(saved).toMatchObject({
       id: 'st-1',
       invoiceDate: '2026-09-30',

@@ -70,14 +70,32 @@ describe('BillingStatementModal', () => {
     expect(screen.queryByRole('textbox', { name: /Full name|Position/ })).not.toBeInTheDocument()
   })
 
-  it('shows days and hours from the timesheet, with nothing to type them into', () => {
+  it('starts from the timesheet', () => {
     open()
 
-    expect(screen.getByText('Days worked', { selector: 'dt' }).nextSibling).toHaveTextContent('20')
-    expect(screen.getByText('Hours worked', { selector: 'dt' }).nextSibling).toHaveTextContent(
-      '160',
+    expect(screen.getByLabelText(/Days worked/)).toHaveValue('20')
+    expect(screen.getByLabelText(/Hours worked/)).toHaveValue('160')
+  })
+
+  it('lets the days and hours be corrected, retotals and saves what was typed', async () => {
+    const user = userEvent.setup()
+    open(FILLED)
+
+    await user.clear(screen.getByLabelText(/Days worked/))
+    await user.type(screen.getByLabelText(/Days worked/), '18')
+    await user.clear(screen.getByLabelText(/Hours worked/))
+    await user.type(screen.getByLabelText(/Hours worked/), '150')
+
+    // 150 hours at $60.
+    expect(screen.getByText('$9,000.00 USD')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save and print' }))
+
+    await waitFor(() =>
+      expect(rpc.saveBillingStatement).toHaveBeenCalledWith(
+        expect.objectContaining({ daysWorked: 18, hoursWorked: 150 }),
+      ),
     )
-    expect(screen.queryByRole('textbox', { name: /Days worked|Hours worked/ })).toBeNull()
   })
 
   it('says how many of the days were paid leave', () => {

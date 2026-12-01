@@ -93,3 +93,50 @@ model WebsiteShiftCheck {
   @@map("websiteShiftCheck")
   @@schema("websites")
 }
+
+// One Netlify site on one day, saved nightly because Netlify forgets its analytics after 30 to 89
+// days. Keyed by Netlify's site id, not Website, so the report sites need no row in that table.
+model WebsiteAnalyticsDay {
+  id             String @id @default(uuid())
+  organizationId String
+  netlifySiteId  String
+
+  day            DateTime @db.Date
+  pageviews      Int
+  visitors       Int
+  bandwidthBytes BigInt
+  // That day's top 50 of each, as [{ resource, count }], summed when a range runs past 30 days.
+  sources        Json     @default("[]")
+  pages          Json     @default("[]")
+  countries      Json     @default("[]")
+  savedAt        DateTime @default(now())
+
+  @@unique([netlifySiteId, day])
+  @@index([organizationId, day])
+  @@map("websiteAnalyticsDay")
+  @@schema("websites")
+}
+
+// One report's written takeaways, keyed by the exact range so a re-run of the month reopens them.
+// Each section is one point per line; the PDF bolds a short "Label:" at the start of a line.
+model WebsiteReportTakeaways {
+  id             String @id @default(uuid())
+  organizationId String
+  // The key in apps/web/src/features/website-analytics/sites.ts, since report sites live in code.
+  siteKey        String
+  start          DateTime @db.Date
+  end            DateTime @db.Date
+
+  observations    String @default("")
+  strengths       String @default("")
+  improvements    String @default("")
+  recommendations String @default("")
+
+  updatedById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([organizationId, siteKey, start, end])
+  @@map("websiteReportTakeaways")
+  @@schema("websites")
+}
