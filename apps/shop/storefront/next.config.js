@@ -5,6 +5,9 @@ checkEnvVariables()
 /**
  * Medusa Cloud-related environment variables
  */
+const BACKEND_HOSTNAME = process.env.MEDUSA_BACKEND_URL
+  ? new URL(process.env.MEDUSA_BACKEND_URL).hostname
+  : null
 const S3_HOSTNAME = process.env.MEDUSA_CLOUD_S3_HOSTNAME
 const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
 
@@ -30,6 +33,13 @@ const nextConfig = {
         protocol: "http",
         hostname: "localhost",
       },
+      // Seeded catalog photos are linked from Pexels.
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+      },
+      // Images uploaded through the portal are served by the shop backend.
+      ...(BACKEND_HOSTNAME ? [{ protocol: "https", hostname: BACKEND_HOSTNAME }] : []),
       {
         protocol: "https",
         hostname: "medusa-public-images.s3.eu-west-1.amazonaws.com",
