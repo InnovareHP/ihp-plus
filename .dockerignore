@@ -2,6 +2,7 @@
 **/.next
 **/.turbo
 **/.astro
+**/.medusa
 **/dist
 **/out
 **/coverage
