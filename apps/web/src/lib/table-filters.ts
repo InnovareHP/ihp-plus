@@ -17,7 +17,8 @@ export function arrayOf(value: unknown) {
 }
 
 export function labelOf(options: readonly FilterOption[], value: string) {
-  return options.find((option) => option.value === value)?.label ?? value
+  const option = options.find((candidate) => candidate.value === value)
+  return option?.chipLabel ?? option?.label ?? value
 }
 
 // One chip per applied value, so removing a single choice never means reopening the drawer.

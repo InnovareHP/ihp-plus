@@ -29,6 +29,10 @@ export interface DataTableColumn<TRow> {
   hideOnPhone?: boolean
   /** Long text sits under its label on the phone card instead of squeezed to its right. */
   stackOnPhone?: boolean
+  /** A short status shown unlabelled beside the phone card's title, e.g. a badge. */
+  phoneBadge?: boolean
+  /** Shown only on the phone card, unlabelled: a summary that stands in for columns hidden there. */
+  phoneOnly?: boolean
 }
 
 export interface DataTableProps<TRow> {
@@ -62,8 +66,13 @@ export interface DataTableProps<TRow> {
   onSortChange?: (sort: DataTableSort) => void
   /** URL param for the built-in paging; defaults to one derived from `label`. */
   pageKey?: string
-  /** 'cards' stacks each row on a phone; 'scroll' keeps a wide grid that scrolls sideways. */
-  phoneLayout?: 'cards' | 'scroll'
+  /**
+   * 'cards' stacks each row on a phone as label-value lines; 'grid' packs short values two to a
+   * line; 'scroll' keeps a wide grid that scrolls sideways.
+   */
+  phoneLayout?: 'cards' | 'grid' | 'scroll'
+  /** Marks rows that need finding first, e.g. today's; the row must also say why in its text. */
+  isRowHighlighted?: (row: TRow) => boolean
 }
 
 const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const
@@ -121,6 +130,7 @@ function PagedTable<TRow>({
   sort,
   onSortChange,
   phoneLayout = 'cards',
+  isRowHighlighted,
 }: DataTableProps<TRow>) {
   if (isPending) {
     return <DataTableSkeleton label={label} rows={skeletonRows} />
@@ -151,7 +161,8 @@ function PagedTable<TRow>({
     <Stack gap="md">
       <Table.ScrollContainer
         minWidth={minWidth}
-        className={phoneLayout === 'cards' ? classes.cards : undefined}
+        className={phoneLayout === 'scroll' ? undefined : classes.cards}
+        data-phone-grid={phoneLayout === 'grid' || undefined}
         classNames={{ scrollContainerInner: classes.inner }}
       >
         {/* A background refetch dims the table; only isPending may replace it with the skeleton. */}
@@ -174,6 +185,7 @@ function PagedTable<TRow>({
                 <Table.Th
                   key={column.key}
                   scope="col"
+                  data-phone-only={column.phoneOnly || undefined}
                   w={column.width}
                   ta={column.align}
                   aria-sort={
@@ -199,7 +211,7 @@ function PagedTable<TRow>({
           </Table.Thead>
           <Table.Tbody>
             {rows.map((row) => (
-              <Table.Tr key={rowKey(row)}>
+              <Table.Tr key={rowKey(row)} data-highlighted={isRowHighlighted?.(row) || undefined}>
                 {columns.map((column) =>
                   column.rowHeader ? (
                     <Table.Th key={column.key} scope="row" fw={400} ta={column.align}>
@@ -211,6 +223,8 @@ function PagedTable<TRow>({
                       ta={column.align}
                       data-phone-hidden={column.hideOnPhone || undefined}
                       data-phone-stack={column.stackOnPhone || undefined}
+                      data-phone-badge={column.phoneBadge || undefined}
+                      data-phone-only={column.phoneOnly || undefined}
                       // A row's actions menu needs no label line; on a phone it moves to the corner.
                       data-phone-corner={column.key === 'actions' || undefined}
                     >

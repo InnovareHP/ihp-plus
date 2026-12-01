@@ -14,6 +14,7 @@ const FILTERS: readonly FilterControl[] = [
     options: [
       { value: 'team-1', label: 'Finance' },
       { value: 'team-2', label: 'Executive' },
+      { value: 'team-3', label: 'Creatives (4)', chipLabel: 'Creatives' },
     ],
   },
   {
@@ -143,6 +144,22 @@ describe('TableToolbar', () => {
     renderToolbar({ ...EMPTY, teamIds: ['team-1', 'team-2'] })
 
     await person.click(screen.getByRole('button', { name: 'Remove the Finance filter' }))
+
+    expect(setQuery).toHaveBeenCalledWith({ teamIds: ['team-2'] })
+  })
+
+  it('names a chip by its short label when the option carries a count', () => {
+    renderToolbar({ ...EMPTY, teamIds: ['team-3'] })
+
+    expect(screen.getByRole('button', { name: 'Remove the Creatives filter' })).toBeInTheDocument()
+    expect(screen.queryByText('Creatives (4)')).not.toBeInTheDocument()
+  })
+
+  it('removes a filter from a tap anywhere on its chip, not only the cross', async () => {
+    const person = user()
+    renderToolbar({ ...EMPTY, teamIds: ['team-1', 'team-2'] })
+
+    await person.click(screen.getByText('Finance'))
 
     expect(setQuery).toHaveBeenCalledWith({ teamIds: ['team-2'] })
   })

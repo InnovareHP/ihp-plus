@@ -28,7 +28,7 @@ export function MentionsMenu() {
     feed.unreadCount > 0 ? `Mentions, ${feed.unreadCount} unread` : 'Mentions, nothing unread'
 
   return (
-    <Menu position="bottom-end" withinPortal shadow="md" width={340}>
+    <Menu position="bottom-end" withinPortal shadow="md" width="min(340px, calc(100vw - 16px))">
       <Menu.Target>
         {/* The count sits inside the button: on the wrapper, its aria-expanded lands on a div. */}
         <ActionIcon

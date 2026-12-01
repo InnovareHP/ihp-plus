@@ -167,6 +167,26 @@ describe('DataTable', () => {
     expect(onPageChange).toHaveBeenCalledWith(3)
   })
 
+  it('carries the compact "Page X of Y" label a phone shows instead of the numbers', async () => {
+    const onPageChange = vi.fn()
+    renderTable({
+      pageInfo: {
+        page: 2,
+        pageSize: 25,
+        total: 214,
+        pageCount: 9,
+        hasPrevious: true,
+        hasNext: true,
+      },
+      onPageChange,
+    })
+
+    const pager = screen.getByRole('navigation', { name: 'Leads pages' })
+    expect(within(pager).getByText('Page 2 of 9')).toBeInTheDocument()
+    await userEvent.setup().click(within(pager).getByRole('button', { name: 'next page' }))
+    expect(onPageChange).toHaveBeenCalledWith(3)
+  })
+
   it('keeps the count and the pager when everything fits on one page', () => {
     renderTable({
       pageInfo: {

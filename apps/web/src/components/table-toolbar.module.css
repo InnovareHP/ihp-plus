@@ -17,3 +17,58 @@
     }
   }
 }
+
+/* The search takes what the row has left once Filters has its width. */
+.searchRow {
+  flex: 1 1 100%;
+  min-width: 0;
+
+  & > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    flex: none;
+
+    & > :first-child {
+      flex: none;
+    }
+  }
+}
+
+/* A phone shows the funnel and count only; the button's aria-label still says "Filters". */
+@media (max-width: $mantine-breakpoint-sm) {
+  .filters {
+    min-height: 44px;
+    height: 44px;
+    padding-inline: 12px;
+  }
+
+  .filters [data-position='left'] {
+    margin-inline-end: 0;
+  }
+
+  .filtersLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Chips stay on one line a phone swipes through, instead of stacking into a wall above the list. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

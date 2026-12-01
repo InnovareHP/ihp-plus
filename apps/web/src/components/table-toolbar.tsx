@@ -1,17 +1,20 @@
 'use client'
 
-import { Badge, Box, Button, CloseButton, Drawer, Group, Stack, Text } from '@mantine/core'
+import { Badge, Box, Button, Drawer, Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconFilter } from '@tabler/icons-react'
+import { IconFilter, IconX } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { chipsOf, stringOf } from '@/lib/table-filters'
 import { FilterField } from './filter-field'
 import { SearchField } from './search-field'
 import classes from './table-toolbar.module.css'
+import touch from './touch-target.module.css'
 
 export interface FilterOption {
   value: string
   label: string
+  /** What the applied chip reads when the option's label carries a count the chip should not. */
+  chipLabel?: string
 }
 
 /**
@@ -63,19 +66,18 @@ export function TableToolbar<TQuery extends Record<string, unknown>>({
   return (
     <Stack gap="sm">
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
-        <SearchField
-          label={label}
-          initial={stringOf(query[searchKey])}
-          onSearch={(value) => setQuery({ [searchKey]: value } as Partial<TQuery>)}
-        />
-
-        {/* On a phone the buttons take the row's full width at one 44 px height, like a native toolbar. */}
-        <Group gap="sm" wrap="wrap" w={{ base: '100%', sm: 'auto' }}>
+        {/* On a phone the search and Filters share one row, as a native app pairs them. */}
+        <Group gap="sm" wrap="nowrap" align="flex-end" className={classes.searchRow}>
+          <SearchField
+            label={label}
+            initial={stringOf(query[searchKey])}
+            onSearch={(value) => setQuery({ [searchKey]: value } as Partial<TQuery>)}
+          />
           {filters.length > 0 ? (
             <Button
               variant="default"
-              mih={{ base: 44, sm: 0 }}
               flex="none"
+              className={classes.filters}
               leftSection={<IconFilter size={16} aria-hidden />}
               // The count is in the name rather than a decorative dot, so it is announced
               // instead of only seen.
@@ -91,40 +93,50 @@ export function TableToolbar<TQuery extends Record<string, unknown>>({
               }
               onClick={drawer.open}
             >
-              Filters
+              <span className={classes.filtersLabel}>Filters</span>
             </Button>
           ) : null}
-          {action}
-          {primaryAction ? <Box className={classes.primary}>{primaryAction}</Box> : null}
         </Group>
+
+        {action || primaryAction ? (
+          <Group gap="sm" wrap="wrap" w={{ base: '100%', sm: 'auto' }}>
+            {action}
+            {primaryAction ? <Box className={classes.primary}>{primaryAction}</Box> : null}
+          </Group>
+        ) : null}
       </Group>
 
       {chips.length > 0 ? (
-        <Group gap="xs" wrap="wrap">
-          <Text size="sm" c="dimmed">
+        <Box className={classes.chips}>
+          <Text size="sm" c="dimmed" flex="none">
             Filtered by
           </Text>
+          {/* The whole chip removes its filter, because an 18 px cross was too small to tap. */}
           {chips.map((chip) => (
-            <Badge
+            <Button
               key={chip.id}
-              variant="light"
-              size="lg"
-              rightSection={
-                <CloseButton
-                  size="xs"
-                  variant="transparent"
-                  aria-label={`Remove the ${chip.label} filter`}
-                  onClick={chip.clear}
-                />
-              }
+              variant="default"
+              flex="none"
+              size="compact-sm"
+              radius="xl"
+              className={touch.target}
+              rightSection={<IconX size={14} aria-hidden />}
+              aria-label={`Remove the ${chip.label} filter`}
+              onClick={chip.clear}
             >
               {chip.label}
-            </Badge>
+            </Button>
           ))}
-          <Button variant="subtle" size="compact-sm" onClick={clearFilters}>
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            flex="none"
+            className={touch.target}
+            onClick={clearFilters}
+          >
             Clear all
           </Button>
-        </Group>
+        </Box>
       ) : null}
 
       <Drawer
