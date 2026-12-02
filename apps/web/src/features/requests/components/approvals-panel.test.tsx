@@ -105,6 +105,14 @@ describe('ApprovalsPanel', () => {
     )
   })
 
+  it('names the department under the request for the phone card', async () => {
+    render(<ApprovalsPanel />)
+
+    const row = await screen.findByRole('row', { name: /Equipment request/ })
+    // Once in the desktop column and once in the phone summary.
+    expect(within(row).getAllByText('Information Technology')).toHaveLength(2)
+  })
+
   it('offers a decision only on rows the caller may decide', async () => {
     const person = user()
     render(<ApprovalsPanel />)

@@ -8,6 +8,7 @@ import { draftRoute } from '@/lib/routes'
 import { describeMoment } from '@/lib/relative-time'
 import type { DraftRow } from '../schema'
 import { useDrafts } from '../use-drafts'
+import classes from './drafts-table.module.css'
 import { NewContractButton } from './new-contract-button'
 
 const columns: DataTableColumn<DraftRow>[] = [
@@ -15,12 +16,26 @@ const columns: DataTableColumn<DraftRow>[] = [
     key: 'title',
     header: 'Draft',
     rowHeader: true,
-    render: (draft) => <Link href={draftRoute(draft.id)}>{draft.title}</Link>,
+    // A sized Text lets the phone card lift the title above the line under it.
+    render: (draft) => (
+      <Text size="sm" fw={600}>
+        <Link href={draftRoute(draft.id)} className={classes.title}>
+          {draft.title}
+        </Link>
+      </Text>
+    ),
+  },
+  {
+    key: 'summary',
+    header: 'Summary',
+    phoneOnly: true,
+    render: (draft) => <Text size="sm">Edited {describeMoment(draft.updatedAt)}</Text>,
   },
   {
     key: 'updated',
     header: 'Last edited',
     width: 260,
+    hideOnPhone: true,
     render: (draft) => <Text size="sm">{describeMoment(draft.updatedAt)}</Text>,
   },
 ]

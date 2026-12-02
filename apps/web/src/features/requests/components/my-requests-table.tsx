@@ -13,6 +13,7 @@ import {
   type MyRequestQuery,
   type RequestRow,
 } from '../schema'
+import classes from './request-row.module.css'
 
 const submitted = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -37,7 +38,12 @@ export function MyRequestsTable({
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Link href={requestRoute(row.id)}>{row.formName}</Link>
+          {/* A sized Text lets the phone card lift the title above the lines under it. */}
+          <Text size="sm" fw={600}>
+            <Link href={requestRoute(row.id)} className={classes.title}>
+              {row.formName}
+            </Link>
+          </Text>
           <Text size="xs" c="dimmed">
             {submitted.format(new Date(row.createdAt))}
           </Text>
@@ -48,6 +54,7 @@ export function MyRequestsTable({
       key: 'status',
       header: 'Status',
       width: 140,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={REQUEST_STATUS_COLORS[row.status]} variant="light">
           {REQUEST_STATUS_LABELS[row.status]}
@@ -55,9 +62,21 @@ export function MyRequestsTable({
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // Only a decided request has anything to add under its date.
+      render: (row) =>
+        row.decisionNote || row.decidedBy ? (
+          <Text size="sm" c="dimmed" lineClamp={2}>
+            {row.decisionNote || `Decided by ${row.decidedBy}`}
+          </Text>
+        ) : null,
+    },
+    {
       key: 'decision',
       header: 'Decision',
-      stackOnPhone: true,
+      hideOnPhone: true,
       render: (row) => (
         <Text size="sm" c="dimmed" lineClamp={2}>
           {row.decisionNote || (row.decidedBy ? `Decided by ${row.decidedBy}` : '—')}
