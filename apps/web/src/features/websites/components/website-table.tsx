@@ -6,6 +6,7 @@ import { formatDate } from '../utils/day-report'
 import type { WebsiteRow } from '../schema'
 import { CheckStatusText } from './check-status-text'
 import { ManualResultText } from './manual-result-text'
+import classes from './website-table.module.css'
 
 export interface WebsiteTableProps {
   websites: readonly WebsiteRow[]
@@ -34,7 +35,15 @@ function hasFindings(website: WebsiteRow) {
   return Boolean(website.shift.findings || website.shift.action)
 }
 
-function OpenButton({ website, onOpen }: { website: WebsiteRow; onOpen: (id: string) => void }) {
+function OpenButton({
+  website,
+  onOpen,
+  stretched = false,
+}: {
+  website: WebsiteRow
+  onOpen: (id: string) => void
+  stretched?: boolean
+}) {
   return (
     <UnstyledButton
       onClick={(event) => {
@@ -42,6 +51,7 @@ function OpenButton({ website, onOpen }: { website: WebsiteRow; onOpen: (id: str
         onOpen(website.id)
       }}
       aria-label={`${website.name}, open details`}
+      className={stretched ? classes.open : undefined}
       style={{ display: 'block', minWidth: 0 }}
     >
       <Text size="sm" fw={600} truncate>
@@ -58,33 +68,33 @@ function OpenButton({ website, onOpen }: { website: WebsiteRow; onOpen: (id: str
 export function WebsiteTable({ websites, timeZone, narrow, onOpen }: WebsiteTableProps) {
   if (narrow) {
     return (
-      <Stack component="ul" gap="xs" p={0} m={0} style={{ listStyle: 'none' }}>
+      <Stack component="ul" gap="xs" className={classes.list}>
         {websites.map((website) => (
-          <Card component="li" key={website.id} withBorder padding="sm">
-            <Group justify="space-between" wrap="nowrap" gap="xs" mb={6}>
-              <OpenButton website={website} onOpen={onOpen} />
+          <Card component="li" key={website.id} withBorder padding="sm" className={classes.card}>
+            <Group justify="space-between" wrap="nowrap" gap="xs" mb="xs">
+              <OpenButton website={website} onOpen={onOpen} stretched />
               <IconChevronRight size={18} aria-hidden />
             </Group>
-            <Group gap="md" wrap="wrap">
-              <Stack gap={0}>
-                <Text size="xs" c="dimmed">
-                  Time in
-                </Text>
+            <dl className={classes.facts}>
+              <Text component="dt" size="sm" c="dimmed">
+                Time in
+              </Text>
+              <dd>
                 <CheckStatusText check={website.checks.clock_in} timeZone={timeZone} />
-              </Stack>
-              <Stack gap={0}>
-                <Text size="xs" c="dimmed">
-                  Time out
-                </Text>
+              </dd>
+              <Text component="dt" size="sm" c="dimmed">
+                Time out
+              </Text>
+              <dd>
                 <CheckStatusText check={website.checks.clock_out} timeZone={timeZone} />
-              </Stack>
-              <Stack gap={0}>
-                <Text size="xs" c="dimmed">
-                  Pages and buttons
-                </Text>
+              </dd>
+              <Text component="dt" size="sm" c="dimmed">
+                Pages and buttons
+              </Text>
+              <dd>
                 <ManualResultText result={website.shift.pagesButtons} />
-              </Stack>
-            </Group>
+              </dd>
+            </dl>
           </Card>
         ))}
       </Stack>

@@ -44,7 +44,7 @@ export function ItDepartmentForm({ itTeamId, teams, teamsLoading, onSave }: ItDe
             {errors.root.message}
           </Alert>
         ) : null}
-        <Group align="flex-end" gap="xs" wrap="wrap">
+        <Group align="flex-end" gap="xs" wrap="nowrap">
           <Controller
             control={control}
             name="itTeamId"
@@ -58,12 +58,14 @@ export function ItDepartmentForm({ itTeamId, teams, teamsLoading, onSave }: ItDe
                 onBlur={field.onBlur}
                 clearable
                 searchable
-                w={260}
+                flex={{ base: 1, xs: 'none' }}
+                w={{ base: 'auto', xs: 260 }}
+                miw={0}
               />
             )}
           />
           <Button type="submit" variant="default" loading={isSubmitting}>
-            Save department
+            Save
           </Button>
         </Group>
         {isSubmitSuccessful && !isDirty ? (

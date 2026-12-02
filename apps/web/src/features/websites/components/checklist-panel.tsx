@@ -2,7 +2,7 @@
 
 import { Alert, Button, Card, Drawer, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { IconClockEdit, IconFileTypePdf, IconPlus, IconWorldCheck } from '@tabler/icons-react'
+import { IconWorldCheck } from '@tabler/icons-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { useUrlQueryParam } from '@/lib/use-url-query-param'
@@ -35,6 +35,7 @@ import {
 import { awaitsSnapshots } from '../utils/snapshot-state'
 import { shiftClock } from '../utils/work-day'
 import { CheckTimeForm } from './check-time-form'
+import { ChecklistActions } from './checklist-actions'
 import { CheckVerdictForm } from './check-verdict-form'
 import { DayNav } from './day-nav'
 import { RoundSummary } from './round-summary'
@@ -144,6 +145,9 @@ export function ChecklistPanel({
     list.websites.some((website) => website.checks[round]),
   )
   const timeSites = timeFor?.website ? [timeFor.website] : list.websites
+  const nextRound = CHECK_ROUNDS.find((round) =>
+    list.websites.some((website) => !website.checks[round]),
+  )
 
   return (
     <Stack gap="md">
@@ -154,36 +158,18 @@ export function ChecklistPanel({
           // Today is the empty value, so every edit lands on the one cache key for today.
           onChange={(next) => day.commit(next === list.today ? '' : next)}
         />
-        <Group gap="sm" wrap="wrap">
-          {canEditTimes && checkedRounds.length > 0 ? (
-            <Button
-              variant="default"
-              leftSection={<IconClockEdit size={18} aria-hidden />}
-              onClick={() => setTimeFor({ rounds: checkedRounds })}
-            >
-              Edit check times
-            </Button>
-          ) : null}
-          {list.websites.length > 0 ? (
-            <Button
-              variant="default"
-              leftSection={<IconFileTypePdf size={18} aria-hidden />}
-              loading={report.isPending}
-              onClick={() => report.mutate(list.date)}
-            >
-              Download PDF report
-            </Button>
-          ) : null}
-          {canManage && isToday ? (
-            <Button
-              variant="default"
-              leftSection={<IconPlus size={18} aria-hidden />}
-              onClick={() => setEditing({ kind: 'new' })}
-            >
-              Add website
-            </Button>
-          ) : null}
-        </Group>
+        <ChecklistActions
+          isToday={isToday}
+          onToday={() => day.commit('')}
+          onEditTimes={
+            canEditTimes && checkedRounds.length > 0
+              ? () => setTimeFor({ rounds: checkedRounds })
+              : undefined
+          }
+          onDownload={list.websites.length > 0 ? () => report.mutate(list.date) : undefined}
+          isDownloading={report.isPending}
+          onAdd={canManage && isToday ? () => setEditing({ kind: 'new' }) : undefined}
+        />
       </Group>
 
       {list.websites.length > 0 ? (
@@ -192,11 +178,13 @@ export function ChecklistPanel({
             {CHECK_ROUNDS.map((round) => (
               <Group key={round} justify="space-between" wrap="wrap" gap="sm">
                 <RoundSummary round={round} websites={list.websites} />
-                <Group gap="sm" wrap="wrap">
+                <Group gap="sm" wrap="wrap" w={{ base: '100%', sm: 'auto' }}>
                   {canAct ? (
                     <Button
                       leftSection={<IconWorldCheck size={18} aria-hidden />}
-                      variant={round === 'clock_in' ? 'filled' : 'light'}
+                      // Only the round still to run stands out, so the next step is obvious.
+                      variant={round === nextRound ? 'filled' : 'default'}
+                      fullWidth={narrow}
                       loading={runningRound === round}
                       disabled={run.isPending && runningRound !== round}
                       onClick={() => run.mutate({ round })}

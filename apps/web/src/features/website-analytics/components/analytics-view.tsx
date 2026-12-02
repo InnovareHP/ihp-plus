@@ -78,7 +78,10 @@ export function AnalyticsView({ today }: { today: string }) {
         description={
           <>
             {rangeLabel(view.range)} ({days} {days === 1 ? 'day' : 'days'}), compared with{' '}
-            {rangeLabel(view.previous)}. {SOURCE_NOTE[view.site.source]}
+            {rangeLabel(view.previous)}.
+            <Text span display="block" size="xs" mt={4}>
+              {SOURCE_NOTE[view.site.source]}
+            </Text>
           </>
         }
       >

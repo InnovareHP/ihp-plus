@@ -1,0 +1,6 @@
+/* Mantine sets the padding variable inline, so only !important trims it on a phone. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .tile {
+    --card-padding: var(--mantine-spacing-sm) !important;
+  }
+}

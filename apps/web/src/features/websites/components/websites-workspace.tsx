@@ -31,8 +31,6 @@ export function WebsitesWorkspace({
 
   return (
     <Stack gap="lg">
-      {canConfigure ? <ItDepartmentSection itTeamId={itTeamId} /> : null}
-
       <PageSection
         title="Daily checklist"
         description="Every client website, checked when the IT lead clocks in and again when they clock out."
@@ -48,6 +46,7 @@ export function WebsitesWorkspace({
       <PageSection
         title="Monthly report"
         description="Every day of the month with both checks side by side, for all websites or just one, as a CSV."
+        descriptionOnPhone={false}
       >
         <ExportMonthForm
           thisMonth={thisMonth}
@@ -58,6 +57,9 @@ export function WebsitesWorkspace({
           }}
         />
       </PageSection>
+
+      {/* A one-time admin setting, so it sits below the daily work. */}
+      {canConfigure ? <ItDepartmentSection itTeamId={itTeamId} /> : null}
     </Stack>
   )
 }

@@ -1,0 +1,29 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+}
+
+/* The name's tap area stretches over the whole card, which opens the site's details. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px var(--mantine-spacing-md);
+  align-items: baseline;
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+}
