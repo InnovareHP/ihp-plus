@@ -17,8 +17,8 @@ export function PageHeader({ title, description, breadcrumbs, actions }: PageHea
       {breadcrumbs && breadcrumbs.length > 0 ? <PageBreadcrumbs items={breadcrumbs} /> : null}
       <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
         <Stack gap={4} miw={0}>
-          {/* A phone gets the next step down so a long title does not fill the first screen. */}
-          <Title order={1} size="h2" fz={{ base: 'h3', sm: 'h2' }} lh={{ base: 'h3', sm: 'h2' }}>
+          {/* 24px on every screen: the phone type scale's page-title step. */}
+          <Title order={1} size="h2">
             {title}
           </Title>
           {/* A phone keeps the title only; the line under it repeats what the page shows. */}

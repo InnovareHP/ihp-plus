@@ -37,7 +37,16 @@ export function ActivityTimeline({ items, label }: ActivityTimelineProps) {
       aria-label={label}
     >
       {items.map((item) => (
-        <TimelineItem key={item.id} title={item.label} role="listitem">
+        <TimelineItem
+          key={item.id}
+          // Mantine's default title is a heading size, which outweighed the page's own sections.
+          title={
+            <Text size="sm" fw={600}>
+              {item.label}
+            </Text>
+          }
+          role="listitem"
+        >
           <Text size="xs" c="dimmed">
             {item.actorName} ·{' '}
             <time dateTime={item.createdAt}>{stamp.format(new Date(item.createdAt))}</time>

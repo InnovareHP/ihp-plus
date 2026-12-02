@@ -6,3 +6,12 @@
     font-size: 16px;
   }
 }
+
+/* Help and error lines under a field read at the 14px secondary step, not Mantine's 12px. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .description.description,
+  .error.error {
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.4;
+  }
+}

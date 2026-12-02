@@ -92,6 +92,22 @@
     font-weight: 600;
   }
 
+  /* The whole card is the tap target, so its title reads as a heading, not a blue or visited link. */
+  .cards.cards tbody th a {
+    color: var(--mantine-color-text);
+    text-decoration: none;
+  }
+
+  /* Lines under the title sit at the 14px secondary step, so a card reads in two sizes. */
+  .cards.cards tbody th [data-size='xs'],
+  .cards.cards tbody td[data-phone-only] .cellValue [data-size='sm'] {
+    --text-fz: var(--mantine-font-size-sm) !important;
+  }
+
+  .cards.cards tbody td[data-phone-only] {
+    padding-top: 2px;
+  }
+
   .cards.cards tbody td[data-phone-hidden] {
     display: none;
   }

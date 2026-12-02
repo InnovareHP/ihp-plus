@@ -18,10 +18,10 @@ export function StatCard({ label, value, hint, action }: StatCardProps) {
       <Text size="sm" c="dimmed">
         {label}
       </Text>
-      <Text fz={{ base: 26, sm: 32 }} fw={700} lh={1.2}>
+      <Text fz={{ base: 24, sm: 32 }} fw={700} lh={1.2}>
         {typeof value === 'number' ? number.format(value) : value}
       </Text>
-      <Text size="xs" c="dimmed">
+      <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
         {hint}
       </Text>
       {action ? <Group mt="sm">{action}</Group> : null}

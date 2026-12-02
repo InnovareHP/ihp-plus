@@ -1,4 +1,5 @@
 import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
+import badge from './components/badge.module.css'
 import dialog from './components/dialog.module.css'
 import input from './components/input.module.css'
 import tabs from './components/tabs.module.css'
@@ -92,12 +93,13 @@ export const theme = createTheme({
     ),
     // Every field built on Input, from search boxes to selects, picks this up.
     Input: { classNames: { input: input.input } },
-    Tabs: { classNames: { list: tabs.list, tab: tabs.tab } },
+    InputWrapper: { classNames: { description: input.description, error: input.error } },
+    Tabs: { classNames: { list: tabs.list, tab: tabs.tab, tabLabel: tabs.label } },
     Card: { defaultProps: { withBorder: true, radius: 'md' } },
     Paper: { defaultProps: { radius: 'md' } },
     Button: { defaultProps: { fw: 600 } },
     // Sentence case like the rest of the copy; all-caps badges shouted across busy rows.
-    Badge: { defaultProps: { tt: 'none' } },
+    Badge: { defaultProps: { tt: 'none' }, classNames: { root: badge.root } },
     Title: { defaultProps: { fw: 700 } },
     // Mantine's close button is an icon alone, so every dialog names it here once.
     Modal: {

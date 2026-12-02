@@ -1,0 +1,18 @@
+/* Mantine's small badges set 10–11px text, below the 12px caption step a phone can read. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .root.root:is([data-size='xs'], [data-size='sm']) {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .root.root:is([data-size='xs'], [data-size='sm']):not([data-circle]) {
+    height: auto;
+    min-height: 22px;
+    padding-block: 2px;
+  }
+
+  /* A count badge stays a circle, sized up with its text. */
+  .root.root:is([data-size='xs'], [data-size='sm'])[data-circle] {
+    --badge-height: 22px !important;
+    min-width: 22px;
+  }
+}
