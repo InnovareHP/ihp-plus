@@ -91,8 +91,8 @@ export function ChecklistPanel({
 
   // Only which dialog is open lives here; every field inside is react-hook-form's.
   const [verdictFor, setVerdictFor] = useState<{ website: WebsiteRow; round: CheckRound }>()
-  // No website means the whole round, every site at once.
-  const [timeFor, setTimeFor] = useState<{ website?: WebsiteRow; round: CheckRound }>()
+  // No website means every checked site that day, at once.
+  const [timeFor, setTimeFor] = useState<{ website?: WebsiteRow; rounds: CheckRound[] }>()
   const [editing, setEditing] = useState<Editing>()
 
   function openSite(websiteId: string) {
@@ -140,6 +140,10 @@ export function ChecklistPanel({
   }
 
   const runningRound = run.isPending && !run.variables?.websiteId ? run.variables?.round : undefined
+  const checkedRounds = CHECK_ROUNDS.filter((round) =>
+    list.websites.some((website) => website.checks[round]),
+  )
+  const timeSites = timeFor?.website ? [timeFor.website] : list.websites
 
   return (
     <Stack gap="md">
@@ -151,6 +155,15 @@ export function ChecklistPanel({
           onChange={(next) => day.commit(next === list.today ? '' : next)}
         />
         <Group gap="sm" wrap="wrap">
+          {canEditTimes && checkedRounds.length > 0 ? (
+            <Button
+              variant="default"
+              leftSection={<IconClockEdit size={18} aria-hidden />}
+              onClick={() => setTimeFor({ rounds: checkedRounds })}
+            >
+              Edit check times
+            </Button>
+          ) : null}
           {list.websites.length > 0 ? (
             <Button
               variant="default"
@@ -180,15 +193,6 @@ export function ChecklistPanel({
               <Group key={round} justify="space-between" wrap="wrap" gap="sm">
                 <RoundSummary round={round} websites={list.websites} />
                 <Group gap="sm" wrap="wrap">
-                  {canEditTimes && list.websites.some((site) => site.checks[round]) ? (
-                    <Button
-                      variant="default"
-                      leftSection={<IconClockEdit size={18} aria-hidden />}
-                      onClick={() => setTimeFor({ round })}
-                    >
-                      Edit {CHECK_ROUND_LABELS[round].toLowerCase()} time
-                    </Button>
-                  ) : null}
                   {canAct ? (
                     <Button
                       leftSection={<IconWorldCheck size={18} aria-hidden />}
@@ -276,7 +280,7 @@ export function ChecklistPanel({
             expiryPending={expiry.isPending}
             onRecheck={(round) => run.mutate({ round, websiteId: opened.id })}
             onOverride={(round) => setVerdictFor({ website: opened, round })}
-            onEditTime={(round) => setTimeFor({ website: opened, round })}
+            onEditTime={(round) => setTimeFor({ website: opened, rounds: [round] })}
             onPagesButtons={(result) =>
               saveShift.mutate({ websiteId: opened.id, pagesButtons: result })
             }
@@ -324,35 +328,33 @@ export function ChecklistPanel({
         opened={Boolean(timeFor)}
         onClose={() => setTimeFor(undefined)}
         title={
-          timeFor
-            ? `${timeFor.website?.name ?? 'Every site'} · ${CHECK_ROUND_LABELS[timeFor.round]} time`
-            : 'Edit time'
+          timeFor?.website && timeFor.rounds.length === 1 && timeFor.rounds[0]
+            ? `${timeFor.website.name} · ${CHECK_ROUND_LABELS[timeFor.rounds[0]]} time`
+            : `${timeFor?.website?.name ?? 'Every site'} · Check times`
         }
         centered
       >
         {timeFor ? (
           <CheckTimeForm
-            defaults={{
-              time: shiftClock(
-                (timeFor.website ? [timeFor.website] : list.websites).find(
-                  (site) => site.checks[timeFor.round],
-                )?.checks[timeFor.round]?.checkedAt ?? new Date(),
-                list.timeZone,
-              ),
-            }}
+            rounds={timeFor.rounds}
+            defaults={Object.fromEntries(
+              timeFor.rounds.map((round) => [
+                round,
+                shiftClock(
+                  timeSites.find((website) => website.checks[round])?.checks[round]?.checkedAt ??
+                    new Date(),
+                  list.timeZone,
+                ),
+              ]),
+            )}
             note={
               timeFor.website
                 ? undefined
-                : `Sets the ${CHECK_ROUND_LABELS[timeFor.round].toLowerCase()} time on every site checked that round. Sites not checked yet stay unchecked.`
+                : 'Sets these times on every site checked that day. Sites not checked yet stay unchecked.'
             }
-            // Not awaited: the panel already shows the new time, and a failure is announced and rolled back.
+            // Not awaited: the list already shows the new times, and a failure is announced and rolled back.
             onSave={async (values) => {
-              editTime.mutate({
-                websiteId: timeFor.website?.id,
-                date: list.date,
-                round: timeFor.round,
-                time: values.time,
-              })
+              editTime.mutate({ websiteId: timeFor.website?.id, date: list.date, ...values })
             }}
             onClose={() => setTimeFor(undefined)}
           />

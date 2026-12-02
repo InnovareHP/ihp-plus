@@ -362,7 +362,7 @@ describe('ChecklistPanel check times', () => {
     const drawer = await screen.findByRole('dialog', { name: 'Riverside site' })
     await user.click(within(drawer).getByRole('button', { name: EDIT_TIME_IN }))
     const dialog = await screen.findByRole('dialog', { name: 'Riverside site · Time in time' })
-    const input = within(dialog).getByLabelText(/Checked at/)
+    const input = within(dialog).getByLabelText(/Time in checked at/)
     expect(input).toHaveValue('01:02')
 
     await user.clear(input)
@@ -372,8 +372,7 @@ describe('ChecklistPanel check times', () => {
     expect(actions.editCheckTime).toHaveBeenCalledWith({
       websiteId: 'site-1',
       date: TODAY,
-      round: 'clock_in',
-      time: '20:30',
+      clock_in: '20:30',
     })
     expect(await within(drawer).findByText(/8:30 PM/)).toBeInTheDocument()
   })
@@ -388,7 +387,7 @@ describe('ChecklistPanel check times', () => {
     const drawer = await screen.findByRole('dialog', { name: 'Riverside site' })
     await user.click(within(drawer).getByRole('button', { name: EDIT_TIME_IN }))
     const dialog = await screen.findByRole('dialog', { name: 'Riverside site · Time in time' })
-    const input = within(dialog).getByLabelText(/Checked at/)
+    const input = within(dialog).getByLabelText(/Time in checked at/)
     await user.clear(input)
     await user.type(input, '20:30')
     await user.click(within(dialog).getByRole('button', { name: 'Save time' }))
@@ -399,30 +398,47 @@ describe('ChecklistPanel check times', () => {
     )
   })
 
-  it('sets one time on every checked site from the round summary', async () => {
+  it('sets time in and time out on every checked site at once', async () => {
     const user = userEvent.setup()
     nav.search = ''
-    const OTHER = { ...SITE, id: 'site-2', name: 'Hillside site' }
-    actions.loadChecklist.mockResolvedValue(checklist([SITE, OTHER]))
+    const OUT = { ...SITE.checks.clock_in, checkedAt: '2026-10-08T03:00:00.000Z' }
+    const FIRST = { ...SITE, checks: { ...SITE.checks, clock_out: OUT } }
+    const OTHER = { ...FIRST, id: 'site-2', name: 'Hillside site' }
+    actions.loadChecklist.mockResolvedValue(checklist([FIRST, OTHER]))
     actions.editCheckTime.mockReturnValue(new Promise(() => undefined))
     render(
       <ChecklistPanel canCheck={false} canManage={false} canEditTimes userName="Grace Hopper" />,
     )
 
-    await user.click(await screen.findByRole('button', { name: 'Edit time in time' }))
-    expect(screen.queryByRole('button', { name: 'Edit time out time' })).not.toBeInTheDocument()
-    const dialog = await screen.findByRole('dialog', { name: 'Every site \u00b7 Time in time' })
-    const input = within(dialog).getByLabelText(/Checked at/)
-    await user.clear(input)
-    await user.type(input, '20:30')
-    await user.click(within(dialog).getByRole('button', { name: 'Save time' }))
+    await user.click(await screen.findByRole('button', { name: 'Edit check times' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Every site · Check times' })
+    const timeIn = within(dialog).getByLabelText(/Time in checked at/)
+    const timeOut = within(dialog).getByLabelText(/Time out checked at/)
+    expect(timeOut).toHaveValue('03:00')
+    await user.clear(timeIn)
+    await user.type(timeIn, '20:30')
+    await user.clear(timeOut)
+    await user.type(timeOut, '04:15')
+    await user.click(within(dialog).getByRole('button', { name: 'Save times' }))
 
     expect(actions.editCheckTime).toHaveBeenCalledWith({
       websiteId: undefined,
       date: TODAY,
-      round: 'clock_in',
-      time: '20:30',
+      clock_in: '20:30',
+      clock_out: '04:15',
     })
     expect(await screen.findAllByText(/8:30 PM/)).toHaveLength(2)
+    expect(await screen.findAllByText(/4:15 AM/)).toHaveLength(2)
+  })
+
+  it('offers no day-wide time edit before any site is checked', async () => {
+    nav.search = ''
+    actions.loadChecklist.mockResolvedValue(checklist([{ ...SITE, checks: {} }]))
+    render(
+      <ChecklistPanel canCheck={false} canManage={false} canEditTimes userName="Grace Hopper" />,
+    )
+
+    await screen.findByText('Riverside site')
+    expect(screen.queryByRole('button', { name: 'Edit check times' })).not.toBeInTheDocument()
   })
 })

@@ -26,6 +26,7 @@ const prisma = vi.hoisted(() => ({
   websiteSettings: { upsert: vi.fn() },
   client: { findMany: vi.fn(async (): Promise<unknown[]> => []), findFirst: vi.fn() },
   team: { findFirst: vi.fn() },
+  $transaction: vi.fn(async (writes: Promise<unknown>[]) => Promise.all(writes)),
 }))
 
 const LEAD = {
@@ -181,9 +182,9 @@ describe('recordCheck', () => {
 
 describe('editCheckTime', () => {
   const ADMIN = { ...LEAD, canCheck: false, canConfigure: true, canEditTimes: true }
-  const EDIT = { websiteId: 'site-1', date: '2026-11-04', round: 'clock_in' as const }
+  const EDIT = { websiteId: 'site-1', date: '2026-11-04' }
   it('turns away the lead, who is not an admin', async () => {
-    expect(await editCheckTime({ ...EDIT, time: '20:15' })).toEqual({
+    expect(await editCheckTime({ ...EDIT, clock_in: '20:15' })).toEqual({
       ok: false,
       message: 'Only an admin can change when a check ran.',
     })
@@ -194,7 +195,7 @@ describe('editCheckTime', () => {
     access.websitesAccess.mockResolvedValue(ADMIN)
     prisma.websiteCheck.updateMany.mockResolvedValue({ count: 1 })
 
-    const result = await editCheckTime({ ...EDIT, time: '03:30' })
+    const result = await editCheckTime({ ...EDIT, clock_in: '03:30' })
 
     expect(prisma.websiteCheck.updateMany).toHaveBeenCalledWith({
       where: {
@@ -208,25 +209,58 @@ describe('editCheckTime', () => {
     expect(result).toEqual({ ok: true, data: { updated: 1 } })
   })
 
-  it('sets the time on every site in the round when no site is named', async () => {
+  it('sets time in and time out on every site at once when no site is named', async () => {
     access.websitesAccess.mockResolvedValue(ADMIN)
     prisma.websiteCheck.updateMany.mockResolvedValue({ count: 12 })
 
-    const result = await editCheckTime({ date: '2026-11-04', round: 'clock_out', time: '04:00' })
-
-    const where = prisma.websiteCheck.updateMany.mock.calls[0]?.[0].where
-    expect(where).toEqual({
-      organizationId: 'org-1',
-      workDate: new Date('2026-11-04T00:00:00.000Z'),
-      round: 'clock_out',
+    const result = await editCheckTime({
+      date: '2026-11-04',
+      clock_in: '20:05',
+      clock_out: '04:00',
     })
-    expect(result).toEqual({ ok: true, data: { updated: 12 } })
+
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(prisma.websiteCheck.updateMany.mock.calls.map(([args]) => args)).toEqual([
+      {
+        where: {
+          organizationId: 'org-1',
+          workDate: new Date('2026-11-04T00:00:00.000Z'),
+          round: 'clock_in',
+        },
+        data: { checkedAt: new Date('2026-11-04T20:05:00.000Z') },
+      },
+      {
+        where: {
+          organizationId: 'org-1',
+          workDate: new Date('2026-11-04T00:00:00.000Z'),
+          round: 'clock_out',
+        },
+        data: { checkedAt: new Date('2026-11-05T04:00:00.000Z') },
+      },
+    ])
+    expect(result).toEqual({ ok: true, data: { updated: 24 } })
+  })
+
+  it('refuses a time out that comes before the time in', async () => {
+    access.websitesAccess.mockResolvedValue(ADMIN)
+
+    const result = await editCheckTime({ ...EDIT, clock_in: '22:00', clock_out: '21:00' })
+
+    expect(result).toMatchObject({ ok: false })
+    expect(prisma.websiteCheck.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('refuses an edit with no time in it', async () => {
+    access.websitesAccess.mockResolvedValue(ADMIN)
+
+    expect(await editCheckTime(EDIT)).toMatchObject({ ok: false })
+    expect(prisma.websiteCheck.updateMany).not.toHaveBeenCalled()
   })
 
   it('refuses a time that has not happened yet', async () => {
     access.websitesAccess.mockResolvedValue(ADMIN)
 
-    const result = await editCheckTime({ ...EDIT, date: '2999-01-01', time: '20:00' })
+    const result = await editCheckTime({ ...EDIT, date: '2999-01-01', clock_in: '20:00' })
 
     expect(result).toMatchObject({ ok: false })
     expect(prisma.websiteCheck.updateMany).not.toHaveBeenCalled()
@@ -236,7 +270,7 @@ describe('editCheckTime', () => {
     access.websitesAccess.mockResolvedValue(ADMIN)
     prisma.websiteCheck.updateMany.mockResolvedValue({ count: 0 })
 
-    expect(await editCheckTime({ ...EDIT, time: '20:15' })).toEqual({
+    expect(await editCheckTime({ ...EDIT, clock_in: '20:15' })).toEqual({
       ok: false,
       message: 'That check has not run, so it has no time to change.',
     })
