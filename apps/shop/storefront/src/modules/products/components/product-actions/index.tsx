@@ -30,14 +30,6 @@ type ProductActionsProps = {
   designFee?: number | null
 }
 
-// Staff can store a Canva template link on a product; only https Canva links are trusted.
-const canvaTemplateOf = (product: HttpTypes.StoreProduct) => {
-  const url = product.metadata?.canva_template_url
-  return typeof url === "string" && url.startsWith("https://www.canva.com/")
-    ? url
-    : undefined
-}
-
 const optionsAsKeymap = (
   variantOptions: HttpTypes.StoreProductVariant["options"]
 ) => {
@@ -327,7 +319,6 @@ export default function ProductActions({
           value={design}
           onChange={setDesign}
           disabled={!!disabled || isAdding}
-          canvaUrl={canvaTemplateOf(product)}
           designFee={
             designFee == null
               ? null

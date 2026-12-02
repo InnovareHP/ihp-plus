@@ -10,7 +10,10 @@ const LineItemDesign = ({ metadata }: LineItemDesignProps) => {
   if (!design) {
     return null
   }
-  const names = design.files.map((file) => file.name).join(", ")
+  const names = [
+    ...design.files.map((file) => file.name),
+    ...(design.link ? ["your link"] : []),
+  ].join(", ")
 
   return (
     <Text className="inline-block txt-medium text-ui-fg-subtle w-full overflow-hidden text-ellipsis">

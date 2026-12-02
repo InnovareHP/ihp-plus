@@ -6,6 +6,8 @@ import {
   BRIEF_MIN,
   DesignDraft,
   DesignKind,
+  isShareLink,
+  LINK_MAX,
   MAX_ARTWORK_FILES,
   uploadArtwork,
 } from "@lib/util/design"
@@ -17,7 +19,6 @@ type DesignPickerProps = {
   onChange: Dispatch<SetStateAction<DesignDraft>>
   disabled?: boolean
   designFee?: string | null
-  canvaUrl?: string
 }
 
 const CHOICES: { kind: DesignKind; title: string; detail: string }[] = [
@@ -38,10 +39,11 @@ export default function DesignPicker({
   onChange,
   disabled,
   designFee,
-  canvaUrl = "https://www.canva.com/",
 }: DesignPickerProps) {
   const id = useId()
   const isRequest = value.kind === "request"
+  const link = value.link.trim()
+  const linkInvalid = !!link && !isShareLink(link)
 
   const addFiles = (list: FileList | null) => {
     const room = MAX_ARTWORK_FILES - value.files.length
@@ -168,22 +170,6 @@ export default function DesignPicker({
         >
           Up to {MAX_ARTWORK_FILES} files.
         </p>
-        {!isRequest && (
-          <div className="flex flex-col gap-y-1 rounded-rounded border border-ui-border-base p-3">
-            <a
-              href={canvaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-small-plus text-ui-fg-interactive underline"
-            >
-              No file yet? Design it in Canva (free, opens in a new tab)
-            </a>
-            <p className="text-small-regular text-ui-fg-subtle">
-              When you finish, choose Share, then Download, then PDF Print with
-              crop marks and bleed. Upload that PDF here.
-            </p>
-          </div>
-        )}
         {value.files.length > 0 && (
           <ul className="flex flex-col gap-y-1" aria-live="polite">
             {value.files.map((file) => (
@@ -213,6 +199,46 @@ export default function DesignPicker({
               </li>
             ))}
           </ul>
+        )}
+      </div>
+      <div className="flex flex-col gap-y-1">
+        <label htmlFor={`${id}-link`} className="text-small-regular">
+          {isRequest
+            ? "Link to your logo or references (optional)"
+            : "Or paste a link to your design"}
+        </label>
+        <p
+          id={`${id}-link-help`}
+          className="text-small-regular text-ui-fg-subtle"
+        >
+          A share link from Canva, Google Drive, Dropbox or similar. Set it so
+          anyone with the link can view it.
+        </p>
+        <input
+          id={`${id}-link`}
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          placeholder="https://"
+          maxLength={LINK_MAX}
+          aria-describedby={`${id}-link-help${
+            linkInvalid ? ` ${id}-link-error` : ""
+          }`}
+          aria-invalid={linkInvalid}
+          className="rounded-rounded border border-ui-border-base p-2 text-small-regular bg-ui-bg-field"
+          value={value.link}
+          onChange={(event) =>
+            onChange((prev) => ({ ...prev, link: event.target.value }))
+          }
+        />
+        {linkInvalid && (
+          <p
+            id={`${id}-link-error`}
+            role="alert"
+            className="text-small-regular text-ui-fg-error"
+          >
+            Paste the full link, starting with https://.
+          </p>
         )}
       </div>
     </fieldset>

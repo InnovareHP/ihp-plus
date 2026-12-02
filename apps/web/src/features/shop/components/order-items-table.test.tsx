@@ -13,6 +13,7 @@ const ORDER = {
       design: {
         kind: 'upload' as const,
         files: [{ url: 'https://shop-api.test/static/card.pdf', name: 'card.pdf' }],
+        link: 'https://www.canva.com/design/abc/view',
       },
       quantity: 500,
       unitPrice: 0.045,
@@ -38,6 +39,10 @@ describe('OrderItemsTable', () => {
     expect(within(line).getByRole('link', { name: 'card.pdf' })).toHaveAttribute(
       'href',
       'https://shop-api.test/static/card.pdf',
+    )
+    expect(within(line).getByRole('link', { name: 'Design link' })).toHaveAttribute(
+      'href',
+      'https://www.canva.com/design/abc/view',
     )
     expect(within(line).getByText('500')).toBeInTheDocument()
     expect(within(line).getByText('$0.045')).toBeInTheDocument()

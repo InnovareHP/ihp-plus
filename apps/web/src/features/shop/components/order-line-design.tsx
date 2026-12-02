@@ -19,8 +19,13 @@ export function OrderLineDesign({ design }: OrderLineDesignProps) {
           {design.brief}
         </Text>
       ) : null}
-      {design.files.length ? (
+      {design.files.length || design.link ? (
         <Group gap="xs">
+          {design.link ? (
+            <Anchor href={design.link} target="_blank" rel="noopener noreferrer" size="xs">
+              Design link
+            </Anchor>
+          ) : null}
           {design.files.map((file) => (
             <Anchor
               key={file.url}

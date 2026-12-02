@@ -245,6 +245,7 @@ export const orderDesignSchema = z.object({
   kind: z.enum(['upload', 'request']),
   files: z.array(z.object({ url: z.url({ protocol: /^https?$/ }), name: z.string() })).default([]),
   brief: z.string().nullish(),
+  link: z.url({ protocol: /^https$/ }).nullish(),
 })
 export type OrderDesign = z.infer<typeof orderDesignSchema>
 

@@ -4,10 +4,25 @@ export const MAX_ARTWORK_BYTES = 50 * 1024 * 1024
 export const MAX_ARTWORK_FILES = 5
 export const BRIEF_MIN = 10
 export const BRIEF_MAX = 2000
+export const LINK_MAX = 500
+
+export const isShareLink = (link: string) => {
+  if (link.length > LINK_MAX) return false
+  try {
+    return new URL(link).protocol === "https:"
+  } catch {
+    return false
+  }
+}
 
 export type DesignKind = "upload" | "request"
 export type DesignFile = { url: string; name: string }
-export type Design = { kind: DesignKind; files: DesignFile[]; brief?: string }
+export type Design = {
+  kind: DesignKind
+  files: DesignFile[]
+  brief?: string
+  link?: string
+}
 
 export type DraftFile = {
   key: string
@@ -19,16 +34,24 @@ export type DesignDraft = {
   kind: DesignKind
   files: DraftFile[]
   brief: string
+  link: string
 }
 
-export const emptyDesign: DesignDraft = { kind: "upload", files: [], brief: "" }
+export const emptyDesign: DesignDraft = {
+  kind: "upload",
+  files: [],
+  brief: "",
+  link: "",
+}
 
 /** What the add button still needs, or null when the draft can go on a line item. */
 export const designBlocker = (draft: DesignDraft): string | null => {
   if (draft.files.some((f) => !f.url && !f.error)) return "Uploading your file…"
   const uploaded = draft.files.filter((f) => f.url).length
+  const link = draft.link.trim()
+  if (link && !isShareLink(link)) return "Check your design link"
   if (draft.kind === "upload") {
-    return uploaded ? null : "Upload your design to continue"
+    return uploaded || link ? null : "Add your design to continue"
   }
   return draft.brief.trim().length >= BRIEF_MIN
     ? null
@@ -41,6 +64,7 @@ export const designOf = (draft: DesignDraft): Design => ({
     f.url ? [{ url: f.url, name: f.name }] : []
   ),
   ...(draft.kind === "request" ? { brief: draft.brief.trim() } : {}),
+  ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
 })
 
 export const readDesign = (

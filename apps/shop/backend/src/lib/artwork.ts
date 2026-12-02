@@ -22,6 +22,8 @@ export type Design = {
   kind: 'upload' | 'request'
   files: DesignFile[]
   brief?: string
+  // A share link (Canva, Drive, Dropbox) the shopper pasted instead of, or as well as, files.
+  link?: string
   // Links a request to its design-service line; set by the design-requests route.
   ref?: string
 }
@@ -29,6 +31,17 @@ export type Design = {
 const publicBase = () => `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static/`
 // The local file provider prefixes a timestamp to the name the upload route chose.
 const ARTWORK_NAME = /^\d+-artwork-[0-9a-f-]{36}\.[a-z]+$/
+
+export const LINK_MAX = 500
+
+const isShareLink = (link: unknown) => {
+  if (typeof link !== 'string' || link.length > LINK_MAX) return false
+  try {
+    return new URL(link).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
 
 const invalid = (message: string) => new MedusaError(MedusaError.Types.INVALID_DATA, message)
 
@@ -53,8 +66,12 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
       throw invalid('One of the attached files was not uploaded here. Upload it again.')
     }
   }
-  if (design.kind === 'upload' && !files.length) {
-    throw invalid('Upload at least one design file.')
+  const link = design.link
+  if (link !== undefined && !isShareLink(link)) {
+    throw invalid('Paste a full link that starts with https://.')
+  }
+  if (design.kind === 'upload' && !files.length && !link) {
+    throw invalid('Upload a design file or paste a link to it.')
   }
   if (design.kind === 'request') {
     const brief = typeof design.brief === 'string' ? design.brief.trim() : ''
