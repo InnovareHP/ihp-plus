@@ -21,6 +21,9 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // IHP+ brand palette, same hexes as .claude/rules/brand.md.
+        brand: { 100: "#DCE7FF", 600: "#1346C5", 800: "#0B286B" },
+        mint: { 100: "#E3F8F5", 300: "#95E5DC" },
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",

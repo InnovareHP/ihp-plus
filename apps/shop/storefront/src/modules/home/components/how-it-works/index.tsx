@@ -1,33 +1,53 @@
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+
 const STEPS = [
-  "Choose a product and quantity.",
-  "Upload your design, share a link, or ask our team to design it.",
-  "Approve the proof we send you.",
-  "We print and ship it to you.",
+  { title: "Pick a product", body: "Choose what to print and how many." },
+  {
+    title: "Add your design",
+    body: "Upload it, share a link, or ask our team to design it.",
+  },
+  { title: "Approve the proof", body: "Nothing prints until you say yes." },
+  {
+    title: "We print and ship",
+    body: "Delivered to your door, rush if needed.",
+  },
 ]
 
 export default function HowItWorks() {
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      className="bg-ui-bg-subtle border-y border-ui-border-base"
-    >
-      <div className="content-container py-12">
-        <h2 id="how-it-works-heading" className="text-2xl-semi mb-6">
+    <section aria-labelledby="how-it-works-heading" className="bg-brand-800">
+      <div className="content-container py-14 flex flex-col gap-8">
+        <h2
+          id="how-it-works-heading"
+          className="text-2xl-semi text-white scroll-mt-24"
+        >
           How it works
         </h2>
         <ol className="grid grid-cols-1 small:grid-cols-2 medium:grid-cols-4 gap-6">
           {STEPS.map((step, index) => (
-            <li key={step} className="flex gap-x-3">
+            <li
+              key={step.title}
+              className="flex flex-col gap-y-2 rounded-large bg-white/10 p-5"
+            >
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ui-fg-interactive text-ui-fg-on-color text-small-plus"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-mint-300 text-brand-800 text-base-semi"
               >
                 {index + 1}
               </span>
-              <span className="text-base-regular">{step}</span>
+              <span className="text-base-semi text-white">{step.title}</span>
+              <span className="text-small-regular text-brand-100">
+                {step.body}
+              </span>
             </li>
           ))}
         </ol>
+        <LocalizedClientLink
+          href="/store"
+          className="self-start inline-flex items-center min-h-[44px] px-6 rounded-rounded bg-white text-brand-800 text-base-semi hover:bg-brand-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-800"
+        >
+          Start an order
+        </LocalizedClientLink>
       </div>
     </section>
   )

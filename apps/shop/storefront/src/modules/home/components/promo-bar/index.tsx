@@ -4,7 +4,7 @@ export default function PromoBar({ currencyCode }: { currencyCode: string }) {
     return null
   }
   return (
-    <p className="bg-ui-fg-interactive text-ui-fg-on-color text-center text-small-plus py-2 px-4">
+    <p className="bg-ui-fg-interactive text-ui-fg-on-color text-center text-small-semi py-2 px-4">
       Free standard shipping on US orders over $100 · Rush delivery in 2–3
       business days
     </p>

@@ -107,7 +107,7 @@ export default function DesignPicker({
               }
             />
             <span className="flex flex-col">
-              <span className="text-small-plus text-ui-fg-base">
+              <span className="text-small-semi text-ui-fg-base">
                 {choice.title}
               </span>
               <span className="text-small-regular text-ui-fg-subtle">

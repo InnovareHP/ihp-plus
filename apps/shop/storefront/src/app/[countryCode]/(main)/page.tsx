@@ -1,5 +1,6 @@
 import { Metadata } from "next"
 
+import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import CategoryGrid from "@modules/home/components/category-grid"
 import Hero from "@modules/home/components/hero"
@@ -24,13 +25,17 @@ export default async function Home(props: {
     return null
   }
 
+  const {
+    response: { products },
+  } = await listProducts({ countryCode, queryParams: { limit: 8 } })
+
   return (
     <>
       <PromoBar currencyCode={region.currency_code} />
-      <Hero />
+      <Hero products={products} />
       <TrustStrip />
       <CategoryGrid />
-      <PopularProducts region={region} countryCode={countryCode} />
+      <PopularProducts products={products} region={region} />
       <HowItWorks />
     </>
   )
