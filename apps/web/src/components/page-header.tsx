@@ -9,9 +9,17 @@ export interface PageHeaderProps {
   breadcrumbs?: readonly Crumb[]
   /** The one primary action for the page, plus at most one secondary beside it. */
   actions?: ReactNode
+  /** Keeps the description on a phone, for a fact or warning the page can't be read without. */
+  descriptionOnPhone?: boolean
 }
 
-export function PageHeader({ title, description, breadcrumbs, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  breadcrumbs,
+  actions,
+  descriptionOnPhone = false,
+}: PageHeaderProps) {
   return (
     <Stack gap="sm">
       {breadcrumbs && breadcrumbs.length > 0 ? <PageBreadcrumbs items={breadcrumbs} /> : null}
@@ -21,9 +29,9 @@ export function PageHeader({ title, description, breadcrumbs, actions }: PageHea
           <Title order={1} size="h2">
             {title}
           </Title>
-          {/* A phone keeps the title only; the line under it repeats what the page shows. */}
+          {/* A phone keeps the title only unless the line carries something the page doesn't show. */}
           {description ? (
-            <Text c="dimmed" maw="60ch" visibleFrom="sm">
+            <Text c="dimmed" maw="60ch" visibleFrom={descriptionOnPhone ? undefined : 'sm'}>
               {description}
             </Text>
           ) : null}

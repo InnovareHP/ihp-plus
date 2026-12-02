@@ -24,6 +24,7 @@ export default async function EditRequestFormPage({
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={form.name}
         description={
           form.submissionCount > 0

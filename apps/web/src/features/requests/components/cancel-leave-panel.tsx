@@ -42,6 +42,7 @@ export function CancelLeavePanel({ row }: { row: RequestRow }) {
   return (
     <PageSection
       title="Cancel this leave"
+      descriptionOnPhone
       description={`The days go back to being workdays on ${row.requesterName}'s time clock, and they are emailed your reason.`}
     >
       <form onSubmit={handleSubmit(submit)} noValidate>

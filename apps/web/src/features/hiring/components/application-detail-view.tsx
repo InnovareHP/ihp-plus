@@ -213,7 +213,6 @@ export function ApplicationDetailView({
               <PageSection
                 title="Answers"
                 description="As they were asked when this person applied."
-                descriptionOnPhone={false}
               >
                 {application.fields.length === 0 ? (
                   <Text size="sm" c="dimmed">

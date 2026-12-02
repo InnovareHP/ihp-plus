@@ -23,6 +23,7 @@ export default async function FillEvaluationPage({ params }: { params: Promise<{
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         // The heading names no one: it is what a passer-by or a screen share sees first.
         title={evaluation.formName}
         description="Only the Executive department reads what you submit, and not with your name."

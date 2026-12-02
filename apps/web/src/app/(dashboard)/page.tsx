@@ -27,6 +27,7 @@ export default async function DashboardPage() {
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={`Welcome back, ${greetingName}`}
         description={`${profile.jobTitle} · ${membership.team?.name ?? 'No department'}`}
       />

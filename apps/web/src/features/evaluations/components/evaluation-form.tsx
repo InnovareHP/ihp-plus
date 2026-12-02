@@ -61,6 +61,7 @@ export function EvaluationForm({ evaluation }: { evaluation: EvaluationRow }) {
   return (
     <PageSection
       title={`Your evaluation of ${evaluation.employeeName}`}
+      descriptionOnPhone
       description={
         evaluation.dueAt
           ? `Due by ${dateOnly.format(new Date(evaluation.dueAt))}.`

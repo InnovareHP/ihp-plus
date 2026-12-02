@@ -23,6 +23,7 @@ export default async function EditEvaluationFormPage({
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={form.name}
         description={
           form.submissionCount > 0

@@ -15,6 +15,7 @@ export function ApplicationScorecards({ scorecards }: { scorecards: readonly Sco
   return (
     <PageSection
       title="Scorecards"
+      descriptionOnPhone
       description={
         scorecards.length === 0
           ? undefined

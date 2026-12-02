@@ -46,7 +46,6 @@ export function WebsitesWorkspace({
       <PageSection
         title="Monthly report"
         description="Every day of the month with both checks side by side, for all websites or just one, as a CSV."
-        descriptionOnPhone={false}
       >
         <ExportMonthForm
           thisMonth={thisMonth}

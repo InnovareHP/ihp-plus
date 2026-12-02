@@ -28,6 +28,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={request.formName}
         description={request.isMine ? 'Your request.' : `Raised by ${request.requesterName}.`}
         breadcrumbs={[{ label: 'Requests', href: routes.requests }, { label: request.formName }]}

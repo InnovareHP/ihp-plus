@@ -24,6 +24,7 @@ export default async function PostingPage({ params }: { params: Promise<{ postin
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={posting.title}
         description={
           posting.applicantCount > 0

@@ -21,6 +21,7 @@ export default async function NewRequestPage({ params }: { params: Promise<{ for
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={form.name}
         description={form.description || 'Fill this in and it goes to your department approvers.'}
         breadcrumbs={[{ label: 'Requests', href: routes.requests }, { label: form.name }]}

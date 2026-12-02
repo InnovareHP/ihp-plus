@@ -159,7 +159,6 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
         <PageSection
           title="About the job"
           description="What an applicant sees on the careers page before they apply."
-          descriptionOnPhone={false}
           actions={
             posting ? (
               <Group gap="xs">
@@ -271,7 +270,6 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
         <PageSection
           title="Pay"
           description="Optional. Postings that show a range tend to draw more applicants."
-          descriptionOnPhone={false}
         >
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
             <Controller
@@ -334,7 +332,6 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
         <PageSection
           title="Description"
           description="The role, what the day looks like, and what you are looking for. Use the toolbar for headings, bullets and links."
-          descriptionOnPhone={false}
         >
           <Controller
             control={control}
@@ -355,7 +352,6 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
         <PageSection
           title="Applying"
           description="Everyone gives their name, email and phone. Add a form for anything else you need to know."
-          descriptionOnPhone={false}
         >
           <Stack gap="md">
             <Controller
@@ -431,7 +427,6 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
         <PageSection
           title="Stages"
           description="The steps every applicant moves through, in order. Hired and rejected are always available on top of these."
-          descriptionOnPhone={false}
         >
           <Controller
             control={control}

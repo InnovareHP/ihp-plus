@@ -458,7 +458,6 @@ export function TaskBoard() {
 
       <PageSection
         title="Board"
-        descriptionOnPhone={false}
         description={
           acrossProjects
             ? 'Everything assigned to you, from every project still in use.'

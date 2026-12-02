@@ -32,7 +32,6 @@ export function ApplicationInterviews({
     <PageSection
       title="Interviews"
       description={`Times are shown in ${timeZone}.`}
-      descriptionOnPhone={false}
       actions={
         canSchedule ? (
           <Button

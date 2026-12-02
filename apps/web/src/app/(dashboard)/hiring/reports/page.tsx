@@ -92,6 +92,7 @@ export default async function HiringReportsPage({
 
           <PageSection
             title="By posting"
+            descriptionOnPhone
             description={`${totals.active} still in progress, ${totals.rejected} rejected, ${totals.withdrawn} withdrew.`}
           >
             <ReportPostingsTable rows={report.postings} />

@@ -94,6 +94,7 @@ export function InterviewerWorkspace({ view: initial }: { view: InterviewerView 
       <Grid.Col span={{ base: 12, lg: 7 }}>
         <PageSection
           title="Your scorecard"
+          descriptionOnPhone
           description="Only HR and admins read scorecards. Fill it in while the interview is fresh."
         >
           {!view.canScore ? (

@@ -7,7 +7,7 @@ export interface PageSectionProps {
   actions?: ReactNode
   /** Caps the card itself: a one-column form reads as a column, not as a wide box. */
   maw?: number
-  /** False hides the description below 768px, where it pushed the content a screen down. */
+  /** Keeps the description below 768px, for a warning or a fact the section can't be read without. */
   descriptionOnPhone?: boolean
   children: ReactNode
 }
@@ -17,7 +17,7 @@ export function PageSection({
   description,
   actions,
   maw,
-  descriptionOnPhone = true,
+  descriptionOnPhone = false,
   children,
 }: PageSectionProps) {
   return (

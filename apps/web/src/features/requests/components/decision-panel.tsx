@@ -13,6 +13,7 @@ export function DecisionPanel({ row }: { row: RequestRow }) {
   return (
     <PageSection
       title="Your decision"
+      descriptionOnPhone
       description="The requester sees the outcome and your note straight away."
     >
       <Stack>
