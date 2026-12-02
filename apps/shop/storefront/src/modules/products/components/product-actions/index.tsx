@@ -13,6 +13,7 @@ import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
+import DeliveryInfo from "./delivery-info"
 import DesignPicker from "./design-picker"
 import {
   DesignDraft,
@@ -352,6 +353,7 @@ export default function ProductActions({
           {actionLabel}
         </Button>
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
+        <DeliveryInfo currencyCode={region.currency_code} />
         <MobileActions
           product={product}
           variant={selectedVariant}
