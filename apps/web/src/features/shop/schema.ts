@@ -344,3 +344,31 @@ export const shopSettingsSchema = z.object({
   rushRate: settingsAmount('rush shipping rate'),
 })
 export type ShopSettingsValues = z.infer<typeof shopSettingsSchema>
+
+export const DISCOUNT_KINDS = ['percentage', 'fixed'] as const
+export type DiscountKind = (typeof DISCOUNT_KINDS)[number]
+
+// Codes are what customers type at checkout, so they stay short, upper case and unambiguous.
+export const discountFormSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9_-]{3,30}$/, 'Use 3 to 30 letters, numbers, dashes or underscores.'),
+    kind: z.enum(DISCOUNT_KINDS),
+    value: z.number({ error: 'Enter the discount amount.' }).positive('Enter more than 0.'),
+  })
+  .refine((v) => v.kind !== 'percentage' || v.value <= 100, {
+    path: ['value'],
+    message: 'A percentage discount can be at most 100.',
+  })
+export type DiscountFormValues = z.infer<typeof discountFormSchema>
+
+export interface DiscountRow {
+  id: string
+  code: string
+  kind: DiscountKind
+  value: number
+  active: boolean
+}

@@ -11,6 +11,9 @@ import {
   proofFormSchema,
   shipOrderSchema,
   shopSettingsSchema,
+  discountFormSchema,
+  type DiscountFormValues,
+  type DiscountRow,
   type ShopSettingsValues,
   type CategoryOption,
   type OrderPage,
@@ -30,6 +33,9 @@ import {
   OrderStateError,
   sendProof,
   loadShopSettings,
+  listDiscounts,
+  createDiscount,
+  setDiscountActive,
   saveShopSettings,
   shipOrder,
   startPrinting,
@@ -178,4 +184,24 @@ export async function updateShopSettings(input: ShopSettingsValues): Promise<Res
   const parsed = shopSettingsSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: INVALID }
   return guarded(() => saveShopSettings(parsed.data), 'Could not save the shop settings.')
+}
+
+export async function listShopDiscounts(): Promise<Result<DiscountRow[]>> {
+  return guarded(() => listDiscounts())
+}
+
+export async function createShopDiscount(input: DiscountFormValues): Promise<Result<DiscountRow>> {
+  const parsed = discountFormSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  return guarded(
+    () => createDiscount(parsed.data),
+    'Could not create the discount. The code may already exist.',
+  )
+}
+
+const PROMOTION_ID = /^promo_[A-Za-z0-9]+$/
+
+export async function setShopDiscountActive(id: string, active: boolean): Promise<Result<void>> {
+  if (!PROMOTION_ID.test(id)) return { ok: false, message: 'That discount could not be found.' }
+  return guarded(() => setDiscountActive(id, active), 'Could not change the discount.')
 }

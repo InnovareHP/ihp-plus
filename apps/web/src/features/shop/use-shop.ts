@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { track } from '@/lib/analytics'
-import { announceSuccess } from '@/lib/announce'
+import { announceFailure, announceSuccess } from '@/lib/announce'
 import { shopProductRoute } from '@/lib/routes'
 import {
   cancelShopOrder,
@@ -16,14 +16,24 @@ import {
   sendShopProof,
   shipShopOrder,
   startShopPrinting,
+  createShopDiscount,
   getShopSettings,
+  listShopDiscounts,
+  setShopDiscountActive,
   updateShopProduct,
   updateShopSettings,
   uploadShopImages,
 } from './actions'
 import { shopEvents } from './events'
 import { shopKeys } from './query-keys'
-import type { OrderQuery, ProductFormInput, ShipOrderValues, ShopSettingsValues } from './schema'
+import type {
+  DiscountFormValues,
+  DiscountRow,
+  OrderQuery,
+  ProductFormInput,
+  ShipOrderValues,
+  ShopSettingsValues,
+} from './schema'
 
 async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
   const settled = await result
@@ -187,5 +197,63 @@ export function useSaveShopSettings() {
     },
     onError: (error: Error) => track(shopEvents.settingsSaveFailed, { reason: error.message }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.settings() }),
+  })
+}
+
+export function useShopDiscounts() {
+  return useQuery({
+    queryKey: shopKeys.discounts(),
+    queryFn: () => unwrap(listShopDiscounts()),
+    staleTime: 30 * 1000,
+  })
+}
+
+export function useCreateDiscount() {
+  const queryClient = useQueryClient()
+  const key = shopKeys.discounts()
+  return useMutation({
+    mutationFn: (values: DiscountFormValues) => unwrap(createShopDiscount(values)),
+    onMutate: async (values) => {
+      // An in-flight refetch would overwrite the optimistic row when it lands.
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<DiscountRow[]>(key)
+      const row: DiscountRow = { id: `temp_${crypto.randomUUID()}`, ...values, active: true }
+      queryClient.setQueryData<DiscountRow[]>(key, (old) => [row, ...(old ?? [])])
+      return { previous }
+    },
+    onError: (error: Error, _values, context) => {
+      queryClient.setQueryData(key, context?.previous)
+      track(shopEvents.discountCreateFailed, { reason: error.message })
+    },
+    onSuccess: (row) => {
+      track(shopEvents.discountCreated, { discountId: row.id })
+      announceSuccess(`Discount ${row.code} is live at checkout.`)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export function useToggleDiscount() {
+  const queryClient = useQueryClient()
+  const key = shopKeys.discounts()
+  return useMutation({
+    mutationFn: ({ id, active }: { id: string; active: boolean }) =>
+      unwrap(setShopDiscountActive(id, active)),
+    onMutate: async ({ id, active }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<DiscountRow[]>(key)
+      queryClient.setQueryData<DiscountRow[]>(key, (old) =>
+        (old ?? []).map((row) => (row.id === id ? { ...row, active } : row)),
+      )
+      return { previous }
+    },
+    onError: (error: Error, _vars, context) => {
+      queryClient.setQueryData(key, context?.previous)
+      announceFailure(`${error.message} The discount is back to how it was.`)
+      track(shopEvents.discountToggleFailed, { reason: error.message })
+    },
+    onSuccess: (_data, { id, active }) =>
+      track(shopEvents.discountToggled, { discountId: id, active }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   })
 }

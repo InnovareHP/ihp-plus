@@ -11,4 +11,8 @@ export const shopEvents = {
   orderActionFailed: 'shop.order.action_failed',
   settingsSaved: 'shop.settings.saved',
   settingsSaveFailed: 'shop.settings.save_failed',
+  discountCreated: 'shop.discount.created',
+  discountCreateFailed: 'shop.discount.create_failed',
+  discountToggled: 'shop.discount.toggled',
+  discountToggleFailed: 'shop.discount.toggle_failed',
 } as const satisfies Record<string, EventName>

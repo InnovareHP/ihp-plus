@@ -18,6 +18,8 @@ import {
   type ProductRow,
   type ShipOrderValues,
   type ShopSettingsValues,
+  type DiscountFormValues,
+  type DiscountRow,
 } from './schema'
 
 // The SDK's response types live in @medusajs/types, which is kept out of this workspace, so the
@@ -641,4 +643,51 @@ export async function saveShopSettings(values: ShopSettingsValues) {
       data: { amount: values.rushRate, free_over: null },
     }),
   ])
+}
+
+type MedusaPromotion = {
+  id: string
+  code?: string | null
+  status?: string | null
+  application_method?: { type?: string | null; value?: number | null } | null
+}
+
+function discountRowOf(p: MedusaPromotion): DiscountRow {
+  return {
+    id: p.id,
+    code: p.code ?? '',
+    kind: p.application_method?.type === 'fixed' ? 'fixed' : 'percentage',
+    value: Number(p.application_method?.value ?? 0),
+    active: p.status === 'active',
+  }
+}
+
+export async function listDiscounts(): Promise<DiscountRow[]> {
+  const { promotions } = (await shop.admin.promotion.list({
+    fields: 'id,code,status,application_method.type,application_method.value',
+    limit: 200,
+  })) as { promotions: MedusaPromotion[] }
+  return promotions.map(discountRowOf).sort((a, b) => a.code.localeCompare(b.code))
+}
+
+/** A whole-order discount in the US store; a fixed amount is in dollars. */
+export async function createDiscount(values: DiscountFormValues): Promise<DiscountRow> {
+  const { promotion } = (await shop.admin.promotion.create({
+    code: values.code,
+    type: 'standard',
+    status: 'active',
+    is_automatic: false,
+    application_method: {
+      type: values.kind,
+      target_type: 'order',
+      allocation: 'across',
+      value: values.value,
+      ...(values.kind === 'fixed' ? { currency_code: 'usd' } : {}),
+    },
+  })) as { promotion: MedusaPromotion }
+  return discountRowOf(promotion)
+}
+
+export async function setDiscountActive(id: string, active: boolean) {
+  await shop.admin.promotion.update(id, { status: active ? 'active' : 'inactive' })
 }
