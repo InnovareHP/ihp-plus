@@ -515,7 +515,7 @@ export async function reorder(
   const approvedArtwork =
     proof?.status === "approved" ? proof.files?.[0]?.url : undefined
 
-  let failed = 0
+  const failed: string[] = []
   for (const item of order.items ?? []) {
     // Design-service fees have no variant; a design request brings its own fee if needed.
     if (!item.variant_id) continue
@@ -534,14 +534,13 @@ export async function reorder(
         countryCode,
         metadata: { design: nextDesign },
       })
-    } catch {
-      failed += 1
+    } catch (error) {
+      failed.push(
+        `${item.product_title ?? item.title}: ${(error as Error).message}`
+      )
     }
   }
-  if (failed) {
-    return failed === 1
-      ? "One item is no longer available, so it was left out."
-      : `${failed} items are no longer available, so they were left out.`
-  }
-  return null
+  return failed.length
+    ? `Some items could not be added again. ${failed.join(" ")}`
+    : null
 }

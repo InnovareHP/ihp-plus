@@ -1,8 +1,8 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
 
-// Medusa's store order route will not return fulfillment labels, so tracking numbers come from
-// here; like that route, knowing the unguessable order id is what grants access.
+// Medusa's store order route returns neither fulfillment labels nor order metadata, so tracking and
+// the proof come from here; like that route, knowing the unguessable order id is what grants access.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const {
@@ -11,6 +11,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     entity: 'order',
     fields: [
       'id',
+      'metadata',
       'fulfillments.id',
       'fulfillments.shipped_at',
       'fulfillments.delivered_at',
@@ -23,6 +24,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (!order) throw new MedusaError(MedusaError.Types.NOT_FOUND, 'Order not found.')
 
   res.json({
+    proof: (order.metadata as Record<string, unknown> | null)?.proof ?? null,
     fulfillments: (order.fulfillments ?? []).flatMap((f) =>
       f
         ? [

@@ -171,7 +171,7 @@ function designLines(design: Design | null | undefined) {
   if (!design) return { text: [] as string[], html: [] as string[] }
   const links = [
     ...(design.link ? [{ name: 'Design link', url: design.link }] : []),
-    ...design.files.map((file) => ({ name: file.name, url: file.url })),
+    ...(design.files ?? []).map((file) => ({ name: file.name, url: file.url })),
   ]
   const label = design.kind === 'request' ? 'Design request' : 'Customer artwork'
   return {

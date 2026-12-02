@@ -88,7 +88,19 @@ addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
 })
 
 updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
-  if (input.update.metadata !== undefined) assertDesign(input.update.metadata)
+  if (input.update.metadata !== undefined) {
+    assertDesign(input.update.metadata)
+    const next = input.update.metadata?.design as { kind?: string; ref?: string } | undefined
+    const current = cart.items?.find((line: { id: string }) => line.id === input.item_id)?.metadata
+      ?.design as { ref?: string } | undefined
+    // Only the design-requests route may create a request, since it adds the paid fee with it.
+    if (next?.kind === 'request' && (!next.ref || next.ref !== current?.ref)) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        'To have us design it, remove this item and add it again with that choice.',
+      )
+    }
+  }
   const quantity = input.update.quantity
   // A quantity of 0 removes the line, which is always allowed.
   if (quantity == null || Number(quantity) === 0) return

@@ -19,7 +19,7 @@ export const retrieveOrder = async (id: string) => {
         method: "GET",
         query: {
           fields:
-            "+status,+metadata,*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product",
+            "+status,*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product",
         },
         headers,
         cache: "no-store",
@@ -28,15 +28,20 @@ export const retrieveOrder = async (id: string) => {
       .catch((err) => medusaError(err)),
     // Medusa's store order route drops tracking labels, so the shop serves them separately.
     sdk.client
-      .fetch<{ fulfillments: HttpTypes.StoreOrder["fulfillments"] }>(
-        `/store/order-tracking/${id}`,
-        { method: "GET", headers, cache: "no-store" }
-      )
-      .catch(() => ({ fulfillments: [] })),
+      .fetch<{
+        fulfillments: HttpTypes.StoreOrder["fulfillments"]
+        proof?: unknown
+      }>(`/store/order-tracking/${id}`, {
+        method: "GET",
+        headers,
+        cache: "no-store",
+      })
+      .catch(() => ({ fulfillments: [], proof: null })),
   ])
   return {
     ...order,
     fulfillments: tracking.fulfillments,
+    metadata: { ...order.metadata, proof: tracking.proof ?? null },
   } as HttpTypes.StoreOrder
 }
 
