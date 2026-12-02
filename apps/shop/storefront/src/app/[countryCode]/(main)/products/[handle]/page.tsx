@@ -1,3 +1,4 @@
+import ProductJsonLd from "@modules/products/components/product-json-ld"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
@@ -87,12 +88,18 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
+  const description = (
+    product.description?.trim() ||
+    `Custom ${product.title.toLowerCase()} printed to order. Upload your design or let our team make it, approve a proof, and we print and ship.`
+  ).slice(0, 160)
+
   return {
     title: `${product.title} | IHP+ Print Shop`,
-    description: `${product.title}`,
+    description,
+    alternates: { canonical: `/${params.countryCode}/products/${handle}` },
     openGraph: {
       title: `${product.title} | IHP+ Print Shop`,
-      description: `${product.title}`,
+      description,
       images: product.thumbnail ? [product.thumbnail] : [],
     },
   }
@@ -121,11 +128,18 @@ export default async function ProductPage(props: Props) {
   }
 
   return (
-    <ProductTemplate
-      product={pricedProduct}
-      region={region}
-      countryCode={params.countryCode}
-      images={images}
-    />
+    <>
+      <ProductJsonLd
+        product={pricedProduct}
+        countryCode={params.countryCode}
+        currencyCode={region.currency_code}
+      />
+      <ProductTemplate
+        product={pricedProduct}
+        region={region}
+        countryCode={params.countryCode}
+        images={images}
+      />
+    </>
   )
 }
