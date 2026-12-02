@@ -1,6 +1,15 @@
 'use client'
 
-import { Badge, Button, Group, Menu, SegmentedControl, Stack, Text } from '@mantine/core'
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Group,
+  Menu,
+  SegmentedControl,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconAdjustments, IconPlus } from '@tabler/icons-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -129,7 +138,7 @@ export function ClientsTable() {
       sortable: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.name}
           </Text>
           <Text size="xs" c="dimmed">
@@ -148,9 +157,32 @@ export function ClientsTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // How to reach them first, then what they are and when anyone last did.
+      render: (row) => (
+        <>
+          <Text size="sm" truncate>
+            {[row.email, row.phone].filter(Boolean).join(' · ') || 'No email or phone yet'}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {[
+              row.type,
+              row.lastContactAt
+                ? `Last contact ${day.format(new Date(row.lastContactAt))}`
+                : 'No contact logged',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        </>
+      ),
+    },
+    {
       key: 'contact',
       header: 'Contact',
-      stackOnPhone: true,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={0}>
           <Text size="sm">{row.email || '—'}</Text>
@@ -165,6 +197,7 @@ export function ClientsTable() {
       header: 'Status',
       sortable: true,
       width: 130,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={CLIENT_STATUS_COLORS[row.status]} variant="light">
           {CLIENT_STATUS_LABELS[row.status]}
@@ -174,7 +207,7 @@ export function ClientsTable() {
     {
       key: 'type',
       header: 'Type',
-      stackOnPhone: true,
+      hideOnPhone: true,
       sortable: true,
       render: (row) => (
         <Stack gap={0}>
@@ -205,6 +238,7 @@ export function ClientsTable() {
       header: 'Last contact',
       sortable: true,
       width: 190,
+      hideOnPhone: true,
       render: (row) => (
         <Text size="sm" c={row.lastContactAt ? undefined : 'dimmed'}>
           {contactedAt(row.lastContactAt)}
@@ -251,7 +285,7 @@ export function ClientsTable() {
             />
             <Button
               variant="default"
-              mih={{ base: 44, sm: 0 }}
+              visibleFrom="sm"
               leftSection={<IconAdjustments size={16} aria-hidden />}
               onClick={() => setManaging('clientType')}
             >
@@ -260,9 +294,22 @@ export function ClientsTable() {
           </>
         }
         primaryAction={
-          <Button leftSection={<IconPlus size={16} aria-hidden />} onClick={createModal.open}>
-            New client
-          </Button>
+          <>
+            <Button leftSection={<IconPlus size={16} aria-hidden />} onClick={createModal.open}>
+              New client
+            </Button>
+            {/* A phone keeps the rarely used options beside the main action, not on a row of their own. */}
+            <ActionIcon
+              variant="default"
+              size={44}
+              flex="none"
+              hiddenFrom="sm"
+              aria-label="Manage options"
+              onClick={() => setManaging('clientType')}
+            >
+              <IconAdjustments size={18} aria-hidden />
+            </ActionIcon>
+          </>
         }
       />
 

@@ -2,6 +2,7 @@
 .primary {
   display: flex;
   flex: 1 0 100%;
+  gap: var(--mantine-spacing-sm);
 
   & > * {
     flex: 1;

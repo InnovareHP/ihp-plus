@@ -106,6 +106,16 @@ describe('ClientsTable', () => {
     expect(within(table).getByText('Trenton, NJ')).toBeInTheDocument()
   })
 
+  it('sums a client up in two lines for the phone card', async () => {
+    render(<ClientsTable />)
+
+    const row = await screen.findByRole('row', { name: /Riverside Care Center/ })
+    expect(within(row).getByText('dana@riversidecare.example · (609) 555-0134')).toBeInTheDocument()
+    expect(
+      within(row).getByText(/^Skilled nursing facility · Last contact Sep [67], 2026$/),
+    ).toBeInTheDocument()
+  })
+
   it('asks the server for the filters the URL carries', async () => {
     nav.search = 'statuses=active&types=Hospital&tags=Medicare&view=archived&page=2'
     render(<ClientsTable />)
