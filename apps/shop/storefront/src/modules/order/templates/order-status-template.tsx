@@ -4,6 +4,8 @@ import CartTotals from "@modules/common/components/cart-totals"
 import Help from "@modules/order/components/help"
 import Items from "@modules/order/components/items"
 import OrderProgress from "@modules/order/components/order-progress"
+import ProofReview from "@modules/order/components/proof-review"
+import { proofOf } from "@lib/util/proof"
 import ShippingDetails from "@modules/order/components/shipping-details"
 
 export default function OrderStatusTemplate({
@@ -31,6 +33,9 @@ export default function OrderStatusTemplate({
           </Text>
         </div>
         <OrderProgress order={order} />
+        {proofOf(order) && order.status !== "canceled" && (
+          <ProofReview orderId={order.id} proof={proofOf(order)!} />
+        )}
         <ShippingDetails order={order} />
         <Heading level="h2" className="text-xl-semi">
           Items

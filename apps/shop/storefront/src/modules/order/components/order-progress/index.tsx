@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { proofOf } from "@lib/util/proof"
 import { Heading, Text } from "@medusajs/ui"
 
 type Fulfillment = {
@@ -7,8 +8,7 @@ type Fulfillment = {
   delivered_at?: string | Date | null
   canceled_at?: string | Date | null
   labels?:
-    | { tracking_number?: string | null; tracking_url?: string | null }[]
-    | null
+    { tracking_number?: string | null; tracking_url?: string | null }[] | null
 }
 
 const formatDate = (value: string | Date) =>
@@ -18,6 +18,15 @@ const formatDate = (value: string | Date) =>
     year: "numeric",
   })
 
+type Step = { label: string; done: boolean; date?: string | Date | null }
+
+// A later step being done means every earlier one is, even when staff skipped recording it.
+const withEarlierDone = (steps: Step[]) =>
+  steps.map((step, index) => ({
+    ...step,
+    done: steps.slice(index).some((later) => later.done),
+  }))
+
 /** Where the order is between placed and delivered, with each parcel's tracking. */
 const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
   const fulfillments = (
@@ -25,6 +34,7 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
       []) as Fulfillment[]
   ).filter((f) => !f.canceled_at)
   const canceled = (order as { status?: string }).status === "canceled"
+  const proof = proofOf(order)
   const shipped = fulfillments.filter((f) => f.shipped_at)
   const delivered = shipped.filter((f) => f.delivered_at)
   const firstShipped = shipped[0]?.shipped_at
@@ -35,15 +45,26 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
         { label: "Placed", done: true, date: order.created_at },
         { label: "Canceled", done: true, date: null },
       ]
-    : [
+    : withEarlierDone([
         { label: "Placed", done: true, date: order.created_at },
+        { label: "Proof sent", done: !!proof, date: proof?.sent_at },
+        {
+          label: "Approved",
+          done: proof?.status === "approved",
+          date: proof?.approved_at,
+        },
+        {
+          label: "Printing",
+          done: !!proof?.printing_at,
+          date: proof?.printing_at,
+        },
         { label: "Shipped", done: shipped.length > 0, date: firstShipped },
         {
           label: "Delivered",
           done: shipped.length > 0 && delivered.length === shipped.length,
           date: lastDelivered,
         },
-      ]
+      ])
   const current = [...steps].reverse().find((step) => step.done)?.label
 
   const labels = shipped.flatMap((f) =>
@@ -59,10 +80,16 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
         {canceled
           ? "This order was canceled"
           : current === "Delivered"
-          ? "Delivered"
-          : current === "Shipped"
-          ? "On its way"
-          : "We're preparing your order"}
+            ? "Delivered"
+            : current === "Shipped"
+              ? "On its way"
+              : current === "Printing"
+                ? "Printing your order"
+                : current === "Approved"
+                  ? "Proof approved, printing next"
+                  : current === "Proof sent"
+                    ? "Your proof is waiting for you"
+                    : "We're preparing your proof"}
       </Heading>
       <ol
         className="grid grid-cols-1 small:grid-cols-3 gap-3"

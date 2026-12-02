@@ -218,3 +218,50 @@ export function staffOrderEmail(order: EmailOrder, to: string): ShopEmail {
     ].join('\n'),
   }
 }
+
+export function proofReadyEmail(order: EmailOrder, note: string): ShopEmail {
+  const url = orderUrl(order)
+  const body =
+    'Your proof is ready. Check the spelling, colors and layout, then approve it or tell us what to change. We print only after you approve.'
+  return {
+    to: order.email,
+    subject: `Proof ready for order #${order.display_id}`,
+    html: layout(
+      `Your proof for order #${order.display_id} is ready`,
+      [escape(greeting(order)), body, ...(note ? [`Note from our team: ${escape(note)}`] : [])],
+      { label: 'Review your proof', url },
+    ),
+    text: [
+      greeting(order),
+      '',
+      body,
+      ...(note ? ['', `Note from our team: ${note}`] : []),
+      '',
+      `Review your proof: ${url}`,
+    ].join('\n'),
+  }
+}
+
+export function proofAnsweredEmail(
+  order: EmailOrder,
+  proof: { status: string; feedback?: string },
+  to: string,
+): ShopEmail {
+  const url = portalOrderUrl(order)
+  const approved = proof.status === 'approved'
+  const subject = approved
+    ? `Proof approved · order #${order.display_id}`
+    : `Changes requested · order #${order.display_id}`
+  const body = approved
+    ? 'The customer approved the proof. It is ready to print.'
+    : 'The customer asked for changes to the proof.'
+  return {
+    to,
+    subject,
+    html: layout(subject, [body, ...(proof.feedback ? [`“${escape(proof.feedback)}”`] : [])], {
+      label: 'Open in the portal',
+      url,
+    }),
+    text: [subject, '', body, ...(proof.feedback ? ['', proof.feedback] : []), '', url].join('\n'),
+  }
+}

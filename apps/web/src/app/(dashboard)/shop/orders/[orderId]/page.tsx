@@ -7,6 +7,7 @@ import { PageShell } from '@/components/page-shell'
 import { OrderAddress } from '@/features/shop/components/order-address'
 import { OrderFulfillmentPanel } from '@/features/shop/components/order-fulfillment-panel'
 import { OrderItemsTable } from '@/features/shop/components/order-items-table'
+import { OrderProofPanel } from '@/features/shop/components/order-proof-panel'
 import { OrderStatusBadge } from '@/features/shop/components/order-status-badge'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
 import {
@@ -63,6 +64,10 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
             kind="Fulfillment"
           />
         </Group>
+
+        <PageSection title="Proof">
+          <OrderProofPanel order={order} />
+        </PageSection>
 
         <PageSection
           title="Shipping"

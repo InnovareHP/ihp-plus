@@ -13,7 +13,9 @@ import {
   listShopOrders,
   listShopProducts,
   markShopOrderDelivered,
+  sendShopProof,
   shipShopOrder,
+  startShopPrinting,
   updateShopProduct,
   uploadShopImages,
 } from './actions'
@@ -115,12 +117,16 @@ export type OrderAction =
   | { kind: 'ship'; values: ShipOrderValues }
   | { kind: 'deliver'; fulfillmentId: string }
   | { kind: 'cancel' }
+  | { kind: 'proof'; formData: FormData }
+  | { kind: 'printing' }
 
 const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
   capture: 'Payment captured.',
   ship: 'Marked as shipped. The shop emails the customer their tracking details.',
   deliver: 'Marked as delivered. The shop emails the customer.',
   cancel: 'Order canceled. Any payment taken is refunded, and the shop emails the customer.',
+  proof: 'Proof sent. The shop emails the customer a link to approve it.',
+  printing: 'Marked as printing. The customer sees it on their order page.',
 }
 
 function runOrderAction(orderId: string, action: OrderAction) {
@@ -133,6 +139,10 @@ function runOrderAction(orderId: string, action: OrderAction) {
       return markShopOrderDelivered(orderId, action.fulfillmentId)
     case 'cancel':
       return cancelShopOrder(orderId)
+    case 'proof':
+      return sendShopProof(orderId, action.formData)
+    case 'printing':
+      return startShopPrinting(orderId)
   }
 }
 

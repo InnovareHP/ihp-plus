@@ -7,6 +7,7 @@ import {
   type CategoryOption,
   type OrderAddress,
   type OrderDetail,
+  orderProofSchema,
   type OrderPage,
   type OrderQuery,
   type OrderRow,
@@ -278,6 +279,7 @@ interface MedusaAddress {
 
 interface MedusaOrder {
   id: string
+  metadata?: Record<string, unknown> | null
   display_id: number
   status: string
   payment_status?: string | null
@@ -335,7 +337,7 @@ interface MedusaFulfillment {
 const ORDER_LIST_FIELDS =
   'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
 const ORDER_DETAIL_FIELDS =
-  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
+  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
 
 function personOf(address: MedusaAddress | null | undefined) {
   return [address?.first_name, address?.last_name].filter(Boolean).join(' ').trim()
@@ -439,6 +441,7 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
         ),
       })),
     capturablePaymentId: capturablePaymentOf(order),
+    proof: orderProofSchema.safeParse(order.metadata?.proof).data ?? null,
     unfulfilledCount:
       order.status === 'canceled'
         ? 0
@@ -540,4 +543,24 @@ export async function uploadImages(files: File[]) {
     files: { url: string }[]
   }
   return uploaded.map(({ url }) => ({ url }))
+}
+
+/** Uploads the proof files to the shop, then has the shop store them and email the customer. */
+export async function sendProof(orderId: string, files: File[], note: string) {
+  const { files: uploaded } = (await shop.admin.upload.create({ files })) as {
+    files: { url: string }[]
+  }
+  await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/proof`, {
+    method: 'POST',
+    body: {
+      files: uploaded.map(({ url }, index) => ({ url, name: files[index]?.name ?? 'Proof' })),
+      note,
+    },
+  })
+}
+
+export async function startPrinting(orderId: string) {
+  await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/printing`, {
+    method: 'POST',
+  })
 }

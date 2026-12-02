@@ -19,7 +19,7 @@ export const retrieveOrder = async (id: string) => {
         method: "GET",
         query: {
           fields:
-            "+status,*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product",
+            "+status,+metadata,*payment_collections.payments,*items,*items.metadata,*items.variant,*items.product",
         },
         headers,
         cache: "no-store",
@@ -38,6 +38,25 @@ export const retrieveOrder = async (id: string) => {
     ...order,
     fulfillments: tracking.fulfillments,
   } as HttpTypes.StoreOrder
+}
+
+/** Approves the order's proof or sends the customer's change notes; returns a plain error message. */
+export async function answerProof(
+  orderId: string,
+  action: "approve" | "changes",
+  feedback = ""
+): Promise<string | null> {
+  return sdk.client
+    .fetch(`/store/orders/${orderId}/proof`, {
+      method: "POST",
+      body: { action, feedback },
+      headers: { ...(await getAuthHeaders()) },
+    })
+    .then(() => null)
+    .catch(
+      (err: { message?: string }) =>
+        err.message ?? "We couldn't save your answer. Try again."
+    )
 }
 
 export const listOrders = async (

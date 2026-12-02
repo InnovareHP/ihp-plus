@@ -8,6 +8,7 @@ import {
   MAX_IMAGES,
   orderQuerySchema,
   productFormSchema,
+  proofFormSchema,
   shipOrderSchema,
   type CategoryOption,
   type OrderPage,
@@ -25,7 +26,9 @@ import {
   listProducts,
   markDelivered,
   OrderStateError,
+  sendProof,
   shipOrder,
+  startPrinting,
   updateProduct,
   uploadImages,
 } from './service'
@@ -141,4 +144,24 @@ export async function markShopOrderDelivered(
 export async function cancelShopOrder(orderId: string): Promise<Result<void>> {
   if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
   return guarded(() => cancelOrder(orderId), 'Could not cancel the order.')
+}
+
+export async function sendShopProof(orderId: string, formData: FormData): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  const parsed = proofFormSchema.safeParse({
+    files: formData.getAll('files').filter((value) => value instanceof File),
+    note: formData.get('note') ?? '',
+  })
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? INVALID }
+  }
+  return guarded(
+    () => sendProof(orderId, parsed.data.files, parsed.data.note),
+    'Could not send the proof.',
+  )
+}
+
+export async function startShopPrinting(orderId: string): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  return guarded(() => startPrinting(orderId), 'Could not mark the order as printing.')
 }

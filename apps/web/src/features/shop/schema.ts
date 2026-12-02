@@ -260,8 +260,43 @@ export interface OrderLine {
   thumbnail: string | null
 }
 
+// Written by the shop's proof routes; the customer's feedback is free text.
+export const orderProofSchema = z.object({
+  status: z.enum(['sent', 'approved', 'changes']),
+  round: z.number(),
+  files: z.array(z.object({ url: z.url({ protocol: /^https?$/ }), name: z.string() })),
+  note: z.string().nullish(),
+  feedback: z.string().nullish(),
+  sent_at: z.string(),
+  approved_at: z.string().nullish(),
+  printing_at: z.string().nullish(),
+})
+export type OrderProof = z.infer<typeof orderProofSchema>
+
+export const MAX_PROOF_FILES = 5
+export const MAX_PROOF_BYTES = 20 * 1024 * 1024
+export const PROOF_TYPES = ['application/pdf', 'image/png', 'image/jpeg'] as const
+
+export const proofFormSchema = z.object({
+  files: z
+    .array(z.instanceof(File))
+    .min(1, 'Attach the proof file.')
+    .max(MAX_PROOF_FILES, `Attach at most ${MAX_PROOF_FILES} files.`)
+    .refine(
+      (files) =>
+        files.every(
+          (file) =>
+            (PROOF_TYPES as readonly string[]).includes(file.type) && file.size <= MAX_PROOF_BYTES,
+        ),
+      'Proofs must be PDF, PNG or JPEG files under 20 MB.',
+    ),
+  note: z.string().trim().max(2000, 'Keep the note under 2,000 characters.'),
+})
+export type ProofFormValues = z.infer<typeof proofFormSchema>
+
 export interface OrderDetail extends OrderRow {
   items: OrderLine[]
+  proof: OrderProof | null
   subtotal: number
   shippingTotal: number
   taxTotal: number
