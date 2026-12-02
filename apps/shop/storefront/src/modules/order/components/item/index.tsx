@@ -26,9 +26,14 @@ const Item = ({ item, currencyCode }: ItemProps) => {
           className="txt-medium-plus text-ui-fg-base"
           data-testid="product-name"
         >
-          {item.product_title}
+          {item.product_title ?? item.title}
         </Text>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
+        {item.variant && (
+          <LineItemOptions
+            variant={item.variant}
+            data-testid="product-variant"
+          />
+        )}
         <LineItemDesign metadata={item.metadata} />
       </Table.Cell>
 

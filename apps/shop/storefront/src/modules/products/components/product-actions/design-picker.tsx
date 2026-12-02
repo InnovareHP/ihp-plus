@@ -16,6 +16,7 @@ type DesignPickerProps = {
   value: DesignDraft
   onChange: Dispatch<SetStateAction<DesignDraft>>
   disabled?: boolean
+  designFee?: string | null
 }
 
 const CHOICES: { kind: DesignKind; title: string; detail: string }[] = [
@@ -35,6 +36,7 @@ export default function DesignPicker({
   value,
   onChange,
   disabled,
+  designFee,
 }: DesignPickerProps) {
   const id = useId()
   const isRequest = value.kind === "request"
@@ -104,6 +106,9 @@ export default function DesignPicker({
               </span>
               <span className="text-small-regular text-ui-fg-subtle">
                 {choice.detail}
+                {choice.kind === "request" && designFee
+                  ? ` Adds ${designFee} per design.`
+                  : ""}
               </span>
             </span>
           </label>

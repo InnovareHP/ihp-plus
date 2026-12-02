@@ -1,7 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
-import { addToCartWorkflow, updateLineItemInCartWorkflow } from '@medusajs/medusa/core-flows'
-import { assertDesign } from '../../lib/artwork'
+import {
+  addToCartWorkflow,
+  completeCartWorkflow,
+  updateLineItemInCartWorkflow,
+} from '@medusajs/medusa/core-flows'
+import { assertDesign, assertDesignFeesPaired } from '../../lib/artwork'
 
 type Tier = { min?: number; max?: number }
 
@@ -49,7 +53,21 @@ addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
     filters: { id: input.cart_id },
   })
 
-  for (const item of input.items) assertDesign(item.metadata)
+  for (const item of input.items) {
+    // Lines without a variant are design-service fees, which only the design-requests route can add.
+    if (!item.variant_id) continue
+    assertDesign(item.metadata)
+    const design = item.metadata?.design as { kind?: string; ref?: string }
+    const feeAdded = input.items.some(
+      (other) => design.ref && other.metadata?.design_fee_for === design.ref,
+    )
+    if (design.kind === 'request' && !feeAdded) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        'A design request has to be added together with its design service.',
+      )
+    }
+  }
 
   // Medusa merges an add into the line with the same variant and metadata, so that total is checked.
   const sameMetadata = (a: unknown, b: unknown) =>
@@ -75,6 +93,14 @@ updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container 
   // A quantity of 0 removes the line, which is always allowed.
   if (quantity == null || Number(quantity) === 0) return
   const item = cart.items?.find((line: { id: string }) => line.id === input.item_id)
+  if (item?.metadata?.design_fee_for && Number(quantity) !== 1) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, 'Design service is one per design.')
+  }
   if (!item?.variant_id) return
   await assertWithinBands(container, [{ variantId: item.variant_id, quantity: Number(quantity) }])
+})
+
+// Removing one half of a request and its fee would otherwise check out a free design or an orphan fee.
+completeCartWorkflow.hooks.validate(async ({ cart }) => {
+  assertDesignFeesPaired(cart.items ?? [], cart.currency_code)
 })

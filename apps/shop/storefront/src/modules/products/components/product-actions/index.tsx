@@ -7,6 +7,7 @@ import { Button } from "@medusajs/ui"
 import Divider from "@modules/common/components/divider"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { getPriceQuote, getQuantityLimits } from "@lib/util/ihp-pricing"
+import { convertToLocale } from "@lib/util/money"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
@@ -26,6 +27,7 @@ type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
+  designFee?: number | null
 }
 
 const optionsAsKeymap = (
@@ -41,6 +43,7 @@ export default function ProductActions({
   product,
   region,
   disabled,
+  designFee,
 }: ProductActionsProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -316,6 +319,14 @@ export default function ProductActions({
           value={design}
           onChange={setDesign}
           disabled={!!disabled || isAdding}
+          designFee={
+            designFee == null
+              ? null
+              : convertToLocale({
+                  amount: designFee,
+                  currency_code: region.currency_code,
+                })
+          }
         />
 
         <Button

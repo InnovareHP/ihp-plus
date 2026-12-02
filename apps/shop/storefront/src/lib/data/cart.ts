@@ -139,17 +139,23 @@ export async function addToCart({
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
-    .createLineItem(
-      cart.id,
-      {
-        variant_id: variantId,
-        quantity,
-        metadata,
-      },
-      {},
-      headers
-    )
+  const design = metadata?.design as { kind?: string } | undefined
+  // A design request carries a fee the store route cannot price, so the shop API adds both lines.
+  const add =
+    design?.kind === "request"
+      ? sdk.client.fetch(`/store/carts/${cart.id}/design-requests`, {
+          method: "POST",
+          body: { variant_id: variantId, quantity, metadata },
+          headers,
+        })
+      : sdk.store.cart.createLineItem(
+          cart.id,
+          { variant_id: variantId, quantity, metadata },
+          {},
+          headers
+        )
+
+  await add
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
@@ -208,8 +214,26 @@ export async function deleteLineItem(lineId: string) {
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.cart
-    .deleteLineItem(cartId, lineId, {}, headers)
+  // A design request and its fee go together, so removing either removes both.
+  const items =
+    (await retrieveCart(cartId, "items.id,items.metadata"))?.items ?? []
+  const line = items.find((item) => item.id === lineId)
+  const ref =
+    (line?.metadata?.design as { ref?: string } | undefined)?.ref ??
+    (line?.metadata?.design_fee_for as string | undefined)
+  const lineIds = ref
+    ? items
+        .filter(
+          (item) =>
+            item.metadata?.design_fee_for === ref ||
+            (item.metadata?.design as { ref?: string } | undefined)?.ref === ref
+        )
+        .map((item) => item.id)
+    : [lineId]
+
+  await Promise.all(
+    lineIds.map((id) => sdk.store.cart.deleteLineItem(cartId, id, {}, headers))
+  )
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)

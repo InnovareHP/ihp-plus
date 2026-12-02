@@ -25,6 +25,8 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState(String(item.quantity))
   const { min, max } = getQuantityLimits(item.product)
+  // The design-service fee has no product page and is always one per design.
+  const isFee = !!item.metadata?.design_fee_for
 
   const commitQuantity = async () => {
     const quantity = Math.floor(Number(draft))
@@ -59,7 +61,9 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
     <Table.Row className="w-full" data-testid="product-row">
       <Table.Cell className="!pl-0 p-4 w-24">
         <LocalizedClientLink
-          href={`/products/${item.product_handle}`}
+          href={
+            item.product_handle ? `/products/${item.product_handle}` : "/cart"
+          }
           className={clx("flex", {
             "w-16": type === "preview",
             "small:w-24 w-12": type === "full",
@@ -78,13 +82,24 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
           className="txt-medium-plus text-ui-fg-base"
           data-testid="product-title"
         >
-          {item.product_title}
+          {item.product_title ?? item.title}
         </Text>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
+        {!isFee && (
+          <LineItemOptions
+            variant={item.variant}
+            data-testid="product-variant"
+          />
+        )}
         <LineItemDesign metadata={item.metadata} />
       </Table.Cell>
 
-      {type === "full" && (
+      {type === "full" && isFee && (
+        <Table.Cell>
+          <Text className="txt-medium">1</Text>
+        </Table.Cell>
+      )}
+
+      {type === "full" && !isFee && (
         <Table.Cell>
           <div className="flex gap-2 items-center">
             <DeleteButton id={item.id} data-testid="product-delete-button" />

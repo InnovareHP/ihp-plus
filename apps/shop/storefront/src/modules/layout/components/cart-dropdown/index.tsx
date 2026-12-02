@@ -122,7 +122,11 @@ const CartDropdown = ({
                         data-testid="cart-item"
                       >
                         <LocalizedClientLink
-                          href={`/products/${item.product_handle}`}
+                          href={
+                            item.product_handle
+                              ? `/products/${item.product_handle}`
+                              : "/cart"
+                          }
                           className="w-24"
                         >
                           <Thumbnail
@@ -137,17 +141,23 @@ const CartDropdown = ({
                               <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
                                 <h3 className="text-base-regular overflow-hidden text-ellipsis">
                                   <LocalizedClientLink
-                                    href={`/products/${item.product_handle}`}
+                                    href={
+                                      item.product_handle
+                                        ? `/products/${item.product_handle}`
+                                        : "/cart"
+                                    }
                                     data-testid="product-link"
                                   >
                                     {item.title}
                                   </LocalizedClientLink>
                                 </h3>
-                                <LineItemOptions
-                                  variant={item.variant}
-                                  data-testid="cart-item-variant"
-                                  data-value={item.variant}
-                                />
+                                {item.variant && (
+                                  <LineItemOptions
+                                    variant={item.variant}
+                                    data-testid="cart-item-variant"
+                                    data-value={item.variant}
+                                  />
+                                )}
                                 <LineItemDesign metadata={item.metadata} />
                                 <span
                                   data-testid="cart-item-quantity"

@@ -18,7 +18,13 @@ export const BRIEF_MIN = 10
 export const BRIEF_MAX = 2000
 
 export type DesignFile = { url: string; name: string }
-export type Design = { kind: 'upload' | 'request'; files: DesignFile[]; brief?: string }
+export type Design = {
+  kind: 'upload' | 'request'
+  files: DesignFile[]
+  brief?: string
+  // Links a request to its design-service line; set by the design-requests route.
+  ref?: string
+}
 
 const publicBase = () => `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static/`
 // The local file provider prefixes a timestamp to the name the upload route chose.
@@ -55,5 +61,46 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
     if (brief.length < BRIEF_MIN || brief.length > BRIEF_MAX) {
       throw invalid(`Describe your design in ${BRIEF_MIN} to ${BRIEF_MAX} characters.`)
     }
+  }
+}
+
+// shortcut: fixed in code; move into store metadata if the portal should edit it.
+export const DESIGN_FEES: Record<string, number> = { php: 1000, usd: 20 }
+export const DESIGN_FEE_TITLE = 'Design service'
+
+type CartLine = {
+  id?: string
+  variant_id?: string | null
+  quantity?: unknown
+  unit_price?: unknown
+  metadata?: Record<string, unknown> | null
+}
+
+const requestRef = (line: CartLine) => {
+  const design = line.metadata?.design as Partial<Design> | undefined
+  return design?.kind === 'request' && typeof design.ref === 'string' ? design.ref : null
+}
+const feeRef = (line: CartLine) =>
+  typeof line.metadata?.design_fee_for === 'string' ? line.metadata.design_fee_for : null
+
+/** Each design request is paired with exactly one design-service line at the current fee. */
+export function assertDesignFeesPaired(lines: CartLine[], currency: string): void {
+  const fee = DESIGN_FEES[currency.toLowerCase()]
+  const requests = lines.map(requestRef).filter(Boolean)
+  const fees = lines.filter((line) => feeRef(line))
+  const paired =
+    requests.length === fees.length &&
+    new Set(fees.map(feeRef)).size === fees.length &&
+    fees.every(
+      (line) =>
+        requests.includes(feeRef(line)) &&
+        Number(line.quantity) === 1 &&
+        Number(line.unit_price) === fee,
+    )
+  if (!paired) {
+    throw new MedusaError(
+      MedusaError.Types.NOT_ALLOWED,
+      'The design service in your cart no longer matches your design requests. Remove the item that asks us to design it, then add it again.',
+    )
   }
 }
