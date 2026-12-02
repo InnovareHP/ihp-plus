@@ -14,6 +14,7 @@ import {
   discountFormSchema,
   type DiscountFormValues,
   type DiscountRow,
+  type SalesOverview,
   type ShopSettingsValues,
   type CategoryOption,
   type OrderPage,
@@ -34,6 +35,7 @@ import {
   sendProof,
   loadShopSettings,
   listDiscounts,
+  salesOverview,
   createDiscount,
   setDiscountActive,
   saveShopSettings,
@@ -204,4 +206,8 @@ const PROMOTION_ID = /^promo_[A-Za-z0-9]+$/
 export async function setShopDiscountActive(id: string, active: boolean): Promise<Result<void>> {
   if (!PROMOTION_ID.test(id)) return { ok: false, message: 'That discount could not be found.' }
   return guarded(() => setDiscountActive(id, active), 'Could not change the discount.')
+}
+
+export async function getShopSalesOverview(): Promise<Result<SalesOverview>> {
+  return guarded(() => salesOverview(30))
 }

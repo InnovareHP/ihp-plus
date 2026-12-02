@@ -7,4 +7,5 @@ export const shopKeys = {
   orders: (query: OrderQuery) => [...shopKeys.all, 'orders', query] as const,
   settings: () => [...shopKeys.all, 'settings'] as const,
   discounts: () => [...shopKeys.all, 'discounts'] as const,
+  sales: () => [...shopKeys.all, 'sales'] as const,
 }

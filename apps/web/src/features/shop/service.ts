@@ -20,6 +20,7 @@ import {
   type ShopSettingsValues,
   type DiscountFormValues,
   type DiscountRow,
+  type SalesOverview,
 } from './schema'
 
 // The SDK's response types live in @medusajs/types, which is kept out of this workspace, so the
@@ -690,4 +691,59 @@ export async function createDiscount(values: DiscountFormValues): Promise<Discou
 
 export async function setDiscountActive(id: string, active: boolean) {
   await shop.admin.promotion.update(id, { status: active ? 'active' : 'inactive' })
+}
+
+type SalesOrder = {
+  id: string
+  status: string
+  currency_code: string
+  total: number
+  items?:
+    | {
+        product_title?: string | null
+        title: string
+        quantity: number
+        total?: number | null
+        requires_shipping?: boolean | null
+      }[]
+    | null
+}
+
+const SALES_PAGE = 200
+// shortcut: reads every order in the window on each load; move to a stored daily rollup past a few thousand orders a month.
+const SALES_MAX_PAGES = 25
+
+/** US-dollar sales over the last `days`, without canceled orders; the fee counts as revenue, not product. */
+export async function salesOverview(days = 30): Promise<SalesOverview> {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+  const orders: SalesOrder[] = []
+  for (let page = 0; page < SALES_MAX_PAGES; page++) {
+    const { orders: batch } = (await shop.admin.order.list({
+      limit: SALES_PAGE,
+      offset: page * SALES_PAGE,
+      created_at: { $gte: since },
+      fields:
+        'id,status,currency_code,total,items.product_title,items.title,items.quantity,items.total,items.requires_shipping',
+    } as Record<string, unknown>)) as { orders: SalesOrder[] }
+    orders.push(...batch)
+    if (batch.length < SALES_PAGE) break
+  }
+  const counted = orders.filter((o) => o.status !== 'canceled' && o.currency_code === 'usd')
+  const revenue = counted.reduce((sum, o) => sum + Number(o.total ?? 0), 0)
+  const products = new Map<string, { title: string; units: number; revenue: number }>()
+  for (const item of counted.flatMap((o) => o.items ?? [])) {
+    if (item.requires_shipping === false) continue
+    const title = item.product_title || item.title
+    const row = products.get(title) ?? { title, units: 0, revenue: 0 }
+    row.units += Number(item.quantity)
+    row.revenue += Number(item.total ?? 0)
+    products.set(title, row)
+  }
+  return {
+    days,
+    orders: counted.length,
+    revenue,
+    averageOrder: counted.length ? revenue / counted.length : 0,
+    topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
+  }
 }

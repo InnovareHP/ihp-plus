@@ -1,12 +1,19 @@
 'use client'
 
 import { Tabs } from '@mantine/core'
-import { IconDiscount, IconPackage, IconReceipt, IconSettings } from '@tabler/icons-react'
+import {
+  IconChartBar,
+  IconDiscount,
+  IconPackage,
+  IconReceipt,
+  IconSettings,
+} from '@tabler/icons-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ScrollingTabsList } from '@/components/scrolling-tabs-list'
 import { SHOP_TABS, type ShopTab } from '@/lib/routes'
 import { DiscountsPanel } from './discounts-panel'
 import { OrdersTable } from './orders-table'
+import { SalesOverviewPanel } from './sales-overview-panel'
 import { ProductsTable } from './products-table'
 import { ShopSettingsPanel } from './shop-settings-panel'
 
@@ -35,6 +42,9 @@ export function ShopTabs() {
         <Tabs.Tab value="orders" leftSection={<IconReceipt size={16} aria-hidden />}>
           Orders
         </Tabs.Tab>
+        <Tabs.Tab value="sales" leftSection={<IconChartBar size={16} aria-hidden />}>
+          Sales
+        </Tabs.Tab>
         <Tabs.Tab value="discounts" leftSection={<IconDiscount size={16} aria-hidden />}>
           Discounts
         </Tabs.Tab>
@@ -49,6 +59,9 @@ export function ShopTabs() {
       </Tabs.Panel>
       <Tabs.Panel value="orders">
         <OrdersTable />
+      </Tabs.Panel>
+      <Tabs.Panel value="sales">
+        <SalesOverviewPanel />
       </Tabs.Panel>
       <Tabs.Panel value="discounts">
         <DiscountsPanel />

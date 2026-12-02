@@ -372,3 +372,11 @@ export interface DiscountRow {
   value: number
   active: boolean
 }
+
+export interface SalesOverview {
+  days: number
+  orders: number
+  revenue: number
+  averageOrder: number
+  topProducts: { title: string; units: number; revenue: number }[]
+}

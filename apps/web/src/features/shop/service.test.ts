@@ -34,6 +34,7 @@ const {
   loadProduct,
   markDelivered,
   OrderStateError,
+  salesOverview,
   shipOrder,
   slugOf,
   updateProduct,
@@ -508,6 +509,58 @@ describe('order fulfillment', () => {
         deliveredAt: null,
         tracking: [{ number: '1Z9', url: 'https://ups.test/1Z9' }],
       },
+    ])
+  })
+})
+
+describe('salesOverview', () => {
+  it('sums US orders, skips canceled ones, and ranks products without the design fee', async () => {
+    const line = (title: string, quantity: number, total: number, ships = true) => ({
+      title,
+      product_title: title,
+      quantity,
+      total,
+      requires_shipping: ships,
+    })
+    medusa.admin.order.list.mockResolvedValueOnce({
+      orders: [
+        {
+          id: 'o1',
+          status: 'pending',
+          currency_code: 'usd',
+          total: 115,
+          items: [line('Flyer', 200, 50), line('Design service', 1, 50, false)],
+        },
+        {
+          id: 'o2',
+          status: 'completed',
+          currency_code: 'usd',
+          total: 85,
+          items: [line('Pens', 100, 70)],
+        },
+        {
+          id: 'o3',
+          status: 'canceled',
+          currency_code: 'usd',
+          total: 500,
+          items: [line('Pens', 1000, 500)],
+        },
+        {
+          id: 'o4',
+          status: 'pending',
+          currency_code: 'php',
+          total: 9000,
+          items: [line('Flyer', 100, 9000)],
+        },
+      ],
+    })
+
+    const overview = await salesOverview(30)
+
+    expect(overview).toMatchObject({ days: 30, orders: 2, revenue: 200, averageOrder: 100 })
+    expect(overview.topProducts).toEqual([
+      { title: 'Pens', units: 100, revenue: 70 },
+      { title: 'Flyer', units: 200, revenue: 50 },
     ])
   })
 })

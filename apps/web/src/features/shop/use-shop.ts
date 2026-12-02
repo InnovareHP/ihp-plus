@@ -17,6 +17,7 @@ import {
   shipShopOrder,
   startShopPrinting,
   createShopDiscount,
+  getShopSalesOverview,
   getShopSettings,
   listShopDiscounts,
   setShopDiscountActive,
@@ -255,5 +256,13 @@ export function useToggleDiscount() {
     onSuccess: (_data, { id, active }) =>
       track(shopEvents.discountToggled, { discountId: id, active }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export function useSalesOverview() {
+  return useQuery({
+    queryKey: shopKeys.sales(),
+    queryFn: () => unwrap(getShopSalesOverview()),
+    staleTime: 5 * 60 * 1000,
   })
 }
