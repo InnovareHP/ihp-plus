@@ -401,7 +401,9 @@ describe('order fulfillment', () => {
     }
     const SERVICE = { ...PACKED, id: 'ful_fee', requires_shipping: false, items: [] }
     medusa.admin.order.retrieve
-      .mockResolvedValueOnce({ order: { ...ORDER, items: [...fulfilled(0), FEE], fulfillments: [] } })
+      .mockResolvedValueOnce({
+        order: { ...ORDER, items: [...fulfilled(0), FEE], fulfillments: [] },
+      })
       .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE] } })
       .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE, PACKED] } })
 

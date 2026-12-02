@@ -329,3 +329,18 @@ export const shipOrderSchema = z.object({
   ]),
 })
 export type ShipOrderValues = z.infer<typeof shipOrderSchema>
+
+const settingsAmount = (label: string) =>
+  z
+    .number({ error: `Enter the ${label}.` })
+    .min(0, `The ${label} cannot be negative.`)
+    .max(100_000, `The ${label} looks too high.`)
+
+// US store only for now; amounts are whole dollars and cents, as checkout charges them.
+export const shopSettingsSchema = z.object({
+  designFee: settingsAmount('design fee'),
+  standardRate: settingsAmount('standard shipping rate'),
+  freeOver: settingsAmount('free-shipping minimum').nullable(),
+  rushRate: settingsAmount('rush shipping rate'),
+})
+export type ShopSettingsValues = z.infer<typeof shopSettingsSchema>

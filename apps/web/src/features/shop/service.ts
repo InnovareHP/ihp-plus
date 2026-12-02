@@ -17,6 +17,7 @@ import {
   type ProductOption,
   type ProductRow,
   type ShipOrderValues,
+  type ShopSettingsValues,
 } from './schema'
 
 // The SDK's response types live in @medusajs/types, which is kept out of this workspace, so the
@@ -429,18 +430,17 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
     shippingAddress: addressOf(order.shipping_address),
     billingAddress: addressOf(order.billing_address),
     paymentProvider: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
-    fulfillments: liveShipments(order)
-      .map((fulfillment) => ({
-        id: fulfillment.id,
-        createdAt: fulfillment.created_at,
-        shippedAt: fulfillment.shipped_at ?? null,
-        deliveredAt: fulfillment.delivered_at ?? null,
-        tracking: (fulfillment.labels ?? []).flatMap((label) =>
-          label.tracking_number
-            ? [{ number: label.tracking_number, url: label.tracking_url || null }]
-            : [],
-        ),
-      })),
+    fulfillments: liveShipments(order).map((fulfillment) => ({
+      id: fulfillment.id,
+      createdAt: fulfillment.created_at,
+      shippedAt: fulfillment.shipped_at ?? null,
+      deliveredAt: fulfillment.delivered_at ?? null,
+      tracking: (fulfillment.labels ?? []).flatMap((label) =>
+        label.tracking_number
+          ? [{ number: label.tracking_number, url: label.tracking_url || null }]
+          : [],
+      ),
+    })),
     capturablePaymentId: capturablePaymentOf(order),
     proof: orderProofSchema.safeParse(order.metadata?.proof).data ?? null,
     unfulfilledCount:
@@ -585,4 +585,60 @@ export async function startPrinting(orderId: string) {
   await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/printing`, {
     method: 'POST',
   })
+}
+
+const IHP_SHIPPING_PROVIDER = 'ihp-shipping_ihp'
+
+type ShippingOptionRow = {
+  id: string
+  provider_id: string
+  data?: { amount?: number; free_over?: number | null } | null
+  type?: { code?: string } | null
+}
+
+async function settingsSources() {
+  const [{ stores }, { shipping_options }] = (await Promise.all([
+    shop.admin.store.list({ fields: 'id,metadata' }),
+    shop.admin.shippingOption.list({ fields: 'id,provider_id,data,type.code', limit: 100 }),
+  ])) as [
+    { stores: { id: string; metadata?: Record<string, unknown> | null }[] },
+    { shipping_options: ShippingOptionRow[] },
+  ]
+  const store = stores[0]
+  if (!store) throw new Error('The shop has no store record')
+  const option = (code: string) =>
+    shipping_options.find((o) => o.provider_id === IHP_SHIPPING_PROVIDER && o.type?.code === code)
+  return { store, standard: option('standard'), rush: option('rush') }
+}
+
+/** The design fee lives on the store's metadata; the US rates on their shipping options' data. */
+export async function loadShopSettings(): Promise<ShopSettingsValues | null> {
+  const { store, standard, rush } = await settingsSources()
+  if (!standard || !rush) return null
+  const fees = (store.metadata?.ihp_design_fees ?? {}) as Record<string, number>
+  return {
+    designFee: fees.usd ?? 50,
+    standardRate: standard.data?.amount ?? 0,
+    freeOver: standard.data?.free_over ?? null,
+    rushRate: rush.data?.amount ?? 0,
+  }
+}
+
+export async function saveShopSettings(values: ShopSettingsValues) {
+  const { store, standard, rush } = await settingsSources()
+  if (!standard || !rush) {
+    throw new OrderStateError('US shipping is not set up yet. Run the us-shipping script first.')
+  }
+  const fees = (store.metadata?.ihp_design_fees ?? {}) as Record<string, number>
+  await Promise.all([
+    shop.admin.store.update(store.id, {
+      metadata: { ...store.metadata, ihp_design_fees: { ...fees, usd: values.designFee } },
+    }),
+    shop.admin.shippingOption.update(standard.id, {
+      data: { amount: values.standardRate, free_over: values.freeOver },
+    }),
+    shop.admin.shippingOption.update(rush.id, {
+      data: { amount: values.rushRate, free_over: null },
+    }),
+  ])
 }

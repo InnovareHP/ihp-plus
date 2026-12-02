@@ -16,12 +16,14 @@ import {
   sendShopProof,
   shipShopOrder,
   startShopPrinting,
+  getShopSettings,
   updateShopProduct,
+  updateShopSettings,
   uploadShopImages,
 } from './actions'
 import { shopEvents } from './events'
 import { shopKeys } from './query-keys'
-import type { OrderQuery, ProductFormInput, ShipOrderValues } from './schema'
+import type { OrderQuery, ProductFormInput, ShipOrderValues, ShopSettingsValues } from './schema'
 
 async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
   const settled = await result
@@ -163,5 +165,27 @@ export function useOrderAction(orderId: string) {
     onError: (error: Error, action) =>
       track(shopEvents.orderActionFailed, { orderId, action: action.kind, reason: error.message }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.all }),
+  })
+}
+
+export function useShopSettings() {
+  return useQuery({
+    queryKey: shopKeys.settings(),
+    queryFn: () => unwrap(getShopSettings()),
+    staleTime: 60 * 1000,
+  })
+}
+
+// Not optimistic: the form already shows the values being saved, so only the outcome is new.
+export function useSaveShopSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (values: ShopSettingsValues) => unwrap(updateShopSettings(values)),
+    onSuccess: () => {
+      track(shopEvents.settingsSaved)
+      announceSuccess('Shop settings saved. The shop uses the new prices now.')
+    },
+    onError: (error: Error) => track(shopEvents.settingsSaveFailed, { reason: error.message }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: shopKeys.settings() }),
   })
 }

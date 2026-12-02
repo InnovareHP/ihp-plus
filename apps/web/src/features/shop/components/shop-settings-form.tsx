@@ -1,0 +1,118 @@
+'use client'
+
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Alert, Button, Fieldset, Group, NumberInput, SimpleGrid, Stack } from '@mantine/core'
+import { Controller, useForm, type Control } from 'react-hook-form'
+import { shopSettingsSchema, type ShopSettingsValues } from '../schema'
+
+export interface ShopSettingsFormProps {
+  defaultValues: ShopSettingsValues
+  onSave: (values: ShopSettingsValues) => Promise<unknown>
+  /** The server's reason the last save failed, shown above the fields. */
+  error: string | null
+}
+
+function MoneyField({
+  control,
+  name,
+  label,
+  description,
+  optional,
+}: {
+  control: Control<ShopSettingsValues>
+  name: keyof ShopSettingsValues
+  label: string
+  description: string
+  optional?: boolean
+}) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <NumberInput
+          label={label}
+          description={description}
+          prefix="$"
+          min={0}
+          decimalScale={2}
+          thousandSeparator=","
+          required={!optional}
+          value={field.value ?? ''}
+          // An emptied optional field means "no minimum", stored as null.
+          onChange={(value) =>
+            field.onChange(value === '' ? (optional ? null : undefined) : Number(value))
+          }
+          onBlur={field.onBlur}
+          error={fieldState.error?.message}
+          errorProps={{ role: 'alert' }}
+        />
+      )}
+    />
+  )
+}
+
+export function ShopSettingsForm({ defaultValues, onSave, error }: ShopSettingsFormProps) {
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<ShopSettingsValues>({
+    resolver: zodResolver(shopSettingsSchema),
+    defaultValues,
+    mode: 'onTouched',
+    reValidateMode: 'onChange',
+  })
+
+  return (
+    <form
+      noValidate
+      aria-label="Shop settings"
+      onSubmit={handleSubmit((values) => onSave(values).catch(() => undefined))}
+    >
+      <Stack gap="lg" maw={720}>
+        {error ? (
+          <Alert color="red" role="alert" title="Settings not saved">
+            {error}
+          </Alert>
+        ) : null}
+        <Fieldset legend="Design service (US)">
+          <MoneyField
+            control={control}
+            name="designFee"
+            label="Design fee"
+            description="Charged once per item a customer asks us to design."
+          />
+        </Fieldset>
+        <Fieldset legend="US shipping">
+          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+            <MoneyField
+              control={control}
+              name="standardRate"
+              label="Standard rate"
+              description="5–7 business days."
+            />
+            <MoneyField
+              control={control}
+              name="freeOver"
+              label="Free standard over"
+              description="Empty for never free."
+              optional
+            />
+            <MoneyField
+              control={control}
+              name="rushRate"
+              label="Rush rate"
+              description="2–3 business days."
+            />
+          </SimpleGrid>
+        </Fieldset>
+        <Group justify="flex-end">
+          <Button type="submit" loading={isSubmitting}>
+            Save settings
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  )
+}

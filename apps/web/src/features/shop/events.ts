@@ -9,4 +9,6 @@ export const shopEvents = {
   orderActionStarted: 'shop.order.action_started',
   orderActionSucceeded: 'shop.order.action_succeeded',
   orderActionFailed: 'shop.order.action_failed',
+  settingsSaved: 'shop.settings.saved',
+  settingsSaveFailed: 'shop.settings.save_failed',
 } as const satisfies Record<string, EventName>

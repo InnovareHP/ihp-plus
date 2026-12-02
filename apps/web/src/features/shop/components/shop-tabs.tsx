@@ -1,12 +1,13 @@
 'use client'
 
 import { Tabs } from '@mantine/core'
-import { IconPackage, IconReceipt } from '@tabler/icons-react'
+import { IconPackage, IconReceipt, IconSettings } from '@tabler/icons-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ScrollingTabsList } from '@/components/scrolling-tabs-list'
 import { SHOP_TABS, type ShopTab } from '@/lib/routes'
 import { OrdersTable } from './orders-table'
 import { ProductsTable } from './products-table'
+import { ShopSettingsPanel } from './shop-settings-panel'
 
 function tabOf(value: string | null): ShopTab {
   return (SHOP_TABS as readonly string[]).includes(value ?? '') ? (value as ShopTab) : 'products'
@@ -33,6 +34,9 @@ export function ShopTabs() {
         <Tabs.Tab value="orders" leftSection={<IconReceipt size={16} aria-hidden />}>
           Orders
         </Tabs.Tab>
+        <Tabs.Tab value="settings" leftSection={<IconSettings size={16} aria-hidden />}>
+          Settings
+        </Tabs.Tab>
       </ScrollingTabsList>
 
       {/* keepMounted={false}: an unopened tab must not poll the shop. */}
@@ -41,6 +45,9 @@ export function ShopTabs() {
       </Tabs.Panel>
       <Tabs.Panel value="orders">
         <OrdersTable />
+      </Tabs.Panel>
+      <Tabs.Panel value="settings">
+        <ShopSettingsPanel />
       </Tabs.Panel>
     </Tabs>
   )

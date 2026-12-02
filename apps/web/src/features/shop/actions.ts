@@ -10,6 +10,8 @@ import {
   productFormSchema,
   proofFormSchema,
   shipOrderSchema,
+  shopSettingsSchema,
+  type ShopSettingsValues,
   type CategoryOption,
   type OrderPage,
   type ProductFormInput,
@@ -27,6 +29,8 @@ import {
   markDelivered,
   OrderStateError,
   sendProof,
+  loadShopSettings,
+  saveShopSettings,
   shipOrder,
   startPrinting,
   updateProduct,
@@ -164,4 +168,14 @@ export async function sendShopProof(orderId: string, formData: FormData): Promis
 export async function startShopPrinting(orderId: string): Promise<Result<void>> {
   if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
   return guarded(() => startPrinting(orderId), 'Could not mark the order as printing.')
+}
+
+export async function getShopSettings(): Promise<Result<ShopSettingsValues | null>> {
+  return guarded(() => loadShopSettings())
+}
+
+export async function updateShopSettings(input: ShopSettingsValues): Promise<Result<void>> {
+  const parsed = shopSettingsSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  return guarded(() => saveShopSettings(parsed.data), 'Could not save the shop settings.')
 }

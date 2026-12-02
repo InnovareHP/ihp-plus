@@ -110,7 +110,7 @@ export function shopProductRoute(productId: string) {
   return `/shop/${encodeURIComponent(productId)}`
 }
 
-export const SHOP_TABS = ['products', 'orders'] as const
+export const SHOP_TABS = ['products', 'orders', 'settings'] as const
 export type ShopTab = (typeof SHOP_TABS)[number]
 
 /** The shop page's orders tab, where the order list lives. */
