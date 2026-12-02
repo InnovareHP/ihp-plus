@@ -8,6 +8,7 @@ import Items from "@modules/order/components/items"
 import OrderDetails from "@modules/order/components/order-details"
 import OrderProgress from "@modules/order/components/order-progress"
 import OrderSummary from "@modules/order/components/order-summary"
+import ReorderButton from "@modules/order/components/reorder-button"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import React from "react"
 
@@ -39,6 +40,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         <Items order={order} />
         <ShippingDetails order={order} />
         <OrderSummary order={order} />
+        <ReorderButton orderId={order.id} />
         <Help />
       </div>
     </div>

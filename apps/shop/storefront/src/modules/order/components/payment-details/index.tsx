@@ -44,13 +44,13 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                   {isStripeLike(payment.provider_id) && payment.data?.card_last4
                     ? `**** **** **** ${payment.data.card_last4}`
                     : isManual(payment.provider_id)
-                    ? "Awaiting payment — we'll email payment instructions"
-                    : `${convertToLocale({
-                        amount: payment.amount,
-                        currency_code: order.currency_code,
-                      })} paid at ${new Date(
-                        payment.created_at ?? ""
-                      ).toLocaleString()}`}
+                      ? "Awaiting payment — we'll email payment instructions"
+                      : `${convertToLocale({
+                          amount: payment.amount,
+                          currency_code: order.currency_code,
+                        })} paid at ${new Date(
+                          payment.created_at ?? ""
+                        ).toLocaleString()}`}
                 </Text>
               </div>
             </div>

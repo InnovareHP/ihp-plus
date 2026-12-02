@@ -502,3 +502,46 @@ export async function listCartOptions() {
     cache: "force-cache",
   })
 }
+
+/** Puts a past order's items back in the cart with the same design; returns a message if any could not be added. */
+export async function reorder(
+  orderId: string,
+  countryCode: string
+): Promise<string | null> {
+  const { retrieveOrder } = await import("./orders")
+  const order = await retrieveOrder(orderId)
+  const proof = order.metadata?.proof as
+    { status?: string; files?: { url: string }[] } | undefined
+  const approvedArtwork =
+    proof?.status === "approved" ? proof.files?.[0]?.url : undefined
+
+  let failed = 0
+  for (const item of order.items ?? []) {
+    // Design-service fees have no variant; a design request brings its own fee if needed.
+    if (!item.variant_id) continue
+    const design = item.metadata?.design as
+      | { kind?: string; files?: unknown[]; brief?: string; link?: string }
+      | undefined
+    // The approved proof is the finished artwork, so a designed item reorders without a new design fee.
+    const nextDesign =
+      design?.kind === "request" && approvedArtwork
+        ? { kind: "upload", files: [], link: approvedArtwork }
+        : design && { ...design, ref: undefined }
+    try {
+      await addToCart({
+        variantId: item.variant_id,
+        quantity: item.quantity,
+        countryCode,
+        metadata: { design: nextDesign },
+      })
+    } catch {
+      failed += 1
+    }
+  }
+  if (failed) {
+    return failed === 1
+      ? "One item is no longer available, so it was left out."
+      : `${failed} items are no longer available, so they were left out.`
+  }
+  return null
+}

@@ -5,6 +5,7 @@ import Help from "@modules/order/components/help"
 import Items from "@modules/order/components/items"
 import OrderProgress from "@modules/order/components/order-progress"
 import ProofReview from "@modules/order/components/proof-review"
+import ReorderButton from "@modules/order/components/reorder-button"
 import { proofOf } from "@lib/util/proof"
 import ShippingDetails from "@modules/order/components/shipping-details"
 
@@ -42,6 +43,7 @@ export default function OrderStatusTemplate({
         </Heading>
         <Items order={order} />
         <CartTotals totals={order} />
+        <ReorderButton orderId={order.id} />
         <Help />
       </div>
     </div>
