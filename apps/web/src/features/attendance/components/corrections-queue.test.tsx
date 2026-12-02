@@ -53,6 +53,14 @@ describe('CorrectionsQueue', () => {
     expect(rpc.listCorrections).toHaveBeenCalledWith({ everyone: true, status: 'pending' })
   })
 
+  it('sums a request up for the phone card: the day and hours, then their words', async () => {
+    render(<CorrectionsQueue />)
+
+    const row = await screen.findByRole('row', { name: /Ada Lovelace/ })
+    expect(within(row).getByText(/ · 09:00–18:00, 60 min break$/)).toBeInTheDocument()
+    expect(within(row).getByText('“Forgot to clock out.”')).toBeInTheDocument()
+  })
+
   it('takes nothing above the timesheet when nobody is waiting', async () => {
     rpc.listCorrections.mockResolvedValue([])
     render(<CorrectionsQueue />)

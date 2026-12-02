@@ -20,7 +20,7 @@ const columns: DataTableColumn<MonthlyReportRow>[] = [
     rowHeader: true,
     render: (row) => (
       <Stack gap={0}>
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {row.userName}
         </Text>
         {row.jobTitle ? (
@@ -31,18 +31,43 @@ const columns: DataTableColumn<MonthlyReportRow>[] = [
       </Stack>
     ),
   },
-  { key: 'days', header: 'Days', align: 'right', render: (row) => row.daysWorked },
-  { key: 'hours', header: 'Hours', align: 'right', render: (row) => hours.format(row.hoursWorked) },
+  {
+    key: 'summary',
+    header: 'Summary',
+    phoneOnly: true,
+    render: (row) => (
+      <Text size="sm">
+        {row.daysWorked} {row.daysWorked === 1 ? 'day' : 'days'} · {hours.format(row.hoursWorked)}{' '}
+        hours · {row.accomplished.length} of {row.tasksPlanned} tasks
+      </Text>
+    ),
+  },
+  {
+    key: 'days',
+    header: 'Days',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.daysWorked,
+  },
+  {
+    key: 'hours',
+    header: 'Hours',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => hours.format(row.hoursWorked),
+  },
   {
     key: 'tasks',
     header: 'Tasks done',
     align: 'right',
+    hideOnPhone: true,
     render: (row) => `${row.accomplished.length} of ${row.tasksPlanned}`,
   },
   {
     key: 'salary',
     header: 'Salary',
     align: 'right',
+    phoneBadge: true,
     render: (row) =>
       row.statementCount > 0 ? (
         <Text size="sm" fw={600}>

@@ -27,7 +27,7 @@ export function CalendarPanel() {
             <Title order={2} size="h4" id="calendar-heading" aria-live="polite">
               {month ? formatMonth(month) : 'This month'}
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               {data?.showsEveryone
                 ? `Every holiday and everyone's leave, in the company zone, ${data.timeZone}.`
                 : 'Your days, your holidays and your approved leave.'}

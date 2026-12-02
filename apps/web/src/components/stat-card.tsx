@@ -10,11 +10,12 @@ export interface StatCardProps {
   hint: string
   /** A link that acts on the number, placed under the hint. */
   action?: ReactNode
+  className?: string
 }
 
-export function StatCard({ label, value, hint, action }: StatCardProps) {
+export function StatCard({ label, value, hint, action, className }: StatCardProps) {
   return (
-    <Card p={{ base: 'sm', sm: 'lg' }}>
+    <Card p={{ base: 'sm', sm: 'lg' }} className={className}>
       <Text size="sm" c="dimmed">
         {label}
       </Text>

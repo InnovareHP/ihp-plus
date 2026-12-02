@@ -30,7 +30,7 @@ export function AttendanceBoardPanel({ timeZone }: AttendanceBoardPanelProps) {
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.userName}
           </Text>
           {row.jobTitle ? (
@@ -44,33 +44,68 @@ export function AttendanceBoardPanel({ timeZone }: AttendanceBoardPanelProps) {
     {
       key: 'state',
       header: 'State',
+      phoneBadge: true,
       render: (row) => (
         <Stack gap={2} align="flex-start">
           <ClockStateBadge state={row.state} />
           {row.offReason ? (
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               {row.offReason}
             </Text>
           ) : null}
         </Stack>
       ),
     },
-    { key: 'in', header: 'In', render: (row) => formatTimeOfDay(row.day?.clockInAt, timeZone) },
+    {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // The day in one line: the hours, the total, and lateness only when there was some.
+      render: (row) =>
+        row.day ? (
+          <Text size="sm">
+            {formatTimeOfDay(row.day.clockInAt, timeZone)} –{' '}
+            {row.day.clockOutAt ? formatTimeOfDay(row.day.clockOutAt, timeZone) : 'now'} ·{' '}
+            {formatHours(row.day.workedSeconds)} worked
+            {row.day.lateSeconds > 0 ? (
+              <>
+                {' · '}
+                <Text span inherit c="red" fw={600}>
+                  {formatHours(row.day.lateSeconds)} late
+                </Text>
+              </>
+            ) : null}
+          </Text>
+        ) : (
+          <Text size="sm" c="dimmed">
+            {row.offReason || 'No clock in yet'}
+          </Text>
+        ),
+    },
+    {
+      key: 'in',
+      header: 'In',
+      hideOnPhone: true,
+      render: (row) => formatTimeOfDay(row.day?.clockInAt, timeZone),
+    },
     {
       key: 'out',
       header: 'Out',
+      hideOnPhone: true,
       render: (row) => formatTimeOfDay(row.day?.clockOutAt, timeZone),
     },
     {
       key: 'worked',
       header: 'Worked',
       align: 'right',
+      hideOnPhone: true,
       render: (row) => (row.day ? formatHours(row.day.workedSeconds) : '—'),
     },
     {
       key: 'late',
       header: 'Late',
       align: 'right',
+      hideOnPhone: true,
       render: (row) =>
         row.day && row.day.lateSeconds > 0 ? (
           <Text size="sm" c="red">
@@ -102,44 +137,35 @@ export function AttendanceBoardPanel({ timeZone }: AttendanceBoardPanelProps) {
       aria-labelledby="attendance-board-heading"
     >
       <Stack gap="md">
-        <Group justify="space-between" align="flex-end" wrap="wrap">
-          <Stack gap={2}>
+        {/* The day picker sits beside the title, so the counts start one row higher on a phone. */}
+        <Group justify="space-between" align="flex-end" wrap="nowrap" gap="sm">
+          <Stack gap={2} miw={0}>
             <Title order={2} size="h5" id="attendance-board-heading">
               Who is in
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               Times are shown in the company zone, {timeZone}.
             </Text>
           </Stack>
           <TextInput
             type="date"
             label="Day"
+            w={{ base: 170, sm: 'auto' }}
+            flex="none"
             value={range.to}
             onChange={(event) => range.setRange({ to: event.currentTarget.value })}
           />
         </Group>
 
         <SimpleGrid cols={{ base: 2, md: 4 }} spacing={{ base: 'xs', sm: 'md' }}>
-          <StatCard
-            label="Present"
-            value={board.data?.presentCount ?? 0}
-            hint="Clocked in at some point today"
-          />
-          <StatCard
-            label="Late"
-            value={board.data?.lateCount ?? 0}
-            hint="Past their shift start and its grace"
-          />
+          <StatCard label="Present" value={board.data?.presentCount ?? 0} hint="Clocked in today" />
+          <StatCard label="Late" value={board.data?.lateCount ?? 0} hint="Past start and grace" />
           <StatCard
             label="Absent"
             value={board.data?.absentCount ?? 0}
-            hint="Scheduled, past their start, and no clock in"
+            hint="No clock in by start"
           />
-          <StatCard
-            label="On leave"
-            value={board.data?.leaveCount ?? 0}
-            hint="Approved time off for this day"
-          />
+          <StatCard label="On leave" value={board.data?.leaveCount ?? 0} hint="Approved time off" />
         </SimpleGrid>
 
         <DataTable

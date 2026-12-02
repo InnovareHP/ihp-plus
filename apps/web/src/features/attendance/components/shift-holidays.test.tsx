@@ -67,6 +67,14 @@ describe('ShiftHolidays', () => {
     expect(rpc.listHolidays).toHaveBeenCalledWith(YEAR)
   })
 
+  it('repeats the date under the name for the phone card', async () => {
+    renderFor('PH')
+
+    const rizal = (await screen.findByText('Rizal Day')).closest('tr') as HTMLElement
+    // Once in the desktop column and once in the phone summary.
+    expect(within(rizal).getAllByText(/Dec 30/)).toHaveLength(2)
+  })
+
   it('shows only company-wide days for a shift that follows no country, with no fill button', async () => {
     renderFor('')
 

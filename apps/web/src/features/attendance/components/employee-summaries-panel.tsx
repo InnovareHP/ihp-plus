@@ -23,7 +23,7 @@ export function EmployeeSummariesPanel() {
             <Title order={2} size="h5" id="summaries-heading">
               Employee summaries
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               Days and hours come from the timesheet and cannot be changed here.
             </Text>
           </Stack>

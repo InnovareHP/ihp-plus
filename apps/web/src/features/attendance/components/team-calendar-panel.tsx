@@ -36,7 +36,7 @@ export function TeamCalendarPanel() {
             <Title order={2} size="h4" id="team-calendar-heading" aria-live="polite">
               {month ? formatMonth(month) : 'This month'}
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               {userId
                 ? `${personName ?? 'This employee'}'s days, holidays and approved leave.`
                 : 'Everyone at once. Pick a day to see who was in, absent or on leave.'}

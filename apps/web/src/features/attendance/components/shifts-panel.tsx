@@ -27,7 +27,7 @@ export function ShiftsPanel() {
       rowHeader: true,
       render: (row) => (
         <Group gap="xs" wrap="nowrap">
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.name}
           </Text>
           {row.isDefault ? (
@@ -39,22 +39,56 @@ export function ShiftsPanel() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // When the shift runs, then who it applies to.
+      render: (row) => (
+        <>
+          <Text size="sm">
+            {minutesToClock(row.shiftStartMinutes)}–{minutesToClock(row.shiftEndMinutes)} ·{' '}
+            {formatWorkdays(row.workdays)}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {row.graceMinutes} min grace ·{' '}
+            {row.assignedCount === 0
+              ? 'Nobody yet'
+              : `${row.assignedCount} ${row.assignedCount === 1 ? 'person' : 'people'}`}
+          </Text>
+        </>
+      ),
+    },
+    {
       key: 'hours',
       header: 'Hours',
+      hideOnPhone: true,
       render: (row) =>
         `${minutesToClock(row.shiftStartMinutes)}–${minutesToClock(row.shiftEndMinutes)}`,
     },
-    { key: 'grace', header: 'Grace', align: 'right', render: (row) => `${row.graceMinutes} min` },
-    { key: 'days', header: 'Days', render: (row) => formatWorkdays(row.workdays) },
+    {
+      key: 'grace',
+      header: 'Grace',
+      align: 'right',
+      hideOnPhone: true,
+      render: (row) => `${row.graceMinutes} min`,
+    },
+    {
+      key: 'days',
+      header: 'Days',
+      hideOnPhone: true,
+      render: (row) => formatWorkdays(row.workdays),
+    },
     {
       key: 'rules',
       header: 'Asks for',
+      stackOnPhone: true,
       render: (row) => <ShiftRules shift={row} />,
     },
     {
       key: 'assigned',
       header: 'People',
       align: 'right',
+      hideOnPhone: true,
       render: (row) => (row.assignedCount === 0 ? 'Nobody yet' : String(row.assignedCount)),
     },
     {
@@ -84,7 +118,7 @@ export function ShiftsPanel() {
             <Title order={2} size="h5" id="shifts-heading">
               Shifts
             </Title>
-            <Text size="sm" c="dimmed">
+            <Text size="sm" c="dimmed" visibleFrom="sm">
               A shift decides what counts as late and which days are off. Give one to a person on
               their row under Organization → Members; anyone without one works the company hours.
             </Text>
