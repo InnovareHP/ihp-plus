@@ -354,6 +354,10 @@ export default function ProductActions({
         </Button>
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
         <DeliveryInfo currencyCode={region.currency_code} />
+        <p className="text-small-regular text-ui-fg-subtle">
+          You approve a proof before we print. If a mistake is ours, we reprint
+          it free.
+        </p>
         <MobileActions
           product={product}
           variant={selectedVariant}

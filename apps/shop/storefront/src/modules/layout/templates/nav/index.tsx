@@ -1,6 +1,7 @@
 import BrandLogo from "@modules/common/components/brand-logo"
 import { Suspense } from "react"
 
+import { listCategories } from "@lib/data/categories"
 import { listRegions } from "@lib/data/regions"
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
@@ -10,10 +11,13 @@ import CartButton from "@modules/layout/components/cart-button"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
-  const [regions, locales, currentLocale] = await Promise.all([
+  const [regions, locales, currentLocale, categories] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
+    listCategories()
+      .then((all) => all.filter((category) => !category.parent_category))
+      .catch(() => []),
   ])
 
   return (
@@ -22,7 +26,11 @@ export default async function Nav() {
         <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
           <div className="flex-1 basis-0 h-full flex items-center">
             <div className="h-full">
-              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
+              <SideMenu
+                regions={regions}
+                locales={locales}
+                currentLocale={currentLocale}
+              />
             </div>
           </div>
 
@@ -62,6 +70,33 @@ export default async function Nav() {
           </div>
         </nav>
       </header>
+      {categories.length > 0 && (
+        <nav
+          aria-label="Product categories"
+          className="hidden small:block border-b border-ui-border-base bg-white"
+        >
+          <ul className="content-container flex gap-x-8 h-10 items-center text-small-regular text-ui-fg-subtle overflow-x-auto">
+            <li>
+              <LocalizedClientLink
+                href="/store"
+                className="hover:text-ui-fg-base"
+              >
+                All products
+              </LocalizedClientLink>
+            </li>
+            {categories.map((category) => (
+              <li key={category.id} className="whitespace-nowrap">
+                <LocalizedClientLink
+                  href={`/categories/${category.handle}`}
+                  className="hover:text-ui-fg-base"
+                >
+                  {category.name}
+                </LocalizedClientLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   )
 }

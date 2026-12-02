@@ -1,41 +1,37 @@
 import { Metadata } from "next"
 
-import FeaturedProducts from "@modules/home/components/featured-products"
-import Hero from "@modules/home/components/hero"
-import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
+import CategoryGrid from "@modules/home/components/category-grid"
+import Hero from "@modules/home/components/hero"
+import HowItWorks from "@modules/home/components/how-it-works"
+import PopularProducts from "@modules/home/components/popular-products"
+import PromoBar from "@modules/home/components/promo-bar"
+import TrustStrip from "@modules/home/components/trust-strip"
 
 export const metadata: Metadata = {
   title: "IHP+ Print Shop",
   description:
-    "Order branded shirts, pens, name tags, stickers, brochures and business cards from IHP+.",
+    "Order brochures, flyers, pens, name tags and more from IHP+. Upload your design or let our team make it, approve a proof, and we print and ship.",
 }
 
 export default async function Home(props: {
   params: Promise<{ countryCode: string }>
 }) {
-  const params = await props.params
-
-  const { countryCode } = params
-
+  const { countryCode } = await props.params
   const region = await getRegion(countryCode)
 
-  const { collections } = await listCollections({
-    fields: "id, handle, title",
-  })
-
-  if (!collections || !region) {
+  if (!region) {
     return null
   }
 
   return (
     <>
+      <PromoBar currencyCode={region.currency_code} />
       <Hero />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
+      <TrustStrip />
+      <CategoryGrid />
+      <PopularProducts region={region} countryCode={countryCode} />
+      <HowItWorks />
     </>
   )
 }
