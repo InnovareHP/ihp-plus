@@ -53,6 +53,28 @@ export function newSinceIndex(
   return index > 0 ? index : undefined
 }
 
+/**
+ * A pinned post folds to one line once the viewer has seen it as it stands: posted, pinned and last
+ * edited before their previous visit. A post still waiting for their confirmation never folds.
+ */
+export function isPinnedPostSeen(
+  post: {
+    createdAt: string
+    pinnedAt: string | undefined
+    editedAt: string | undefined
+    requiresAck: boolean
+    acknowledgedByMe: boolean
+  },
+  seenBefore: string | undefined,
+): boolean {
+  if (!seenBefore) return false
+  if (post.requiresAck && !post.acknowledgedByMe) return false
+  const latest = [post.createdAt, post.pinnedAt, post.editedAt]
+    .filter((at): at is string => Boolean(at))
+    .reduce((a, b) => (a > b ? a : b))
+  return latest <= seenBefore
+}
+
 // ?show= is hand-editable, so anything odd falls back to one page and nothing exceeds the cap.
 export function feedLimitFromParam(value: string | null): number {
   const parsed = Number.parseInt(value ?? '', 10)

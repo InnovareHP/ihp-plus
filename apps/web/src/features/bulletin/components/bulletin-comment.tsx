@@ -4,6 +4,7 @@ import { ActionIcon, Avatar, Badge, Group, Stack, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { describeMoment } from '@/lib/relative-time'
 import type { BulletinCommentRow } from '../schema'
+import touch from '@/components/touch-target.module.css'
 
 export interface BulletinCommentProps {
   comment: BulletinCommentRow
@@ -52,6 +53,7 @@ export function BulletinComment({
       </Stack>
       {canDelete ? (
         <ActionIcon
+          className={touch.target}
           variant="subtle"
           color="gray"
           aria-label={own ? 'Delete your reply' : `Delete reply from ${comment.authorName}`}

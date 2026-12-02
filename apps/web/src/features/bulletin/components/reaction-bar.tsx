@@ -8,6 +8,7 @@ import {
   isBulletinReaction,
   type ReactionSummaryRow,
 } from '../schema'
+import touch from '@/components/touch-target.module.css'
 
 export interface ReactionBarProps {
   reactions: readonly ReactionSummaryRow[]
@@ -28,6 +29,7 @@ export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps)
           key={reaction.emoji}
           size="compact-sm"
           radius="xl"
+          className={touch.target}
           variant={reaction.reactedByMe ? 'light' : 'default'}
           aria-pressed={reaction.reactedByMe}
           aria-label={`${labelFor(reaction.emoji)}: ${reaction.count}${reaction.reactedByMe ? ', including you' : ''}`}
@@ -44,6 +46,7 @@ export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps)
       <Menu position="bottom-start" withinPortal>
         <Menu.Target>
           <ActionIcon
+            className={touch.target}
             variant="subtle"
             color="gray"
             radius="xl"

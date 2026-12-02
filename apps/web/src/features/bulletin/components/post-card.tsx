@@ -21,6 +21,9 @@ import { PostAuthorAvatar } from './post-author-avatar'
 import { PostEditForm } from './post-edit-form'
 import { PostImageGrid } from './post-image-grid'
 import { ReactionBar } from './reaction-bar'
+import touch from '@/components/touch-target.module.css'
+import { PostBody } from './post-body'
+import classes from './post-card-layout.module.css'
 
 export interface PostCardProps {
   post: BulletinPostRow
@@ -85,6 +88,7 @@ export function PostCard({
       radius="lg"
       shadow="xs"
       padding="lg"
+      className={classes.card}
       opacity={post.isSending ? 0.6 : 1}
       // A brand edge as well as the label, so the colour never carries "pinned" alone.
       style={{
@@ -99,10 +103,11 @@ export function PostCard({
           <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
             <PostAuthorAvatar kind={post.kind} name={post.authorName || name} />
             <Stack gap={2} style={{ minWidth: 0 }}>
-              <Group gap="xs" wrap="wrap">
-                <Text fw={600} lh={1.2}>
-                  {name}
-                </Text>
+              <Text fw={600} lh={1.25} truncate>
+                {name}
+              </Text>
+              {/* Labels share the time's line, so the name never wraps around them. */}
+              <Group gap={6} wrap="wrap" align="center">
                 {post.kind !== 'post' ? (
                   <Badge size="sm" variant="light" color="teal" radius="sm">
                     {CELEBRATION_LABELS[post.kind]}
@@ -134,11 +139,11 @@ export function PostCard({
                     Posting…
                   </Badge>
                 ) : null}
+                <Text size="xs" c="dimmed">
+                  {describeMoment(post.createdAt)}
+                  {post.editedAt ? ' · edited' : ''}
+                </Text>
               </Group>
-              <Text size="xs" c="dimmed">
-                {describeMoment(post.createdAt)}
-                {post.editedAt ? ' · edited' : ''}
-              </Text>
             </Stack>
           </Group>
 
@@ -146,6 +151,7 @@ export function PostCard({
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>
                 <ActionIcon
+                  className={touch.target}
                   variant="subtle"
                   color="gray"
                   size="lg"
@@ -210,9 +216,7 @@ export function PostCard({
             }}
           />
         ) : post.body ? (
-          <Text lh={1.65} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            {post.body}
-          </Text>
+          <PostBody body={post.body} />
         ) : null}
 
         {post.images.length > 0 ? (

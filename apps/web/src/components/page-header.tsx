@@ -21,8 +21,9 @@ export function PageHeader({ title, description, breadcrumbs, actions }: PageHea
           <Title order={1} size="h2" fz={{ base: 'h3', sm: 'h2' }} lh={{ base: 'h3', sm: 'h2' }}>
             {title}
           </Title>
+          {/* A phone keeps the title only; the line under it repeats what the page shows. */}
           {description ? (
-            <Text c="dimmed" maw="60ch" fz={{ base: 'sm', sm: 'md' }}>
+            <Text c="dimmed" maw="60ch" visibleFrom="sm">
               {description}
             </Text>
           ) : null}

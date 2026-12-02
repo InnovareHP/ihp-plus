@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { feedLimitFromParam, newSinceIndex, sortFeed, toggleReactionIn } from './feed'
+import {
+  feedLimitFromParam,
+  isPinnedPostSeen,
+  newSinceIndex,
+  sortFeed,
+  toggleReactionIn,
+} from './feed'
 import type { BulletinPostRow } from '../schema'
 
 function post(id: string, createdAt: string, pinnedAt?: string): BulletinPostRow {
@@ -79,5 +85,41 @@ describe('newSinceIndex', () => {
     expect(newSinceIndex(posts, undefined)).toBeUndefined()
     expect(newSinceIndex(posts, '2026-01-01T00:00:00Z')).toBeUndefined()
     expect(newSinceIndex(posts, '2026-09-27T00:00:00Z')).toBeUndefined()
+  })
+})
+
+describe('isPinnedPostSeen', () => {
+  const PINNED = {
+    createdAt: '2026-09-26T00:00:00.000Z',
+    pinnedAt: '2026-09-26T01:00:00.000Z',
+    editedAt: undefined,
+    requiresAck: false,
+    acknowledgedByMe: false,
+  }
+
+  it('folds a pin the viewer saw on an earlier visit', () => {
+    expect(isPinnedPostSeen(PINNED, '2026-10-01T00:00:00.000Z')).toBe(true)
+  })
+
+  it('shows a pin in full on a first visit, or when it changed since the last one', () => {
+    expect(isPinnedPostSeen(PINNED, undefined)).toBe(false)
+    expect(
+      isPinnedPostSeen(
+        { ...PINNED, editedAt: '2026-10-02T00:00:00.000Z' },
+        '2026-10-01T00:00:00.000Z',
+      ),
+    ).toBe(false)
+  })
+
+  it('keeps a post open until the viewer confirms reading it', () => {
+    expect(isPinnedPostSeen({ ...PINNED, requiresAck: true }, '2026-10-01T00:00:00.000Z')).toBe(
+      false,
+    )
+    expect(
+      isPinnedPostSeen(
+        { ...PINNED, requiresAck: true, acknowledgedByMe: true },
+        '2026-10-01T00:00:00.000Z',
+      ),
+    ).toBe(true)
   })
 })

@@ -441,6 +441,25 @@ describe('BulletinBoard', () => {
     )
   })
 
+  it('folds a pin seen on an earlier visit to one line, and opens it on a tap', async () => {
+    const user = userEvent.setup()
+    rpc.markSeen.mockResolvedValue('2026-09-23T00:00:00.000Z')
+    render(<BulletinBoard />)
+
+    await screen.findByRole('region', { name: 'Pinned' })
+    const strip = await within(section('Pinned')).findByRole('button', {
+      name: /Open enrolment closes Friday\./,
+    })
+    expect(strip).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(strip)
+
+    expect(
+      within(section('Pinned')).queryByRole('button', { name: /Open enrolment closes Friday\./ }),
+    ).not.toBeInTheDocument()
+    expect(within(section('Pinned')).getByText(PINNED.body)).toBeInTheDocument()
+  })
+
   it('records the visit and marks where the posts already seen begin', async () => {
     rpc.markSeen.mockResolvedValue('2026-09-23T00:00:00.000Z')
     rpc.listPosts.mockResolvedValue(

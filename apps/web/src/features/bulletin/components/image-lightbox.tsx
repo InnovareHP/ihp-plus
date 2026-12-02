@@ -3,6 +3,7 @@
 import { ActionIcon, Group, Image, Modal, Text } from '@mantine/core'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import type { BulletinImageRow } from '../schema'
+import touch from '@/components/touch-target.module.css'
 
 export interface ImageLightboxProps {
   images: readonly BulletinImageRow[]
@@ -49,6 +50,7 @@ export function ImageLightbox({ images, index, onIndexChange, onClose }: ImageLi
           {count > 1 ? (
             <Group justify="space-between" mt="md">
               <ActionIcon
+                className={touch.target}
                 variant="default"
                 size="lg"
                 radius="xl"
@@ -61,6 +63,7 @@ export function ImageLightbox({ images, index, onIndexChange, onClose }: ImageLi
                 Use the arrow keys to move between photos.
               </Text>
               <ActionIcon
+                className={touch.target}
                 variant="default"
                 size="lg"
                 radius="xl"
