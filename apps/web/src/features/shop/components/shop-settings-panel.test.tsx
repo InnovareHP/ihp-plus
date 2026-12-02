@@ -3,7 +3,11 @@ import { axe } from 'vitest-axe'
 import { render, screen, userEvent, waitFor } from '@/test/render'
 import { ShopSettingsPanel } from './shop-settings-panel'
 
-const actions = vi.hoisted(() => ({ getShopSettings: vi.fn(), updateShopSettings: vi.fn() }))
+const actions = vi.hoisted(() => ({
+  getShopSettings: vi.fn(),
+  updateShopSettings: vi.fn(),
+  listShopBusinessCustomers: vi.fn(),
+}))
 vi.mock('../actions', () => actions)
 
 const SAVED = { designFee: 50, standardRate: 15, freeOver: 100, rushRate: 35 }
@@ -11,6 +15,7 @@ const SAVED = { designFee: 50, standardRate: 15, freeOver: 100, rushRate: 35 }
 beforeEach(() => {
   vi.clearAllMocks()
   actions.getShopSettings.mockResolvedValue({ ok: true, data: SAVED })
+  actions.listShopBusinessCustomers.mockResolvedValue({ ok: true, data: [] })
 })
 
 describe('ShopSettingsPanel', () => {

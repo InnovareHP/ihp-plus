@@ -21,6 +21,7 @@ import {
   type DiscountFormValues,
   type DiscountRow,
   type SalesOverview,
+  type BusinessCustomer,
 } from './schema'
 
 // The SDK's response types live in @medusajs/types, which is kept out of this workspace, so the
@@ -746,4 +747,60 @@ export async function salesOverview(days = 30): Promise<SalesOverview> {
     averageOrder: counted.length ? revenue / counted.length : 0,
     topProducts: [...products.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
   }
+}
+
+type MedusaCustomer = {
+  id: string
+  email: string
+  first_name?: string | null
+  last_name?: string | null
+  company_name?: string | null
+  has_account?: boolean | null
+  metadata?: Record<string, unknown> | null
+}
+
+const CUSTOMER_FIELDS = 'id,email,first_name,last_name,company_name,has_account,metadata'
+
+function businessCustomerOf(c: MedusaCustomer): BusinessCustomer {
+  const name = [c.first_name, c.last_name].filter(Boolean).join(' ').trim()
+  return { id: c.id, email: c.email, name: name || null, company: c.company_name ?? null }
+}
+
+// shortcut: scans up to 1,000 customers for the flag; filter server-side once the shop has more.
+export async function listBusinessCustomers(): Promise<BusinessCustomer[]> {
+  const { customers } = (await shop.admin.customer.list({
+    fields: CUSTOMER_FIELDS,
+    limit: 1000,
+  })) as { customers: MedusaCustomer[] }
+  return customers
+    .filter((c) => c.metadata?.ihp_business === true)
+    .map(businessCustomerOf)
+    .sort((a, b) => a.email.localeCompare(b.email))
+}
+
+/** Lets a signed-up customer pay by invoice; checkout reads this flag from their metadata. */
+export async function addBusinessCustomer(email: string): Promise<BusinessCustomer> {
+  const { customers } = (await shop.admin.customer.list({
+    email,
+    fields: CUSTOMER_FIELDS,
+  } as Record<string, unknown>)) as { customers: MedusaCustomer[] }
+  const customer = customers.find((c) => c.has_account) ?? customers[0]
+  if (!customer?.has_account) {
+    throw new OrderStateError(
+      'No shop account uses that email. Ask the customer to create an account first, then add them.',
+    )
+  }
+  await shop.admin.customer.update(customer.id, {
+    metadata: { ...customer.metadata, ihp_business: true },
+  })
+  return businessCustomerOf(customer)
+}
+
+export async function removeBusinessCustomer(id: string) {
+  const { customer } = (await shop.admin.customer.retrieve(id, { fields: 'id,metadata' })) as {
+    customer: MedusaCustomer
+  }
+  await shop.admin.customer.update(id, {
+    metadata: { ...customer.metadata, ihp_business: false },
+  })
 }

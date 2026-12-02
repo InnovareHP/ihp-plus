@@ -8,4 +8,5 @@ export const shopKeys = {
   settings: () => [...shopKeys.all, 'settings'] as const,
   discounts: () => [...shopKeys.all, 'discounts'] as const,
   sales: () => [...shopKeys.all, 'sales'] as const,
+  businessCustomers: () => [...shopKeys.all, 'business-customers'] as const,
 }

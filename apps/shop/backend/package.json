@@ -15,7 +15,8 @@
     "clean": "rm -rf .medusa .turbo",
     "setup-store": "medusa exec ./src/scripts/setup-store.ts",
     "seed-catalog": "medusa exec ./src/scripts/seed-catalog.ts",
-    "us-shipping": "medusa exec ./src/scripts/us-shipping.ts"
+    "us-shipping": "medusa exec ./src/scripts/us-shipping.ts",
+    "business-invoice": "medusa exec ./src/scripts/business-invoice.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1172.0",

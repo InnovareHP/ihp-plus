@@ -16,7 +16,10 @@ import {
   sendShopProof,
   shipShopOrder,
   startShopPrinting,
+  addShopBusinessCustomer,
   createShopDiscount,
+  listShopBusinessCustomers,
+  removeShopBusinessCustomer,
   getShopSalesOverview,
   getShopSettings,
   listShopDiscounts,
@@ -28,6 +31,7 @@ import {
 import { shopEvents } from './events'
 import { shopKeys } from './query-keys'
 import type {
+  BusinessCustomer,
   DiscountFormValues,
   DiscountRow,
   OrderQuery,
@@ -264,5 +268,65 @@ export function useSalesOverview() {
     queryKey: shopKeys.sales(),
     queryFn: () => unwrap(getShopSalesOverview()),
     staleTime: 5 * 60 * 1000,
+  })
+}
+
+export function useBusinessCustomers() {
+  return useQuery({
+    queryKey: shopKeys.businessCustomers(),
+    queryFn: () => unwrap(listShopBusinessCustomers()),
+    staleTime: 60 * 1000,
+  })
+}
+
+export function useAddBusinessCustomer() {
+  const queryClient = useQueryClient()
+  const key = shopKeys.businessCustomers()
+  return useMutation({
+    mutationFn: (email: string) => unwrap(addShopBusinessCustomer(email)),
+    onMutate: async (email) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<BusinessCustomer[]>(key)
+      const row: BusinessCustomer = {
+        id: `temp_${crypto.randomUUID()}`,
+        email: email.trim().toLowerCase(),
+        name: null,
+        company: null,
+      }
+      queryClient.setQueryData<BusinessCustomer[]>(key, (old) => [row, ...(old ?? [])])
+      return { previous }
+    },
+    onError: (error: Error, _email, context) => {
+      queryClient.setQueryData(key, context?.previous)
+      track(shopEvents.businessCustomerAddFailed, { reason: error.message })
+    },
+    onSuccess: (row) => {
+      track(shopEvents.businessCustomerAdded, { customerId: row.id })
+      announceSuccess(`${row.email} can now pay by invoice.`)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
+export function useRemoveBusinessCustomer() {
+  const queryClient = useQueryClient()
+  const key = shopKeys.businessCustomers()
+  return useMutation({
+    mutationFn: (id: string) => unwrap(removeShopBusinessCustomer(id)),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<BusinessCustomer[]>(key)
+      queryClient.setQueryData<BusinessCustomer[]>(key, (old) =>
+        (old ?? []).filter((c) => c.id !== id),
+      )
+      return { previous }
+    },
+    onError: (error: Error, _id, context) => {
+      queryClient.setQueryData(key, context?.previous)
+      announceFailure(`${error.message} The customer is back on the list.`)
+      track(shopEvents.businessCustomerRemoveFailed, { reason: error.message })
+    },
+    onSuccess: (_data, id) => track(shopEvents.businessCustomerRemoved, { customerId: id }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   })
 }

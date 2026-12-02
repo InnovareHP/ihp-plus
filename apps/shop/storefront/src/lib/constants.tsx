@@ -31,7 +31,7 @@ export const paymentInfoMap: Record<
     icon: <PayPal />,
   },
   pp_system_default: {
-    title: "Bank transfer or invoice",
+    title: "Pay by invoice (business accounts)",
     icon: <CreditCard />,
   },
   // Add more payment providers here

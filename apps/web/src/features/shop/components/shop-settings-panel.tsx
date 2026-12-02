@@ -2,6 +2,7 @@
 
 import { Alert, Button, Skeleton, Stack, Text } from '@mantine/core'
 import { useSaveShopSettings, useShopSettings } from '../use-shop'
+import { BusinessCustomersPanel } from './business-customers-panel'
 import { ShopSettingsForm } from './shop-settings-form'
 
 export function ShopSettingsPanel() {
@@ -37,10 +38,13 @@ export function ShopSettingsPanel() {
     )
   }
   return (
-    <ShopSettingsForm
-      defaultValues={settings.data}
-      error={save.isError ? save.error.message : null}
-      onSave={(values) => save.mutateAsync(values)}
-    />
+    <Stack gap="xl">
+      <ShopSettingsForm
+        defaultValues={settings.data}
+        error={save.isError ? save.error.message : null}
+        onSave={(values) => save.mutateAsync(values)}
+      />
+      <BusinessCustomersPanel />
+    </Stack>
   )
 }

@@ -380,3 +380,15 @@ export interface SalesOverview {
   averageOrder: number
   topProducts: { title: string; units: number; revenue: number }[]
 }
+
+export const businessCustomerSchema = z.object({
+  email: z.email('Enter the email the customer signs in with.').trim().toLowerCase(),
+})
+export type BusinessCustomerValues = z.infer<typeof businessCustomerSchema>
+
+export interface BusinessCustomer {
+  id: string
+  email: string
+  name: string | null
+  company: string | null
+}

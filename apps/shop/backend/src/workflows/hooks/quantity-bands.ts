@@ -6,6 +6,7 @@ import {
   updateLineItemInCartWorkflow,
 } from '@medusajs/medusa/core-flows'
 import { assertDesign, assertDesignFeesPaired } from '../../lib/artwork'
+import { assertInvoiceAllowed } from '../../lib/business'
 import { loadShopSettings } from '../../lib/settings'
 
 type Tier = { min?: number; max?: number }
@@ -117,4 +118,5 @@ updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container 
 completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
   const { design_fees } = await loadShopSettings(container)
   assertDesignFeesPaired(cart.items ?? [], design_fees[cart.currency_code.toLowerCase()])
+  await assertInvoiceAllowed(container, cart.id)
 })

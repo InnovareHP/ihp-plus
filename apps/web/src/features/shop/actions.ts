@@ -15,6 +15,8 @@ import {
   type DiscountFormValues,
   type DiscountRow,
   type SalesOverview,
+  businessCustomerSchema,
+  type BusinessCustomer,
   type ShopSettingsValues,
   type CategoryOption,
   type OrderPage,
@@ -36,6 +38,9 @@ import {
   loadShopSettings,
   listDiscounts,
   salesOverview,
+  listBusinessCustomers,
+  addBusinessCustomer,
+  removeBusinessCustomer,
   createDiscount,
   setDiscountActive,
   saveShopSettings,
@@ -210,4 +215,24 @@ export async function setShopDiscountActive(id: string, active: boolean): Promis
 
 export async function getShopSalesOverview(): Promise<Result<SalesOverview>> {
   return guarded(() => salesOverview(30))
+}
+
+export async function listShopBusinessCustomers(): Promise<Result<BusinessCustomer[]>> {
+  return guarded(() => listBusinessCustomers())
+}
+
+export async function addShopBusinessCustomer(email: string): Promise<Result<BusinessCustomer>> {
+  const parsed = businessCustomerSchema.safeParse({ email })
+  if (!parsed.success) return { ok: false, message: 'Enter a valid email.' }
+  return guarded(
+    () => addBusinessCustomer(parsed.data.email),
+    'Could not add the business customer.',
+  )
+}
+
+const CUSTOMER_ID = /^cus_[A-Za-z0-9]+$/
+
+export async function removeShopBusinessCustomer(id: string): Promise<Result<void>> {
+  if (!CUSTOMER_ID.test(id)) return { ok: false, message: 'That customer could not be found.' }
+  return guarded(() => removeBusinessCustomer(id), 'Could not remove the business customer.')
 }

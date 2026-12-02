@@ -1,5 +1,6 @@
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
+import { isManual } from "@lib/constants"
 import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
@@ -24,13 +25,19 @@ export default async function CheckoutForm({
     return null
   }
 
+  // The shop refuses invoice payment for anyone else, so it is only offered to business accounts.
+  const offered = paymentMethods.filter(
+    (method) =>
+      !isManual(method.id) || customer?.metadata?.ihp_business === true
+  )
+
   return (
     <div className="w-full grid grid-cols-1 gap-y-8">
       <Addresses cart={cart} customer={customer} />
 
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />
 
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      <Payment cart={cart} availablePaymentMethods={offered} />
 
       <Review cart={cart} />
     </div>
