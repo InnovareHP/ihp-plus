@@ -82,7 +82,7 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
 }
 
 // shortcut: fixed in code; move into store metadata if the portal should edit it.
-export const DESIGN_FEES: Record<string, number> = { php: 1000, usd: 20 }
+export const DESIGN_FEES: Record<string, number> = { php: 1000, usd: 50 }
 export const DESIGN_FEE_TITLE = 'Design service'
 
 type CartLine = {
