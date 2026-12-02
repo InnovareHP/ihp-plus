@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils'
+import type { Design } from './artwork'
 import type { EmailOrder } from './order-emails'
 
 export async function loadEmailOrder(
@@ -22,6 +23,7 @@ export async function loadEmailOrder(
       'items.product_title',
       'items.title',
       'items.quantity',
+      'items.metadata',
     ],
     filters: { id: orderId },
   })
@@ -35,7 +37,15 @@ export async function loadEmailOrder(
     country_code: order.shipping_address?.country_code,
     first_name: order.shipping_address?.first_name,
     items: (order.items ?? []).flatMap((item) =>
-      item ? [{ title: item.product_title || item.title, quantity: Number(item.quantity) }] : [],
+      item
+        ? [
+            {
+              title: item.product_title || item.title,
+              quantity: Number(item.quantity),
+              design: (item.metadata?.design as Design | undefined) ?? null,
+            },
+          ]
+        : [],
     ),
   }
 }

@@ -1,3 +1,4 @@
+import type { Design } from './artwork'
 import type { ShopEmail } from './email'
 
 export interface EmailOrder {
@@ -8,7 +9,7 @@ export interface EmailOrder {
   total: number
   country_code?: string | null
   first_name?: string | null
-  items: { title: string; quantity: number }[]
+  items: { title: string; quantity: number; design?: Design | null }[]
 }
 
 export interface EmailTracking {
@@ -157,5 +158,63 @@ export function orderCanceledEmail(order: EmailOrder): ShopEmail {
       url,
     }),
     text: [greeting(order), '', body, '', `View your order: ${url}`].join('\n'),
+  }
+}
+
+/** The portal's order page, where staff send proofs and ship. */
+export function portalOrderUrl(order: Pick<EmailOrder, 'id'>) {
+  const base = (process.env.SHOP_PORTAL_URL ?? 'http://localhost/app').replace(/\/$/, '')
+  return `${base}/shop/orders/${encodeURIComponent(order.id)}`
+}
+
+function designLines(design: Design | null | undefined) {
+  if (!design) return { text: [] as string[], html: [] as string[] }
+  const links = [
+    ...(design.link ? [{ name: 'Design link', url: design.link }] : []),
+    ...design.files.map((file) => ({ name: file.name, url: file.url })),
+  ]
+  const label = design.kind === 'request' ? 'Design request' : 'Customer artwork'
+  return {
+    text: [
+      `  ${label}${design.brief ? `: ${design.brief}` : ''}`,
+      ...links.map((l) => `  ${l.name}: ${l.url}`),
+    ],
+    html: [
+      `${label}${design.brief ? `: ${escape(design.brief)}` : ''}`,
+      ...links.map(
+        (l) => `<a href="${escape(l.url)}" style="color:${BRAND}">${escape(l.name)}</a>`,
+      ),
+    ],
+  }
+}
+
+/** Tells the team a new order came in, with each item's artwork or design brief. */
+export function staffOrderEmail(order: EmailOrder, to: string): ShopEmail {
+  const url = portalOrderUrl(order)
+  const total = money(order.total, order.currency_code)
+  const subject = `New order #${order.display_id} · ${total}`
+  const items = order.items.map((item) => ({
+    line: `${item.quantity.toLocaleString('en-US')} × ${item.title}`,
+    design: designLines(item.design),
+  }))
+  return {
+    to,
+    subject,
+    html: layout(
+      subject,
+      [
+        `From ${escape(order.email)}`,
+        ...items.map((i) => [`<strong>${escape(i.line)}</strong>`, ...i.design.html].join('<br>')),
+      ],
+      { label: 'Open in the portal', url },
+    ),
+    text: [
+      subject,
+      `From ${order.email}`,
+      '',
+      ...items.flatMap((i) => [i.line, ...i.design.text]),
+      '',
+      `Open in the portal: ${url}`,
+    ].join('\n'),
   }
 }

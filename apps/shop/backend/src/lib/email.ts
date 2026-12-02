@@ -31,7 +31,7 @@ export async function sendShopEmail({ to, subject, html, text }: ShopEmail) {
     await sesClient().send(
       new SendEmailCommand({
         FromEmailAddress: from,
-        Destination: { ToAddresses: [to] },
+        Destination: { ToAddresses: to.split(',').map((address) => address.trim()) },
         ReplyToAddresses: process.env.EMAIL_REPLY_TO ? [process.env.EMAIL_REPLY_TO] : undefined,
         ConfigurationSetName: process.env.SES_CONFIGURATION_SET || undefined,
         Content: {
