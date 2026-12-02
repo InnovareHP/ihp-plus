@@ -15,6 +15,7 @@ import {
 } from "./cookies"
 import { getRegion } from "./regions"
 import { getLocale } from "@lib/data/locale-actions"
+import { trackShop } from "./analytics"
 
 /**
  * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
@@ -164,6 +165,11 @@ export async function addToCart({
       revalidateTag(fulfillmentCacheTag)
     })
     .catch(medusaError)
+  await trackShop("shop.cart.item_added", {
+    variant_id: variantId,
+    quantity,
+    design: (design?.kind as string | undefined) ?? null,
+  })
 }
 
 export async function updateLineItem({
@@ -439,6 +445,11 @@ export async function placeOrder(cartId?: string) {
     .catch(medusaError)
 
   if (cartRes?.type === "order") {
+    await trackShop("shop.order.placed", {
+      order_id: cartRes.order.id,
+      value: cartRes.order.total,
+      currency: cartRes.order.currency_code,
+    })
     const countryCode =
       cartRes.order.shipping_address?.country_code?.toLowerCase()
 

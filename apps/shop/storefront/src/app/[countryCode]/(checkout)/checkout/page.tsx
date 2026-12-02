@@ -1,3 +1,4 @@
+import { trackShop } from "@lib/data/analytics"
 import { retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import { getRegion } from "@lib/data/regions"
@@ -21,6 +22,10 @@ export default async function Checkout(props: {
   if (!cart) {
     return notFound()
   }
+  await trackShop("shop.checkout.started", {
+    cart_id: cart.id,
+    value: cart.total ?? null,
+  })
 
   const [customer, region] = await Promise.all([
     retrieveCustomer(),

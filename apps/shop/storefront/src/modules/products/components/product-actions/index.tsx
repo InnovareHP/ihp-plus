@@ -1,5 +1,6 @@
 "use client"
 
+import { trackShop } from "@lib/data/analytics"
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
@@ -65,6 +66,11 @@ export default function ProductActions({
   const [design, setDesign] = useState<DesignDraft>(emptyDesign)
   const designMissing = designBlocker(design)
   const countryCode = useParams().countryCode as string
+
+  // Product pages are prerendered, so a view is reported from the browser once per product.
+  useEffect(() => {
+    if (!disabled) trackShop("shop.product.viewed", { product_id: product.id })
+  }, [product.id, disabled])
 
   // If there is only 1 variant, preselect the options
   useEffect(() => {
