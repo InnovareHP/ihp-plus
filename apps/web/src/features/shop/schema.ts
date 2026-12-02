@@ -240,10 +240,19 @@ export interface OrderAddress {
   phone: string | null
 }
 
+// Written by shoppers through the storefront, so it is parsed rather than trusted.
+export const orderDesignSchema = z.object({
+  kind: z.enum(['upload', 'request']),
+  files: z.array(z.object({ url: z.url({ protocol: /^https?$/ }), name: z.string() })).default([]),
+  brief: z.string().nullish(),
+})
+export type OrderDesign = z.infer<typeof orderDesignSchema>
+
 export interface OrderLine {
   id: string
   title: string
   choices: string | null
+  design: OrderDesign | null
   quantity: number
   unitPrice: number
   total: number

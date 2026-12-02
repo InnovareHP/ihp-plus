@@ -20,6 +20,8 @@ type MobileActionsProps = {
   inStock?: boolean
   quote: PriceQuote | null
   actionLabel: string
+  // The design picker lives in the page, so the sticky bar only learns whether it is filled in.
+  designMissing?: boolean
   handleAddToCart: () => void
   isAdding?: boolean
   show: boolean
@@ -34,6 +36,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
   inStock,
   quote,
   actionLabel,
+  designMissing,
   handleAddToCart,
   isAdding,
   show,
@@ -110,7 +113,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
               )}
               <Button
                 onClick={handleAddToCart}
-                disabled={!inStock || !variant || !quote}
+                disabled={!inStock || !variant || !quote || designMissing}
                 className="w-full"
                 isLoading={isAdding}
                 data-testid="mobile-cart-button"

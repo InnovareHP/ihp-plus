@@ -1,0 +1,197 @@
+"use client"
+
+import {
+  ARTWORK_ACCEPT,
+  BRIEF_MAX,
+  BRIEF_MIN,
+  DesignDraft,
+  DesignKind,
+  MAX_ARTWORK_FILES,
+  uploadArtwork,
+} from "@lib/util/design"
+import { clx } from "@medusajs/ui"
+import { Dispatch, SetStateAction, useId } from "react"
+
+type DesignPickerProps = {
+  value: DesignDraft
+  onChange: Dispatch<SetStateAction<DesignDraft>>
+  disabled?: boolean
+}
+
+const CHOICES: { kind: DesignKind; title: string; detail: string }[] = [
+  {
+    kind: "upload",
+    title: "Upload your design",
+    detail: "Print-ready PDF, AI, EPS, PSD, PNG, JPG or TIFF, up to 50 MB.",
+  },
+  {
+    kind: "request",
+    title: "Have us design it",
+    detail: "Tell us what you need and our design team creates it for you.",
+  },
+]
+
+export default function DesignPicker({
+  value,
+  onChange,
+  disabled,
+}: DesignPickerProps) {
+  const id = useId()
+  const isRequest = value.kind === "request"
+
+  const addFiles = (list: FileList | null) => {
+    const room = MAX_ARTWORK_FILES - value.files.length
+    const picked = Array.from(list ?? []).slice(0, Math.max(room, 0))
+    for (const file of picked) {
+      const key = crypto.randomUUID()
+      onChange((prev) => ({
+        ...prev,
+        files: [...prev.files, { key, name: file.name }],
+      }))
+      uploadArtwork(file).then(
+        (stored) =>
+          onChange((prev) => ({
+            ...prev,
+            files: prev.files.map((f) =>
+              f.key === key ? { ...f, url: stored.url } : f
+            ),
+          })),
+        (error: Error) =>
+          onChange((prev) => ({
+            ...prev,
+            files: prev.files.map((f) =>
+              f.key === key ? { ...f, error: error.message } : f
+            ),
+          }))
+      )
+    }
+  }
+
+  const removeFile = (key: string) =>
+    onChange((prev) => ({
+      ...prev,
+      files: prev.files.filter((f) => f.key !== key),
+    }))
+
+  return (
+    <fieldset className="flex flex-col gap-y-3" disabled={disabled}>
+      <legend className="text-small-regular text-ui-fg-base mb-3">
+        Your design
+      </legend>
+      <div className="grid grid-cols-1 small:grid-cols-2 gap-2">
+        {CHOICES.map((choice) => (
+          <label
+            key={choice.kind}
+            className={clx(
+              "flex gap-x-3 rounded-rounded border p-3 cursor-pointer",
+              value.kind === choice.kind
+                ? "border-ui-border-interactive"
+                : "border-ui-border-base"
+            )}
+          >
+            <input
+              type="radio"
+              name={`${id}-kind`}
+              className="mt-1"
+              checked={value.kind === choice.kind}
+              onChange={() =>
+                onChange((prev) => ({ ...prev, kind: choice.kind }))
+              }
+            />
+            <span className="flex flex-col">
+              <span className="text-small-plus text-ui-fg-base">
+                {choice.title}
+              </span>
+              <span className="text-small-regular text-ui-fg-subtle">
+                {choice.detail}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+
+      {isRequest && (
+        <div className="flex flex-col gap-y-1">
+          <label htmlFor={`${id}-brief`} className="text-small-regular">
+            What should we design?
+          </label>
+          <p
+            id={`${id}-brief-help`}
+            className="text-small-regular text-ui-fg-subtle"
+          >
+            Include the wording, colors and any style you like.
+          </p>
+          <textarea
+            id={`${id}-brief`}
+            rows={4}
+            maxLength={BRIEF_MAX}
+            minLength={BRIEF_MIN}
+            required
+            aria-required
+            aria-describedby={`${id}-brief-help`}
+            className="rounded-rounded border border-ui-border-base p-2 text-small-regular bg-ui-bg-field"
+            value={value.brief}
+            onChange={(event) =>
+              onChange((prev) => ({ ...prev, brief: event.target.value }))
+            }
+          />
+        </div>
+      )}
+
+      <div className="flex flex-col gap-y-1">
+        <label htmlFor={`${id}-files`} className="text-small-regular">
+          {isRequest ? "Logo or photos to use (optional)" : "Design files"}
+        </label>
+        <input
+          id={`${id}-files`}
+          type="file"
+          multiple
+          accept={ARTWORK_ACCEPT}
+          disabled={disabled || value.files.length >= MAX_ARTWORK_FILES}
+          aria-describedby={`${id}-files-help`}
+          className="text-small-regular"
+          onChange={(event) => {
+            addFiles(event.target.files)
+            event.target.value = ""
+          }}
+        />
+        <p
+          id={`${id}-files-help`}
+          className="text-small-regular text-ui-fg-subtle"
+        >
+          Up to {MAX_ARTWORK_FILES} files.
+        </p>
+        {value.files.length > 0 && (
+          <ul className="flex flex-col gap-y-1" aria-live="polite">
+            {value.files.map((file) => (
+              <li
+                key={file.key}
+                className="flex items-center justify-between gap-x-2 text-small-regular"
+              >
+                <span className="truncate">
+                  {file.name}
+                  <span
+                    className={clx(
+                      "ml-2",
+                      file.error ? "text-ui-fg-error" : "text-ui-fg-subtle"
+                    )}
+                  >
+                    {file.error ?? (file.url ? "Uploaded" : "Uploading…")}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="underline text-ui-fg-subtle"
+                  onClick={() => removeFile(file.key)}
+                  aria-label={`Remove ${file.name}`}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </fieldset>
+  )
+}

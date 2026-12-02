@@ -2,6 +2,7 @@ import { shop } from '@/lib/shop'
 import { choiceKey, DEFAULT_OPTION, variantsFor } from './pricing'
 import {
   ORDER_PAGE_SIZE,
+  orderDesignSchema,
   pricingMetadataSchema,
   type CategoryOption,
   type OrderAddress,
@@ -299,6 +300,7 @@ interface MedusaOrder {
         unit_price: number
         total?: number | null
         thumbnail?: string | null
+        metadata?: Record<string, unknown> | null
         detail?: { fulfilled_quantity?: number | null } | null
       }[]
     | null
@@ -409,6 +411,7 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
         item.variant_title && item.variant_title !== DEFAULT_OPTION.name
           ? item.variant_title
           : null,
+      design: orderDesignSchema.safeParse(item.metadata?.design).data ?? null,
       quantity: item.quantity,
       unitPrice: item.unit_price,
       total: item.total ?? item.unit_price * item.quantity,

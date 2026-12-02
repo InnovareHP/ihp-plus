@@ -10,6 +10,10 @@ const ORDER = {
       id: 'item_1',
       title: 'Business cards',
       choices: 'Gloss',
+      design: {
+        kind: 'upload' as const,
+        files: [{ url: 'https://shop-api.test/static/card.pdf', name: 'card.pdf' }],
+      },
       quantity: 500,
       unitPrice: 0.045,
       total: 22.5,
@@ -30,6 +34,11 @@ describe('OrderItemsTable', () => {
 
     const line = screen.getByRole('row', { name: /business cards/i })
     expect(within(line).getByText('Gloss')).toBeInTheDocument()
+    expect(within(line).getByText('Customer artwork')).toBeInTheDocument()
+    expect(within(line).getByRole('link', { name: 'card.pdf' })).toHaveAttribute(
+      'href',
+      'https://shop-api.test/static/card.pdf',
+    )
     expect(within(line).getByText('500')).toBeInTheDocument()
     expect(within(line).getByText('$0.045')).toBeInTheDocument()
     expect(within(line).getByText('$22.50')).toBeInTheDocument()

@@ -1,0 +1,79 @@
+// Mirrors the backend's lib/artwork.ts, which is the check that counts.
+export const ARTWORK_ACCEPT = ".pdf,.png,.jpg,.jpeg,.tif,.tiff,.ai,.eps,.psd"
+export const MAX_ARTWORK_BYTES = 50 * 1024 * 1024
+export const MAX_ARTWORK_FILES = 5
+export const BRIEF_MIN = 10
+export const BRIEF_MAX = 2000
+
+export type DesignKind = "upload" | "request"
+export type DesignFile = { url: string; name: string }
+export type Design = { kind: DesignKind; files: DesignFile[]; brief?: string }
+
+export type DraftFile = {
+  key: string
+  name: string
+  url?: string
+  error?: string
+}
+export type DesignDraft = {
+  kind: DesignKind
+  files: DraftFile[]
+  brief: string
+}
+
+export const emptyDesign: DesignDraft = { kind: "upload", files: [], brief: "" }
+
+/** What the add button still needs, or null when the draft can go on a line item. */
+export const designBlocker = (draft: DesignDraft): string | null => {
+  if (draft.files.some((f) => !f.url && !f.error)) return "Uploading your file…"
+  const uploaded = draft.files.filter((f) => f.url).length
+  if (draft.kind === "upload") {
+    return uploaded ? null : "Upload your design to continue"
+  }
+  return draft.brief.trim().length >= BRIEF_MIN
+    ? null
+    : "Describe your design to continue"
+}
+
+export const designOf = (draft: DesignDraft): Design => ({
+  kind: draft.kind,
+  files: draft.files.flatMap((f) =>
+    f.url ? [{ url: f.url, name: f.name }] : []
+  ),
+  ...(draft.kind === "request" ? { brief: draft.brief.trim() } : {}),
+})
+
+export const readDesign = (
+  metadata?: Record<string, unknown> | null
+): Design | null => {
+  const design = metadata?.design as Design | undefined
+  return design?.kind === "upload" || design?.kind === "request" ? design : null
+}
+
+export async function uploadArtwork(file: File): Promise<DesignFile> {
+  if (file.size > MAX_ARTWORK_BYTES) {
+    throw new Error("Files can be up to 50 MB.")
+  }
+  const url = new URL(
+    "/store/artwork",
+    process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
+  )
+  url.searchParams.set("name", file.name)
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/octet-stream",
+      "x-publishable-api-key":
+        process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? "",
+    },
+    body: file,
+  }).catch(() => null)
+  const body = await response?.json().catch(() => null)
+  if (!response?.ok) {
+    throw new Error(
+      body?.message ??
+        "We couldn't upload that file. Check your connection and try again."
+    )
+  }
+  return body as DesignFile
+}

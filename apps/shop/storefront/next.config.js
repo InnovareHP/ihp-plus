@@ -16,6 +16,11 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  // Artwork uploads go from the browser straight to the shop API, so the client needs its address.
+  env: {
+    NEXT_PUBLIC_MEDUSA_BACKEND_URL:
+      process.env.MEDUSA_BACKEND_URL ?? "http://localhost:9100",
+  },
   logging: {
     fetches: {
       fullUrl: true,

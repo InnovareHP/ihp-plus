@@ -5,6 +5,7 @@ import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { getQuantityLimits } from "@lib/util/ihp-pricing"
 import DeleteButton from "@modules/common/components/delete-button"
+import LineItemDesign from "@modules/common/components/line-item-design"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
@@ -80,6 +81,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
           {item.product_title}
         </Text>
         <LineItemOptions variant={item.variant} data-testid="product-variant" />
+        <LineItemDesign metadata={item.metadata} />
       </Table.Cell>
 
       {type === "full" && (

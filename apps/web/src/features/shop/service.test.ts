@@ -63,6 +63,13 @@ const ORDER = {
       unit_price: 22,
       total: 11000,
       thumbnail: null,
+      metadata: {
+        design: {
+          kind: 'request',
+          files: [{ url: 'https://shop-api.test/static/logo.png', name: 'logo.png' }],
+          brief: 'Navy background, white logo',
+        },
+      },
     },
   ],
   shipping_address: {
@@ -324,6 +331,11 @@ describe('loadOrder', () => {
         id: 'item_1',
         title: 'Business cards',
         choices: null,
+        design: {
+          kind: 'request',
+          files: [{ url: 'https://shop-api.test/static/logo.png', name: 'logo.png' }],
+          brief: 'Navy background, white logo',
+        },
         quantity: 500,
         unitPrice: 22,
         total: 11000,

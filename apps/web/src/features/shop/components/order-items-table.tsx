@@ -3,6 +3,7 @@
 import { Group, Image, Stack, Table, Text } from '@mantine/core'
 import { formatMoney } from '../order-status'
 import type { OrderDetail } from '../schema'
+import { OrderLineDesign } from './order-line-design'
 
 export interface OrderItemsTableProps {
   order: Pick<
@@ -62,6 +63,7 @@ export function OrderItemsTable({ order }: OrderItemsTableProps) {
                         {item.choices}
                       </Text>
                     ) : null}
+                    {item.design ? <OrderLineDesign design={item.design} /> : null}
                   </Stack>
                 </Group>
               </Table.Th>

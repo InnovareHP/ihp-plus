@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
 import { addToCartWorkflow, updateLineItemInCartWorkflow } from '@medusajs/medusa/core-flows'
+import { assertDesign } from '../../lib/artwork'
 
 type Tier = { min?: number; max?: number }
 
@@ -44,14 +45,20 @@ addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
     data: [cart],
   } = await query.graph({
     entity: 'cart',
-    fields: ['items.variant_id', 'items.quantity'],
+    fields: ['items.variant_id', 'items.quantity', 'items.metadata'],
     filters: { id: input.cart_id },
   })
 
-  // Adding a variant already in the cart merges into its line, so the merged total is checked.
+  for (const item of input.items) assertDesign(item.metadata)
+
+  // Medusa merges an add into the line with the same variant and metadata, so that total is checked.
+  const sameMetadata = (a: unknown, b: unknown) =>
+    JSON.stringify(a ?? {}) === JSON.stringify(b ?? {})
   const lines = input.items.flatMap((item) => {
     if (!item.variant_id) return []
-    const existing = cart?.items?.find((line) => line?.variant_id === item.variant_id)
+    const existing = cart?.items?.find(
+      (line) => line?.variant_id === item.variant_id && sameMetadata(line?.metadata, item.metadata),
+    )
     return [
       {
         variantId: item.variant_id,
@@ -63,6 +70,7 @@ addToCartWorkflow.hooks.validate(async ({ input }, { container }) => {
 })
 
 updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container }) => {
+  if (input.update.metadata !== undefined) assertDesign(input.update.metadata)
   const quantity = input.update.quantity
   // A quantity of 0 removes the line, which is always allowed.
   if (quantity == null || Number(quantity) === 0) return

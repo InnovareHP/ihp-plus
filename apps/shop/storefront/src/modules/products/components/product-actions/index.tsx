@@ -12,6 +12,13 @@ import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
+import DesignPicker from "./design-picker"
+import {
+  DesignDraft,
+  designBlocker,
+  designOf,
+  emptyDesign,
+} from "@lib/util/design"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
 
@@ -47,6 +54,8 @@ export default function ProductActions({
   // Kept as typed text so the field can be empty mid-edit; parsed and clamped where used.
   const [quantityInput, setQuantityInput] = useState(String(minQuantity))
   const [quantityNote, setQuantityNote] = useState<string | null>(null)
+  const [design, setDesign] = useState<DesignDraft>(emptyDesign)
+  const designMissing = designBlocker(design)
   const countryCode = useParams().countryCode as string
 
   // If there is only 1 variant, preselect the options
@@ -183,7 +192,7 @@ export default function ProductActions({
     ? "Not available in your region"
     : !inStock
     ? "Out of stock"
-    : "Add to cart"
+    : designMissing ?? "Add to cart"
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -201,6 +210,7 @@ export default function ProductActions({
         variantId: selectedVariant.id,
         quantity: clampedQuantity,
         countryCode,
+        metadata: { design: designOf(design) },
       })
     } catch {
       // Next hides server action messages in production, so the shopper gets a plain one.
@@ -301,9 +311,17 @@ export default function ProductActions({
           {quantityNote && <span className="block">{quantityNote}</span>}
         </p>
 
+        <Divider />
+        <DesignPicker
+          value={design}
+          onChange={setDesign}
+          disabled={!!disabled || isAdding}
+        />
+
         <Button
           onClick={handleAddToCart}
           disabled={
+            !!designMissing ||
             !inStock ||
             !selectedVariant ||
             !quote ||
@@ -327,6 +345,7 @@ export default function ProductActions({
           inStock={inStock}
           quote={quote}
           actionLabel={actionLabel}
+          designMissing={!!designMissing}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
           show={!inView}
