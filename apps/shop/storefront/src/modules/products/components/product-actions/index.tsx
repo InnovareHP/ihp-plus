@@ -250,7 +250,11 @@ export default function ProductActions({
           )}
         </div>
 
-        <ProductPrice quote={quote} isFrom={!selectedVariant} />
+        <ProductPrice
+          quote={quote}
+          isFrom={!selectedVariant}
+          onPick={isAdding ? undefined : setQuantity}
+        />
 
         <div className="flex items-center justify-between">
           <span
