@@ -81,7 +81,7 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
   }
 }
 
-// shortcut: fixed in code; move into store metadata if the portal should edit it.
+// Defaults until the portal's shop settings save fees onto the store (lib/settings.ts).
 export const DESIGN_FEES: Record<string, number> = { php: 1000, usd: 50 }
 export const DESIGN_FEE_TITLE = 'Design service'
 
@@ -101,8 +101,7 @@ const feeRef = (line: CartLine) =>
   typeof line.metadata?.design_fee_for === 'string' ? line.metadata.design_fee_for : null
 
 /** Each design request is paired with exactly one design-service line at the current fee. */
-export function assertDesignFeesPaired(lines: CartLine[], currency: string): void {
-  const fee = DESIGN_FEES[currency.toLowerCase()]
+export function assertDesignFeesPaired(lines: CartLine[], fee: number | undefined): void {
   const requests = lines.map(requestRef).filter(Boolean)
   const fees = lines.filter((line) => feeRef(line))
   const paired =

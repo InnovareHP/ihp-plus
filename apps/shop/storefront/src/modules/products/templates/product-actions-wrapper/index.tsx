@@ -1,4 +1,4 @@
-import { sdk } from "@lib/config"
+import { getShopSettings } from "@lib/data/shop-settings"
 import { listProducts } from "@lib/data/products"
 import { HttpTypes } from "@medusajs/types"
 import ProductActions from "@modules/products/components/product-actions"
@@ -22,12 +22,16 @@ export default async function ProductActionsWrapper({
     return null
   }
 
-  const designFee = await sdk.client
-    .fetch<{ fees: Record<string, number> }>("/store/design-fee")
-    .then(({ fees }) => fees[region.currency_code.toLowerCase()] ?? null)
-    .catch(() => null)
+  const settings = await getShopSettings()
 
   return (
-    <ProductActions product={product} region={region} designFee={designFee} />
+    <ProductActions
+      product={product}
+      region={region}
+      designFee={
+        settings?.design_fees[region.currency_code.toLowerCase()] ?? null
+      }
+      shipping={settings?.shipping}
+    />
   )
 }

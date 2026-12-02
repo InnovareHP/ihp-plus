@@ -2,69 +2,76 @@ import type { ExecArgs } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import {
   createShippingOptionsWorkflow,
-  updateShippingOptionsWorkflow,
+  deleteShippingOptionsWorkflow,
 } from '@medusajs/medusa/core-flows'
+import { IHP_SHIPPING_PROVIDER } from '../lib/shipping'
 
-const STANDARD = 15
-const RUSH = 35
-const FREE_OVER = 100
+const OPTIONS = [
+  {
+    name: 'Standard shipping',
+    code: 'standard',
+    label: 'Standard',
+    description: '5–7 business days after you approve your proof.',
+    data: { amount: 15, free_over: 100 },
+  },
+  {
+    name: 'Rush shipping',
+    code: 'rush',
+    label: 'Rush',
+    description: '2–3 business days after you approve your proof.',
+    data: { amount: 35, free_over: null },
+  },
+]
 
-// US standard and rush delivery, with standard free over $100; safe to run again.
+// Moves US delivery onto the ihp-shipping provider, whose rates the portal edits; safe to run again.
 export default async function usShipping({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
+  const link = container.resolve(ContainerRegistrationKeys.LINK)
   const fulfillment = container.resolve(Modules.FULFILLMENT)
+  const stockLocations = container.resolve(Modules.STOCK_LOCATION)
+
   const [zone] = await fulfillment.listServiceZones({ name: 'United States' })
   const [profile] = await fulfillment.listShippingProfiles({ type: 'default' })
-  if (!zone || !profile) throw new Error('The store is not set up yet; run setup-store first')
+  const [location] = await stockLocations.listStockLocations({})
+  if (!zone || !profile || !location) {
+    throw new Error('The store is not set up yet; run setup-store first')
+  }
 
-  const options = await fulfillment.listShippingOptions({ service_zone: { id: zone.id } })
-  const standard = options.find((o) => o.name === 'Standard shipping')
-  if (!standard) throw new Error('No US standard shipping option to update')
+  // A provider must be linked to the location before its options can be used there.
+  await link
+    .create({
+      [Modules.STOCK_LOCATION]: { stock_location_id: location.id },
+      [Modules.FULFILLMENT]: { fulfillment_provider_id: IHP_SHIPPING_PROVIDER },
+    })
+    .catch(() => undefined)
 
-  await updateShippingOptionsWorkflow(container).run({
-    input: [
-      {
-        id: standard.id,
-        price_type: 'flat',
-        type: {
-          label: 'Standard',
-          description: '5–7 business days after you approve your proof. Free over $100.',
-          code: 'standard',
-        },
-        prices: [
-          { currency_code: 'usd', amount: STANDARD },
-          {
-            currency_code: 'usd',
-            amount: 0,
-            rules: [{ attribute: 'item_total', operator: 'gte', value: FREE_OVER }],
-          },
-        ],
-      },
-    ],
-  })
-
-  if (!options.some((o) => o.name === 'Rush shipping')) {
+  const existing = await fulfillment.listShippingOptions({ service_zone: { id: zone.id } })
+  const missing = OPTIONS.filter(
+    (o) => !existing.some((e) => e.name === o.name && e.provider_id === IHP_SHIPPING_PROVIDER),
+  )
+  if (missing.length) {
     await createShippingOptionsWorkflow(container).run({
-      input: [
-        {
-          name: 'Rush shipping',
-          price_type: 'flat',
-          provider_id: 'manual_manual',
-          service_zone_id: zone.id,
-          shipping_profile_id: profile.id,
-          type: {
-            label: 'Rush',
-            description: '2–3 business days after you approve your proof.',
-            code: 'rush',
-          },
-          prices: [{ currency_code: 'usd', amount: RUSH }],
-          rules: [
-            { attribute: 'enabled_in_store', value: 'true', operator: 'eq' },
-            { attribute: 'is_return', value: 'false', operator: 'eq' },
-          ],
-        },
-      ],
+      input: missing.map((o) => ({
+        name: o.name,
+        price_type: 'calculated' as const,
+        provider_id: IHP_SHIPPING_PROVIDER,
+        service_zone_id: zone.id,
+        shipping_profile_id: profile.id,
+        type: { label: o.label, description: o.description, code: o.code },
+        data: o.data,
+        rules: [
+          { attribute: 'enabled_in_store', value: 'true', operator: 'eq' as const },
+          { attribute: 'is_return', value: 'false', operator: 'eq' as const },
+        ],
+      })),
     })
   }
-  logger.info(`US shipping: standard ${STANDARD} USD (free over ${FREE_OVER}), rush ${RUSH} USD.`)
+
+  const old = existing.filter((e) => e.provider_id !== IHP_SHIPPING_PROVIDER)
+  if (old.length) {
+    await deleteShippingOptionsWorkflow(container).run({ input: { ids: old.map((o) => o.id) } })
+  }
+  logger.info(
+    `US shipping: ${missing.length} option(s) created, ${old.length} fixed-price option(s) retired.`,
+  )
 }

@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
 import { addToCartWorkflow } from '@medusajs/medusa/core-flows'
-import { DESIGN_FEES, DESIGN_FEE_TITLE } from '../../../../../lib/artwork'
+import { DESIGN_FEE_TITLE } from '../../../../../lib/artwork'
+import { loadShopSettings } from '../../../../../lib/settings'
 
 type Body = { variant_id?: unknown; quantity?: unknown; metadata?: unknown }
 
@@ -32,7 +33,7 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
       MedusaError.Types.NOT_FOUND,
       'Your cart has expired. Refresh and try again.',
     )
-  const fee = DESIGN_FEES[cart.currency_code.toLowerCase()]
+  const fee = (await loadShopSettings(req.scope)).design_fees[cart.currency_code.toLowerCase()]
   if (fee === undefined) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,

@@ -18,6 +18,16 @@ module.exports = defineConfig({
   admin: { disable: true },
   modules: [
     {
+      resolve: '@medusajs/medusa/fulfillment',
+      options: {
+        providers: [
+          { resolve: '@medusajs/medusa/fulfillment-manual', id: 'manual' },
+          // Calculates US shipping from the rates the portal's shop settings save.
+          { resolve: './src/modules/ihp-shipping', id: 'ihp' },
+        ],
+      },
+    },
+    {
       resolve: '@medusajs/medusa/file',
       options: {
         providers: [

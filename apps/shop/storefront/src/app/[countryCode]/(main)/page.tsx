@@ -2,6 +2,7 @@ import { Metadata } from "next"
 
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import { getShopSettings } from "@lib/data/shop-settings"
 import CategoryGrid from "@modules/home/components/category-grid"
 import Hero from "@modules/home/components/hero"
 import HowItWorks from "@modules/home/components/how-it-works"
@@ -19,7 +20,10 @@ export default async function Home(props: {
   params: Promise<{ countryCode: string }>
 }) {
   const { countryCode } = await props.params
-  const region = await getRegion(countryCode)
+  const [region, settings] = await Promise.all([
+    getRegion(countryCode),
+    getShopSettings(),
+  ])
 
   if (!region) {
     return null
@@ -31,7 +35,10 @@ export default async function Home(props: {
 
   return (
     <>
-      <PromoBar currencyCode={region.currency_code} />
+      <PromoBar
+        currencyCode={region.currency_code}
+        shipping={settings?.shipping}
+      />
       <Hero products={products} />
       <TrustStrip />
       <CategoryGrid />

@@ -6,6 +6,7 @@ import {
   updateLineItemInCartWorkflow,
 } from '@medusajs/medusa/core-flows'
 import { assertDesign, assertDesignFeesPaired } from '../../lib/artwork'
+import { loadShopSettings } from '../../lib/settings'
 
 type Tier = { min?: number; max?: number }
 
@@ -113,6 +114,7 @@ updateLineItemInCartWorkflow.hooks.validate(async ({ input, cart }, { container 
 })
 
 // Removing one half of a request and its fee would otherwise check out a free design or an orphan fee.
-completeCartWorkflow.hooks.validate(async ({ cart }) => {
-  assertDesignFeesPaired(cart.items ?? [], cart.currency_code)
+completeCartWorkflow.hooks.validate(async ({ cart }, { container }) => {
+  const { design_fees } = await loadShopSettings(container)
+  assertDesignFeesPaired(cart.items ?? [], design_fees[cart.currency_code.toLowerCase()])
 })

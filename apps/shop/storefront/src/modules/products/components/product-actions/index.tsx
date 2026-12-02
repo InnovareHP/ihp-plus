@@ -14,6 +14,7 @@ import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import DeliveryInfo from "./delivery-info"
+import type { ShopSettings } from "@lib/data/shop-settings"
 import DesignPicker from "./design-picker"
 import {
   DesignDraft,
@@ -29,6 +30,7 @@ type ProductActionsProps = {
   region: HttpTypes.StoreRegion
   disabled?: boolean
   designFee?: number | null
+  shipping?: ShopSettings["shipping"] | null
 }
 
 const optionsAsKeymap = (
@@ -45,6 +47,7 @@ export default function ProductActions({
   region,
   disabled,
   designFee,
+  shipping,
 }: ProductActionsProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -193,10 +196,10 @@ export default function ProductActions({
       ? `Choose ${missingOptions.join(" and ")}`
       : "Choose another combination"
     : !quote
-    ? "Not available in your region"
-    : !inStock
-    ? "Out of stock"
-    : designMissing ?? "Add to cart"
+      ? "Not available in your region"
+      : !inStock
+        ? "Out of stock"
+        : (designMissing ?? "Add to cart")
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -353,7 +356,7 @@ export default function ProductActions({
           {actionLabel}
         </Button>
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
-        <DeliveryInfo currencyCode={region.currency_code} />
+        <DeliveryInfo currencyCode={region.currency_code} shipping={shipping} />
         <p className="text-small-regular text-ui-fg-subtle">
           You approve a proof before we print. If a mistake is ours, we reprint
           it free.

@@ -1,22 +1,35 @@
-// Mirrors the shop API's scripts/us-shipping.ts; checkout shows the prices that actually apply.
+import type { ShopSettings } from "@lib/data/shop-settings"
+import { convertToLocale } from "@lib/util/money"
+
+const usd = (amount: number) =>
+  convertToLocale({ amount, currency_code: "usd", minimumFractionDigits: 0 })
+
 export default function DeliveryInfo({
   currencyCode,
+  shipping,
 }: {
   currencyCode: string
+  shipping?: ShopSettings["shipping"] | null
 }) {
-  if (currencyCode.toLowerCase() !== "usd") {
+  if (currencyCode.toLowerCase() !== "usd" || !shipping?.standard) {
     return null
   }
+  const { standard, rush } = shipping
   return (
     <div className="flex flex-col gap-y-1 rounded-rounded bg-ui-bg-subtle p-3 text-small-regular">
       <p>
         <span className="font-semibold">Standard:</span> 5–7 business days after
-        you approve your proof. Free on orders over $100.
+        you approve your proof
+        {standard.amount ? `, ${usd(standard.amount)}` : ", free"}.
+        {standard.free_over != null &&
+          ` Free on orders over ${usd(standard.free_over)}.`}
       </p>
-      <p>
-        <span className="font-semibold">Rush:</span> 2–3 business days for $35.
-        Choose your speed at checkout.
-      </p>
+      {rush?.amount != null && (
+        <p>
+          <span className="font-semibold">Rush:</span> 2–3 business days for{" "}
+          {usd(rush.amount)}. Choose your speed at checkout.
+        </p>
+      )}
     </div>
   )
 }

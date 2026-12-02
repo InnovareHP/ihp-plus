@@ -390,6 +390,36 @@ describe('order fulfillment', () => {
     })
   })
 
+  it('closes out the design-service fee on its own before shipping the printed items', async () => {
+    const FEE = {
+      id: 'fee_1',
+      title: 'Design service',
+      quantity: 1,
+      unit_price: 50,
+      requires_shipping: false,
+      detail: { fulfilled_quantity: 0 },
+    }
+    const SERVICE = { ...PACKED, id: 'ful_fee', requires_shipping: false, items: [] }
+    medusa.admin.order.retrieve
+      .mockResolvedValueOnce({ order: { ...ORDER, items: [...fulfilled(0), FEE], fulfillments: [] } })
+      .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE] } })
+      .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE, PACKED] } })
+
+    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })
+
+    expect(medusa.admin.order.createFulfillment).toHaveBeenNthCalledWith(1, 'order_1', {
+      items: [{ id: 'fee_1', quantity: 1 }],
+    })
+    expect(medusa.admin.order.markAsDelivered).toHaveBeenCalledWith('order_1', 'ful_fee')
+    expect(medusa.admin.order.createFulfillment).toHaveBeenNthCalledWith(2, 'order_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+    })
+    expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+      labels: [],
+    })
+  })
+
   it('ships a packed fulfillment left by a failed attempt instead of packing again', async () => {
     medusa.admin.order.retrieve.mockResolvedValue({
       order: { ...ORDER, items: fulfilled(500), fulfillments: [PACKED] },

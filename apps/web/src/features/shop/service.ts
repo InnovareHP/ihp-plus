@@ -303,6 +303,7 @@ interface MedusaOrder {
         total?: number | null
         thumbnail?: string | null
         metadata?: Record<string, unknown> | null
+        requires_shipping?: boolean | null
         detail?: { fulfilled_quantity?: number | null } | null
       }[]
     | null
@@ -330,6 +331,7 @@ interface MedusaFulfillment {
   shipped_at?: string | null
   delivered_at?: string | null
   canceled_at?: string | null
+  requires_shipping?: boolean | null
   labels?: { tracking_number?: string | null; tracking_url?: string | null }[] | null
   items?: { line_item_id?: string | null; quantity: number }[] | null
 }
@@ -427,8 +429,7 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
     shippingAddress: addressOf(order.shipping_address),
     billingAddress: addressOf(order.billing_address),
     paymentProvider: order.payment_collections?.[0]?.payments?.[0]?.provider_id ?? null,
-    fulfillments: (order.fulfillments ?? [])
-      .filter((fulfillment) => !fulfillment.canceled_at)
+    fulfillments: liveShipments(order)
       .map((fulfillment) => ({
         id: fulfillment.id,
         createdAt: fulfillment.created_at,
@@ -455,8 +456,16 @@ function capturablePaymentOf(order: MedusaOrder) {
   return payments?.find((payment) => !payment.captured_at && !payment.canceled_at)?.id ?? null
 }
 
-function unfulfilledOf(order: MedusaOrder) {
+// The design-service fee ships nothing, and Medusa refuses a fulfillment mixing it with parcels.
+const ships = (entry: { requires_shipping?: boolean | null }) => entry.requires_shipping !== false
+
+function liveShipments(order: MedusaOrder) {
+  return (order.fulfillments ?? []).filter((f) => !f.canceled_at && ships(f))
+}
+
+function unfulfilledOf(order: MedusaOrder, shipped = true) {
   return (order.items ?? []).flatMap((item) => {
+    if (ships(item) !== shipped) return []
     const quantity = item.quantity - (item.detail?.fulfilled_quantity ?? 0)
     return quantity > 0 ? [{ id: item.id, quantity }] : []
   })
@@ -481,10 +490,23 @@ export async function capturePayment(orderId: string) {
  * Ships everything not yet shipped: reuses a packed-but-unshipped fulfillment (a retry after a
  * failed shipment) or packs the remaining units first.
  */
+/** Closes out lines that ship nothing (the design fee) so the order can complete once parcels land. */
+async function fulfillServices(orderId: string, order: MedusaOrder) {
+  const services = unfulfilledOf(order, false)
+  if (services.length) await shop.admin.order.createFulfillment(orderId, { items: services })
+  const after = services.length ? await retrieveOrder(orderId) : order
+  for (const f of after.fulfillments ?? []) {
+    if (!f.canceled_at && !ships(f) && !f.delivered_at) {
+      await shop.admin.order.markAsDelivered(orderId, f.id)
+    }
+  }
+}
+
 export async function shipOrder(orderId: string, tracking: ShipOrderValues) {
   const order = await retrieveOrder(orderId)
   if (order.status === 'canceled') throw new OrderStateError('This order was canceled.')
-  const live = (order.fulfillments ?? []).filter((f) => !f.canceled_at)
+  await fulfillServices(orderId, order)
+  const live = liveShipments(order)
   let pending = live.find((f) => !f.shipped_at)
   if (!pending) {
     const items = unfulfilledOf(order)
@@ -492,7 +514,7 @@ export async function shipOrder(orderId: string, tracking: ShipOrderValues) {
     await shop.admin.order.createFulfillment(orderId, { items })
     const after = await retrieveOrder(orderId)
     const known = new Set(live.map((f) => f.id))
-    pending = (after.fulfillments ?? []).find((f) => !f.canceled_at && !known.has(f.id))
+    pending = liveShipments(after).find((f) => !known.has(f.id))
     if (!pending) throw new Error('Medusa created no fulfillment')
   }
   await shop.admin.order.createShipment(orderId, pending.id, {
@@ -518,7 +540,7 @@ export async function markDelivered(orderId: string, fulfillmentId: string) {
     throw new OrderStateError('Ship this order before marking it delivered.')
   if (!fulfillment.delivered_at) await shop.admin.order.markAsDelivered(orderId, fulfillmentId)
   // Medusa leaves a delivered order pending, so the last delivery closes it out as completed.
-  const others = (order.fulfillments ?? []).filter((f) => !f.canceled_at && f.id !== fulfillmentId)
+  const others = liveShipments(order).filter((f) => f.id !== fulfillmentId)
   if (unfulfilledOf(order).length === 0 && others.every((f) => f.delivered_at)) {
     await shop.admin.order.complete(orderId, {})
   }
