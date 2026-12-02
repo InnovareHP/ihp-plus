@@ -51,7 +51,7 @@ export function RequiredReadingSetup({ setup }: RequiredReadingSetupProps) {
       header: 'Document',
       rowHeader: true,
       render: (row) => (
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {row.title}
         </Text>
       ),
@@ -59,7 +59,19 @@ export function RequiredReadingSetup({ setup }: RequiredReadingSetupProps) {
     {
       key: 'audience',
       header: 'Who reads it',
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.audience}</Text>,
+    },
+    {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // Who reads it, unlabelled under the title, since a team name cannot be lowercased into a sentence.
+      render: (row) => (
+        <Text size="sm" c="dimmed">
+          {row.audience}
+        </Text>
+      ),
     },
     {
       key: 'actions',

@@ -111,15 +111,44 @@ export function TeamsPanel() {
       header: 'Department',
       rowHeader: true,
       render: (team) => (
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {team.name}
         </Text>
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // Head count and leads first; approvers on a quieter line, since only admins may read them.
+      render: (team) => {
+        const leads = leadNames.get(team.id) ?? []
+        const approverList = approverNames.get(team.id) ?? []
+        return (
+          <>
+            <Text size="sm">
+              {team.memberCount} {team.memberCount === 1 ? 'person' : 'people'} · Leads:{' '}
+              {leads.length === 0 ? 'nobody yet' : leads.join(', ')}
+            </Text>
+            <Text size="sm" c="dimmed">
+              Approvers:{' '}
+              {approvers.isError
+                ? 'admins only'
+                : approverList.length === 0
+                  ? approvers.isPending
+                    ? 'loading…'
+                    : 'nobody yet'
+                  : approverList.join(', ')}
+            </Text>
+          </>
+        )
+      },
+    },
+    {
       key: 'people',
       header: 'People',
       width: 120,
+      hideOnPhone: true,
       render: (team) => (
         <Badge variant="light" color={team.memberCount === 0 ? 'gray' : 'brand'}>
           {team.memberCount}
@@ -129,6 +158,7 @@ export function TeamsPanel() {
     {
       key: 'leads',
       header: 'Leads',
+      hideOnPhone: true,
       render: (team) => {
         const names = leadNames.get(team.id) ?? []
         return names.length === 0 ? (
@@ -149,6 +179,7 @@ export function TeamsPanel() {
     {
       key: 'approvers',
       header: 'Approvers',
+      hideOnPhone: true,
       render: (team) => {
         // Only an admin may read the approver list, so for everyone else the cell says that
         // rather than claiming the department has none.

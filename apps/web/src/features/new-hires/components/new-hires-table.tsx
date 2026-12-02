@@ -85,7 +85,7 @@ export function NewHiresTable() {
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.name}
           </Text>
           <Text size="xs" c="dimmed">
@@ -95,15 +95,42 @@ export function NewHiresTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // Progress first, then the step holding them up and who it waits on.
+      render: (row) => (
+        <>
+          <Text size="sm">
+            Started {started.format(new Date(row.startedAt))} · {row.doneCount} of{' '}
+            {CHECKLIST_STEPS.length} steps
+          </Text>
+          <Text size="sm" c="dimmed">
+            {row.completedAt
+              ? row.closedByAdmin
+                ? 'Closed by an admin'
+                : 'Finished'
+              : row.stuckOn
+                ? `Stuck on ${STEP_LABELS[row.stuckOn]} · ${
+                    STEP_OWNERS[row.stuckOn] === 'admin' ? 'waiting on an admin' : 'waiting on them'
+                  }`
+                : 'Nothing waiting'}
+          </Text>
+        </>
+      ),
+    },
+    {
       key: 'startedAt',
       header: 'Started',
       width: 130,
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{started.format(new Date(row.startedAt))}</Text>,
     },
     {
       key: 'progress',
       header: 'Progress',
       width: 150,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={4}>
           <Text size="xs">
@@ -121,7 +148,7 @@ export function NewHiresTable() {
     {
       key: 'stuckOn',
       header: 'Stuck on',
-      stackOnPhone: true,
+      hideOnPhone: true,
       width: 190,
       render: (row) =>
         row.completedAt ? (
@@ -145,7 +172,7 @@ export function NewHiresTable() {
     {
       key: 'steps',
       header: 'Steps',
-      stackOnPhone: true,
+      hideOnPhone: true,
       render: (row) => <StepBadges progress={row.progress} />,
     },
     {

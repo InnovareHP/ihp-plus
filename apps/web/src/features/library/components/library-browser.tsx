@@ -84,9 +84,27 @@ export function LibraryBrowser() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (entry) => (
+        <Text size="sm" c="dimmed">
+          {[
+            entry.lastModifiedAt ? stamp.format(new Date(entry.lastModifiedAt)) : '',
+            entry.isFolder
+              ? `${entry.childCount ?? 0} item${entry.childCount === 1 ? '' : 's'}`
+              : formatBytes(entry.size ?? 0),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+      ),
+    },
+    {
       key: 'lastModifiedAt',
       header: 'Modified',
       sortable: true,
+      hideOnPhone: true,
       render: (entry) => (
         <Text size="sm">
           {entry.lastModifiedAt ? stamp.format(new Date(entry.lastModifiedAt)) : '—'}
@@ -99,6 +117,7 @@ export function LibraryBrowser() {
       align: 'right',
       sortable: true,
       width: 120,
+      hideOnPhone: true,
       render: (entry) => (
         <Text size="sm" c={entry.isFolder ? 'dimmed' : undefined}>
           {entry.isFolder

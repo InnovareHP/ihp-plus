@@ -64,7 +64,7 @@ export function InvitationsTable() {
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.email}
           </Text>
           <Text size="xs" c="dimmed">
@@ -74,14 +74,29 @@ export function InvitationsTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Text size="sm">
+          {row.teamName ?? 'No department'} ·{' '}
+          <Text span inherit c={row.expired ? 'red' : undefined} fw={row.expired ? 600 : undefined}>
+            {row.expired ? 'Expired' : 'Expires'} {expires.format(new Date(row.expiresAt))}
+          </Text>
+        </Text>
+      ),
+    },
+    {
       key: 'team',
       header: 'Department',
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.teamName ?? '—'}</Text>,
     },
     {
       key: 'role',
       header: 'Role',
       width: 120,
+      phoneBadge: true,
       render: (row) => (
         <Badge variant="light" tt="capitalize">
           {row.role}
@@ -92,6 +107,7 @@ export function InvitationsTable() {
       key: 'expiresAt',
       header: 'Expires',
       width: 200,
+      hideOnPhone: true,
       render: (row) => (
         <Group gap="xs" wrap="nowrap">
           <Text size="sm" c={row.expired ? 'red' : 'dimmed'}>

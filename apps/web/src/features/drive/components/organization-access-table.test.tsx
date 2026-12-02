@@ -81,6 +81,7 @@ describe('OrganizationAccessTable', () => {
       'https://sharepoint.test/Acme',
     )
     expect(within(row).getByText('Can read')).toBeInTheDocument()
+    expect(within(row).getByText(/^Shared /)).toBeInTheDocument()
   })
 
   it('asks the server for the filters the URL carries', async () => {

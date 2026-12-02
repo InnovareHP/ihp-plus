@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
-import { render, screen } from '@/test/render'
+import { render, screen, within } from '@/test/render'
 import type { EvaluationRow, MyEvaluationQuery } from '../schema'
 import { MyEvaluationsTable } from './my-evaluations-table'
 
@@ -77,7 +77,15 @@ describe('MyEvaluationsTable', () => {
   it('says overdue in words, not only in colour', async () => {
     render(<MyEvaluationsTable query={QUERY} setQuery={vi.fn()} clearFilters={vi.fn()} />)
 
-    expect(await screen.findByText('Overdue')).toBeInTheDocument()
+    expect((await screen.findAllByText('Overdue')).length).toBeGreaterThan(0)
+  })
+
+  it('sums the evaluation and its due date up for the phone card', async () => {
+    render(<MyEvaluationsTable query={QUERY} setQuery={vi.fn()} clearFilters={vi.fn()} />)
+
+    const row = await screen.findByRole('row', { name: /Grace Hopper/ })
+    expect(within(row).getAllByText('Probationary review')).toHaveLength(2)
+    expect(within(row).getByText(/^Due Jan 31, 2026/)).toBeInTheDocument()
   })
 
   it('offers a submitted one to read rather than to fill in again', async () => {

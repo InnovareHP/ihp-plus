@@ -91,6 +91,16 @@ describe('TeamsPanel', () => {
     )
   })
 
+  it('sums a department up in two lines for the phone card', async () => {
+    render(<TeamsPanel />)
+
+    const finance = await screen.findByRole('row', { name: /Finance/ })
+    expect(within(finance).getByText(/^2 people · Leads:/)).toBeInTheDocument()
+    expect(within(finance).getByText('Approvers: Ada Lovelace')).toBeInTheDocument()
+    const tech = screen.getByRole('row', { name: /Information Technology/ })
+    expect(within(tech).getByText('0 people · Leads: nobody yet')).toBeInTheDocument()
+  })
+
   it('lists each department with how many people are in it', async () => {
     render(<TeamsPanel />)
 

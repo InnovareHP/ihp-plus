@@ -121,9 +121,34 @@ export function BluebookLibrary() {
       },
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // Where it is filed first, then the file itself and who added it.
+      render: (row) => (
+        <>
+          <Text size="sm">
+            {[
+              row.category,
+              row.teams.length === 0
+                ? 'All departments'
+                : row.teams.map((team) => team.name).join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {formatBytes(row.byteSize)} · Added {filed.format(new Date(row.createdAt))}
+            {row.uploadedByName ? ` by ${row.uploadedByName}` : ''}
+          </Text>
+        </>
+      ),
+    },
+    {
       key: 'teamName',
       header: 'Filed under',
       width: 220,
+      hideOnPhone: true,
       render: (row) =>
         row.teams.length === 0 ? (
           <Badge variant="filled" color="brand">
@@ -144,6 +169,7 @@ export function BluebookLibrary() {
       header: 'Category',
       sortable: true,
       width: 150,
+      hideOnPhone: true,
       render: (row) =>
         row.category ? (
           <Badge variant="default" radius="sm">
@@ -160,6 +186,7 @@ export function BluebookLibrary() {
       header: 'File',
       sortable: true,
       width: 150,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={0}>
           <Text size="sm" lineClamp={1}>
@@ -176,6 +203,7 @@ export function BluebookLibrary() {
       header: 'Added',
       sortable: true,
       width: 170,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={0}>
           <Text size="sm">{filed.format(new Date(row.createdAt))}</Text>

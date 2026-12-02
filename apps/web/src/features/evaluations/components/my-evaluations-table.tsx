@@ -14,6 +14,7 @@ import {
   type EvaluationRow,
   type MyEvaluationQuery,
 } from '../schema'
+import { EvaluationDueLine } from './evaluation-due-line'
 
 const dateOnly = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -37,7 +38,7 @@ export function MyEvaluationsTable({
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.employeeName}
           </Text>
           <Text size="xs" c="dimmed">
@@ -48,14 +49,27 @@ export function MyEvaluationsTable({
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <>
+          <Text size="sm">{row.formName}</Text>
+          <EvaluationDueLine row={row} />
+        </>
+      ),
+    },
+    {
       key: 'form',
       header: 'Evaluation',
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.formName}</Text>,
     },
     {
       key: 'due',
       header: 'Due',
       width: 170,
+      hideOnPhone: true,
       render: (row) =>
         row.dueAt ? (
           <Group gap="xs" wrap="nowrap">
@@ -77,6 +91,7 @@ export function MyEvaluationsTable({
       key: 'status',
       header: 'Status',
       width: 130,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={EVALUATION_STATUS_COLORS[row.status]} variant="light">
           {EVALUATION_STATUS_LABELS[row.status]}

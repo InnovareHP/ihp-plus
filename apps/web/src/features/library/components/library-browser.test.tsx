@@ -107,6 +107,15 @@ describe('LibraryBrowser', () => {
     expect(screen.getByText('2.0 KB')).toBeInTheDocument()
   })
 
+  it('sums each entry up in one line for the phone card', async () => {
+    render(<LibraryBrowser />)
+
+    const folder = await screen.findByRole('row', { name: /Clients/ })
+    expect(within(folder).getByText(/^Mar [01], 2026.* · 3 items$/)).toBeInTheDocument()
+    const file = screen.getByRole('row', { name: /handbook\.pdf/ })
+    expect(within(file).getByText(/ · 2\.0 KB$/)).toBeInTheDocument()
+  })
+
   it('downloads a file through our own origin, never a SharePoint link', async () => {
     render(<LibraryBrowser />)
 

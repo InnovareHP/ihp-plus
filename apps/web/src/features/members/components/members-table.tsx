@@ -111,7 +111,7 @@ export function MembersTable({ canImpersonate = false }: { canImpersonate?: bool
       render: (row) => (
         <Stack gap={0}>
           <Group gap="xs" wrap="nowrap">
-            <Text size="sm" fw={500}>
+            <Text size="sm" fw={600}>
               {row.name}
             </Text>
             {row.isSelf ? (
@@ -127,8 +127,15 @@ export function MembersTable({ canImpersonate = false }: { canImpersonate?: bool
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => <Text size="sm">{row.team ?? 'No department'}</Text>,
+    },
+    {
       key: 'team',
       header: 'Department',
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.team ?? '—'}</Text>,
     },
     {
@@ -206,6 +213,7 @@ export function MembersTable({ canImpersonate = false }: { canImpersonate?: bool
     {
       key: 'access',
       header: 'Access',
+      phoneBadge: true,
       render: (row) => (
         <Badge color={row.banned ? 'red' : 'green'} variant="light">
           {row.banned ? 'Suspended' : 'Active'}

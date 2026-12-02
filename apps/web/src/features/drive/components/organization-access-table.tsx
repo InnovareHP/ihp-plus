@@ -32,7 +32,7 @@ export function OrganizationAccessTable() {
       rowHeader: true,
       sortable: true,
       render: (row) => (
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {row.email}
         </Text>
       ),
@@ -58,14 +58,22 @@ export function OrganizationAccessTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => <Text size="sm">Shared {stamp.format(new Date(row.invitedAt))}</Text>,
+    },
+    {
       key: 'invitedAt',
       header: 'Shared',
       sortable: true,
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{stamp.format(new Date(row.invitedAt))}</Text>,
     },
     {
       key: 'status',
       header: 'Status',
+      phoneBadge: true,
       render: (row) =>
         row.revokedAt ? (
           <Badge color="gray" variant="light">
