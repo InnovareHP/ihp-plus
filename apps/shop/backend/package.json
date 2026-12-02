@@ -11,6 +11,7 @@
     "add-philippines": "medusa exec ./src/scripts/add-philippines.ts",
     "portal-key": "medusa exec ./src/scripts/portal-key.ts",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "rm -rf .medusa .turbo",
     "setup-store": "medusa exec ./src/scripts/setup-store.ts",
     "seed-catalog": "medusa exec ./src/scripts/seed-catalog.ts",
@@ -27,6 +28,7 @@
     "@swc/core": "^1.16.22",
     "@types/node": "^22.20.1",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "5.0.0"
   }
 }
