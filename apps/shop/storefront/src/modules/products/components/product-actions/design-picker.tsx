@@ -59,7 +59,9 @@ export default function DesignPicker({
           onChange((prev) => ({
             ...prev,
             files: prev.files.map((f) =>
-              f.key === key ? { ...f, url: stored.url } : f
+              f.key === key
+                ? { ...f, url: stored.url, warnings: stored.warnings }
+                : f
             ),
           })),
         (error: Error) =>
@@ -173,29 +175,33 @@ export default function DesignPicker({
         {value.files.length > 0 && (
           <ul className="flex flex-col gap-y-1" aria-live="polite">
             {value.files.map((file) => (
-              <li
-                key={file.key}
-                className="flex items-center justify-between gap-x-2 text-small-regular"
-              >
-                <span className="truncate">
-                  {file.name}
-                  <span
-                    className={clx(
-                      "ml-2",
-                      file.error ? "text-ui-fg-error" : "text-ui-fg-subtle"
-                    )}
-                  >
-                    {file.error ?? (file.url ? "Uploaded" : "Uploading…")}
+              <li key={file.key} className="flex flex-col text-small-regular">
+                <span className="flex items-center justify-between gap-x-2">
+                  <span className="truncate">
+                    {file.name}
+                    <span
+                      className={clx(
+                        "ml-2",
+                        file.error ? "text-ui-fg-error" : "text-ui-fg-subtle"
+                      )}
+                    >
+                      {file.error ?? (file.url ? "Uploaded" : "Uploading…")}
+                    </span>
                   </span>
+                  <button
+                    type="button"
+                    className="underline text-ui-fg-subtle"
+                    onClick={() => removeFile(file.key)}
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    Remove
+                  </button>
                 </span>
-                <button
-                  type="button"
-                  className="underline text-ui-fg-subtle"
-                  onClick={() => removeFile(file.key)}
-                  aria-label={`Remove ${file.name}`}
-                >
-                  Remove
-                </button>
+                {file.warnings?.map((warning) => (
+                  <span key={warning} className="text-ui-fg-subtle">
+                    ⚠ {warning}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>

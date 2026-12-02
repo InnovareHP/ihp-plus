@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { MedusaError, Modules } from '@medusajs/framework/utils'
 import { ARTWORK_TYPES, MAX_ARTWORK_BYTES } from '../../../lib/artwork'
+import { inspectArtwork } from '../../../lib/artwork-check'
 
 const WINDOW_MS = 60 * 60 * 1000
 const UPLOADS_PER_WINDOW = 30
@@ -51,6 +52,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     chunks.push(chunk as Buffer)
   }
   if (!size) throw new MedusaError(MedusaError.Types.INVALID_DATA, 'That file is empty.')
+  const content = Buffer.concat(chunks)
+  const check = inspectArtwork(ext, content)
+  if (check.error) throw new MedusaError(MedusaError.Types.INVALID_DATA, check.error)
 
   const files = req.scope.resolve(Modules.FILE)
   // A random stored name keeps customers' artwork links unguessable.
@@ -58,9 +62,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     {
       filename: `artwork-${randomUUID()}.${ext}`,
       mimeType,
-      content: Buffer.concat(chunks).toString('base64'),
+      content: content.toString('base64'),
       access: 'public',
     },
   ])
-  res.json({ url: file!.url, name })
+  res.json({ url: file!.url, name, warnings: check.warnings })
 }

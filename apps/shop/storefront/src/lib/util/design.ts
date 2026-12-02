@@ -29,6 +29,7 @@ export type DraftFile = {
   name: string
   url?: string
   error?: string
+  warnings?: string[]
 }
 export type DesignDraft = {
   kind: DesignKind
@@ -74,7 +75,9 @@ export const readDesign = (
   return design?.kind === "upload" || design?.kind === "request" ? design : null
 }
 
-export async function uploadArtwork(file: File): Promise<DesignFile> {
+export async function uploadArtwork(
+  file: File
+): Promise<DesignFile & { warnings?: string[] }> {
   if (file.size > MAX_ARTWORK_BYTES) {
     throw new Error("Files can be up to 50 MB.")
   }
@@ -99,5 +102,5 @@ export async function uploadArtwork(file: File): Promise<DesignFile> {
         "We couldn't upload that file. Check your connection and try again."
     )
   }
-  return body as DesignFile
+  return body as DesignFile & { warnings?: string[] }
 }
