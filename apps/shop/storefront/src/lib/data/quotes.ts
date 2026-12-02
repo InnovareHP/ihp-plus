@@ -1,0 +1,46 @@
+"use server"
+
+import { sdk } from "@lib/config"
+
+export type QuoteState = { error: string | null; sent: boolean }
+
+const FIELDS = [
+  "name",
+  "email",
+  "company",
+  "phone",
+  "product",
+  "quantity",
+  "details",
+] as const
+
+/** Sends a bulk or custom-size quote request to the team by email. */
+export async function requestQuote(
+  _state: QuoteState,
+  formData: FormData
+): Promise<QuoteState> {
+  const body = Object.fromEntries(
+    FIELDS.map((field) => [field, String(formData.get(field) ?? "").trim()])
+  )
+  if (!body.name || !body.email || body.details.length < 10) {
+    return {
+      error:
+        "Enter your name, email, and at least a sentence about what you need.",
+      sent: false,
+    }
+  }
+  try {
+    await sdk.client.fetch("/store/quotes", {
+      method: "POST",
+      body,
+      cache: "no-store",
+    })
+  } catch (error) {
+    const message = (error as { message?: string }).message
+    return {
+      error: message ?? "We couldn't send your request. Try again in a minute.",
+      sent: false,
+    }
+  }
+  return { error: null, sent: true }
+}

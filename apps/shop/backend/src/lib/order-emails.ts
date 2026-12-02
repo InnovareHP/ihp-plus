@@ -20,7 +20,7 @@ export interface EmailTracking {
 const BRAND = '#1346C5'
 const INK = '#222222'
 
-const escape = (value: string) =>
+export const escape = (value: string) =>
   value.replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
@@ -39,7 +39,11 @@ export function orderUrl(order: Pick<EmailOrder, 'id' | 'country_code'>) {
   return `${base}/${order.country_code || 'us'}/order/${order.id}`
 }
 
-function layout(heading: string, paragraphs: string[], action: { label: string; url: string }) {
+export function layout(
+  heading: string,
+  paragraphs: string[],
+  action: { label: string; url: string },
+) {
   const body = paragraphs
     .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:${INK}">${p}</p>`)
     .join('')

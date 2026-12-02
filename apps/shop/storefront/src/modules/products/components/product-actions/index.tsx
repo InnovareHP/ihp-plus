@@ -13,6 +13,7 @@ import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import DeliveryInfo from "./delivery-info"
 import type { ShopSettings } from "@lib/data/shop-settings"
 import DesignPicker from "./design-picker"
@@ -321,6 +322,13 @@ export default function ProductActions({
           Minimum order {minQuantity.toLocaleString("en-US")}
           {quantityNote && <span className="block">{quantityNote}</span>}
         </p>
+        <LocalizedClientLink
+          href={`/quote?product=${encodeURIComponent(product.title ?? "")}`}
+          className="text-small-regular underline text-ui-fg-interactive"
+        >
+          Need more than {maxQuantity.toLocaleString("en-US")} or a custom size?
+          Get a quote
+        </LocalizedClientLink>
 
         <Divider />
         <DesignPicker
