@@ -17,6 +17,7 @@ type DesignPickerProps = {
   onChange: Dispatch<SetStateAction<DesignDraft>>
   disabled?: boolean
   designFee?: string | null
+  canvaUrl?: string
 }
 
 const CHOICES: { kind: DesignKind; title: string; detail: string }[] = [
@@ -37,6 +38,7 @@ export default function DesignPicker({
   onChange,
   disabled,
   designFee,
+  canvaUrl = "https://www.canva.com/",
 }: DesignPickerProps) {
   const id = useId()
   const isRequest = value.kind === "request"
@@ -166,6 +168,22 @@ export default function DesignPicker({
         >
           Up to {MAX_ARTWORK_FILES} files.
         </p>
+        {!isRequest && (
+          <div className="flex flex-col gap-y-1 rounded-rounded border border-ui-border-base p-3">
+            <a
+              href={canvaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-small-plus text-ui-fg-interactive underline"
+            >
+              No file yet? Design it in Canva (free, opens in a new tab)
+            </a>
+            <p className="text-small-regular text-ui-fg-subtle">
+              When you finish, choose Share, then Download, then PDF Print with
+              crop marks and bleed. Upload that PDF here.
+            </p>
+          </div>
+        )}
         {value.files.length > 0 && (
           <ul className="flex flex-col gap-y-1" aria-live="polite">
             {value.files.map((file) => (
