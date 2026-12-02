@@ -1,7 +1,7 @@
 'use client'
 
-import { Alert, Button, Card, Group, Skeleton, Stack, Text, Title } from '@mantine/core'
-import { IconWorldCheck } from '@tabler/icons-react'
+import { Alert, Box, Button, Card, Group, Skeleton, Stack, Text, Title } from '@mantine/core'
+import { IconChevronRight, IconWorldCheck } from '@tabler/icons-react'
 import { LinkButton } from '@/components/link-button'
 import { useNow } from '@/features/attendance/hooks/use-now'
 import { useTimeClock } from '@/features/attendance/hooks/use-time-clock'
@@ -41,18 +41,30 @@ export function TimeClockChecks() {
   return (
     <Card padding="lg" component="section" aria-labelledby="time-clock-checks-heading">
       <Stack gap="md">
-        <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
           <Stack gap={2} miw={0}>
             <Title order={2} size="h5" id="time-clock-checks-heading">
               Website checks
             </Title>
-            <Text size="sm" c="dimmed" maw="60ch">
+            {/* A phone keeps the title only; the card itself shows what the checks found. */}
+            <Text size="sm" c="dimmed" maw="60ch" visibleFrom="sm">
               Clocking in runs the time-in check on every client website, and clocking out runs the
               time-out check.
             </Text>
           </Stack>
-          <LinkButton href={routes.websites} variant="default">
-            Open website checks
+          {/* One link whose label shortens on a phone, so it sits beside the title, not below it. */}
+          <LinkButton
+            href={routes.websites}
+            variant="default"
+            mih={{ base: 44, sm: 0 }}
+            flex="none"
+            rightSection={<IconChevronRight size={16} aria-hidden />}
+            aria-label="Open website checks"
+          >
+            Open
+            <Box component="span" visibleFrom="sm">
+              &nbsp;website checks
+            </Box>
           </LinkButton>
         </Group>
 
@@ -106,7 +118,8 @@ export function TimeClockChecks() {
             {round ? (
               <Group>
                 <Button
-                  variant="light"
+                  variant="default"
+                  w={{ base: '100%', sm: 'auto' }}
                   leftSection={<IconWorldCheck size={18} aria-hidden />}
                   loading={run.isPending}
                   onClick={() => run.mutate({ round })}
