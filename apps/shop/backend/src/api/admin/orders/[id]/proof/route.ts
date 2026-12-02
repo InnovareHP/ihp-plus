@@ -3,7 +3,7 @@ import { MedusaError } from '@medusajs/framework/utils'
 import { sendShopEmail } from '../../../../../lib/email'
 import { loadEmailOrder } from '../../../../../lib/load-email-order'
 import { proofReadyEmail } from '../../../../../lib/order-emails'
-import { loadProofOrder, saveProof } from '../../../../../lib/proof'
+import { loadProofOrder, saveProof, withProofLock } from '../../../../../lib/proof'
 
 type Body = { files?: unknown; note?: unknown }
 
@@ -18,19 +18,22 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
   }
   const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 2000) : ''
 
-  const order = await loadProofOrder(req.scope, req.params.id)
-  if (order.proof?.status === 'approved') {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, 'The customer already approved a proof.')
-  }
-  await saveProof(req.scope, order, {
-    status: 'sent',
-    round: (order.proof?.round ?? 0) + 1,
-    files: files.map((f: { url: string; name: string }) => ({
-      url: f.url,
-      name: f.name.slice(0, 200),
-    })),
-    ...(note ? { note } : {}),
-    sent_at: new Date().toISOString(),
+  const order = await withProofLock(req.scope, req.params.id, async () => {
+    const order = await loadProofOrder(req.scope, req.params.id)
+    if (order.proof?.status === 'approved') {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, 'The customer already approved a proof.')
+    }
+    await saveProof(req.scope, order, {
+      status: 'sent',
+      round: (order.proof?.round ?? 0) + 1,
+      files: files.map((f: { url: string; name: string }) => ({
+        url: f.url,
+        name: f.name.slice(0, 200),
+      })),
+      ...(note ? { note } : {}),
+      sent_at: new Date().toISOString(),
+    })
+    return order
   })
 
   const emailOrder = await loadEmailOrder(req.scope, order.id)

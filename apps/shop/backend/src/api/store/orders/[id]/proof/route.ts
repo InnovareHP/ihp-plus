@@ -3,7 +3,13 @@ import { MedusaError } from '@medusajs/framework/utils'
 import { sendShopEmail } from '../../../../../lib/email'
 import { loadEmailOrder } from '../../../../../lib/load-email-order'
 import { proofAnsweredEmail } from '../../../../../lib/order-emails'
-import { FEEDBACK_MAX, FEEDBACK_MIN, loadProofOrder, saveProof } from '../../../../../lib/proof'
+import {
+  FEEDBACK_MAX,
+  FEEDBACK_MIN,
+  loadProofOrder,
+  saveProof,
+  withProofLock,
+} from '../../../../../lib/proof'
 
 type Body = { action?: unknown; feedback?: unknown }
 
@@ -21,15 +27,18 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
     )
   }
 
-  const order = await loadProofOrder(req.scope, req.params.id)
-  if (order.proof?.status !== 'sent') {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, 'There is no proof waiting for you.')
-  }
-  const proof =
-    action === 'approve'
-      ? { ...order.proof, status: 'approved' as const, approved_at: new Date().toISOString() }
-      : { ...order.proof, status: 'changes' as const, feedback }
-  await saveProof(req.scope, order, proof)
+  const { order, proof } = await withProofLock(req.scope, req.params.id, async () => {
+    const order = await loadProofOrder(req.scope, req.params.id)
+    if (order.proof?.status !== 'sent') {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, 'There is no proof waiting for you.')
+    }
+    const proof =
+      action === 'approve'
+        ? { ...order.proof, status: 'approved' as const, approved_at: new Date().toISOString() }
+        : { ...order.proof, status: 'changes' as const, feedback }
+    await saveProof(req.scope, order, proof)
+    return { order, proof }
+  })
 
   const staff = process.env.SHOP_STAFF_EMAIL
   const emailOrder = staff ? await loadEmailOrder(req.scope, order.id) : null

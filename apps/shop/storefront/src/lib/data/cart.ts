@@ -512,8 +512,8 @@ export async function reorder(
   const order = await retrieveOrder(orderId)
   const proof = order.metadata?.proof as
     { status?: string; files?: { url: string }[] } | undefined
-  const approvedArtwork =
-    proof?.status === "approved" ? proof.files?.[0]?.url : undefined
+  const approvedFiles = proof?.status === "approved" ? (proof.files ?? []) : []
+  let designed = 0
 
   const failed: string[] = []
   for (const item of order.items ?? []) {
@@ -524,8 +524,15 @@ export async function reorder(
       | undefined
     // The approved proof is the finished artwork, so a designed item reorders without a new design fee.
     const nextDesign =
-      design?.kind === "request" && approvedArtwork
-        ? { kind: "upload", files: [], link: approvedArtwork }
+      design?.kind === "request" && approvedFiles.length
+        ? {
+            kind: "upload",
+            files: [],
+            // Staff send one proof file per designed item, in item order; fewer files share the last.
+            link: approvedFiles[Math.min(designed++, approvedFiles.length - 1)]!
+              .url,
+            brief: `Reprint of the design approved on order #${order.display_id}.`,
+          }
         : design && { ...design, ref: undefined }
     try {
       await addToCart({

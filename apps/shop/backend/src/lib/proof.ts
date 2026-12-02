@@ -46,3 +46,12 @@ export async function saveProof(
     .resolve(Modules.ORDER)
     .updateOrders([{ id: order.id, metadata: { ...order.metadata, proof } }])
 }
+
+/** Serializes proof changes per order, so two answers sent together cannot both pass the status check. */
+export function withProofLock<T>(
+  container: MedusaContainer,
+  orderId: string,
+  job: () => Promise<T>,
+) {
+  return container.resolve(Modules.LOCKING).execute(`ihp-proof:${orderId}`, job)
+}

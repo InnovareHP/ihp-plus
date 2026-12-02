@@ -53,7 +53,8 @@ const ImageOrPlaceholder = ({
   return image ? (
     <Image
       src={image}
-      alt="Thumbnail"
+      // Every thumbnail sits next to its product's name, so it is decorative.
+      alt=""
       className="absolute inset-0 object-cover object-center"
       draggable={false}
       quality={50}
