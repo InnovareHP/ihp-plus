@@ -73,6 +73,7 @@ import { TaskFormModal } from './task-form-modal'
 import { TaskListSection } from './task-list-section'
 import { TaskSelectionBar } from './task-selection-bar'
 import { TaskStats } from './task-stats'
+import classes from './task-board.module.css'
 
 // `priority` arrives as ?priority=urgent,high, so the parser is told it holds a list.
 const parseBoardQuery = searchParamsParser(boardQuerySchema, ['priority'])
@@ -441,7 +442,7 @@ export function TaskBoard() {
   const projectOptions = projectRows.map((project) => ({ value: project.id, label: project.name }))
 
   return (
-    <Stack gap="lg">
+    <Stack gap="lg" className={classes.board}>
       <ProjectSelect
         projects={projectRows}
         value={acrossProjects ? MY_TASKS_PROJECT : projectId}
@@ -457,6 +458,7 @@ export function TaskBoard() {
 
       <PageSection
         title="Board"
+        descriptionOnPhone={false}
         description={
           acrossProjects
             ? 'Everything assigned to you, from every project still in use.'
@@ -524,6 +526,10 @@ export function TaskBoard() {
             }
             primaryAction={
               <Button
+                // On a phone it floats at the thumb's corner, out of the way while picking tasks.
+                className={classes.newTask}
+                data-floating
+                data-hidden={selectedTasks.length > 0 || undefined}
                 leftSection={<IconPlus size={16} aria-hidden />}
                 // Across projects the form asks which project, so there is always somewhere to add.
                 disabled={!acrossProjects && listRows.length === 0}

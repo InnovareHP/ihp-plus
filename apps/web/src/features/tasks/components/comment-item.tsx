@@ -12,6 +12,7 @@ import type {
 } from '../schema'
 import { describeMoment } from '@/lib/relative-time'
 import { CommentEditForm } from './comment-edit-form'
+import touch from '@/components/touch-target.module.css'
 
 export interface CommentItemProps {
   comment: TaskCommentRow
@@ -75,7 +76,12 @@ export function CommentItem({
           {mine ? (
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>
-                <ActionIcon variant="subtle" color="gray" aria-label="Actions for your comment">
+                <ActionIcon
+                  className={touch.target}
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Actions for your comment"
+                >
                   <IconDotsVertical size={16} aria-hidden />
                 </ActionIcon>
               </Menu.Target>

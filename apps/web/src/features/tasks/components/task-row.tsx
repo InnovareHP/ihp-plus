@@ -4,6 +4,7 @@ import { ActionIcon, Badge, Checkbox, Group, Menu, Paper, Stack, Text } from '@m
 import {
   IconArrowDown,
   IconArrowUp,
+  IconCheckbox,
   IconClock,
   IconDotsVertical,
   IconListCheck,
@@ -24,6 +25,7 @@ import { formatDuration } from '../utils/duration'
 import { ParentTaskLine } from './parent-task-line'
 import { ProjectTaskLine } from './project-task-line'
 import touch from '@/components/touch-target.module.css'
+import classes from './task-row.module.css'
 
 const due = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -61,11 +63,20 @@ export function TaskRow({
   const assignees = task.assignees.map((assignee) => assignee.name).join(', ')
 
   return (
-    <Paper component="li" withBorder p="sm" radius="md">
+    <Paper
+      component="li"
+      withBorder
+      p="sm"
+      radius="md"
+      className={classes.row}
+      data-selected={isSelected || undefined}
+    >
       <Group justify="space-between" wrap="nowrap" align="flex-start" gap="sm">
         <Group wrap="nowrap" align="flex-start" gap="sm" style={{ minWidth: 0 }}>
           {/* Two checkboxes, two jobs: one finishes the task, one picks it out of the list. */}
+          {/* On a phone two boxes side by side read as one, so picking moves into the menu. */}
           <Checkbox
+            visibleFrom="sm"
             checked={isSelected}
             onChange={(event) => onSelect(task, event.currentTarget.checked)}
             aria-label={`Select ${task.name}`}
@@ -99,7 +110,7 @@ export function TaskRow({
             <ProjectTaskLine task={task} />
             <ParentTaskLine task={task} />
             <Group gap="xs" wrap="wrap">
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="dimmed" visibleFrom="sm">
                 #{task.taskNumber}
               </Text>
               <Badge size="sm" variant="light" color={TASK_PRIORITY_COLORS[task.priority]}>
@@ -170,7 +181,9 @@ export function TaskRow({
         </Group>
 
         <Group gap={4} wrap="nowrap">
+          {/* The arrows cost a phone row 88px of its name, so there they live in the menu. */}
           <ActionIcon
+            visibleFrom="sm"
             className={touch.target}
             variant="subtle"
             aria-label={`Move ${task.name} up`}
@@ -180,6 +193,7 @@ export function TaskRow({
             <IconArrowUp size={16} aria-hidden />
           </ActionIcon>
           <ActionIcon
+            visibleFrom="sm"
             className={touch.target}
             variant="subtle"
             aria-label={`Move ${task.name} down`}
@@ -210,6 +224,29 @@ export function TaskRow({
                 onClick={() => onEdit(task)}
               >
                 Edit task
+              </Menu.Item>
+              <Menu.Item
+                hiddenFrom="sm"
+                leftSection={<IconCheckbox size={16} aria-hidden />}
+                onClick={() => onSelect(task, !isSelected)}
+              >
+                {isSelected ? 'Deselect task' : 'Select task'}
+              </Menu.Item>
+              <Menu.Item
+                hiddenFrom="sm"
+                leftSection={<IconArrowUp size={16} aria-hidden />}
+                disabled={!canMoveUp}
+                onClick={() => onMoveUp(task)}
+              >
+                Move up
+              </Menu.Item>
+              <Menu.Item
+                hiddenFrom="sm"
+                leftSection={<IconArrowDown size={16} aria-hidden />}
+                disabled={!canMoveDown}
+                onClick={() => onMoveDown(task)}
+              >
+                Move down
               </Menu.Item>
               <Menu.Item
                 color="red"

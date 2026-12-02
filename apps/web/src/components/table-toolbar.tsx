@@ -99,7 +99,7 @@ export function TableToolbar<TQuery extends Record<string, unknown>>({
         </Group>
 
         {action || primaryAction ? (
-          <Group gap="sm" wrap="wrap" w={{ base: '100%', sm: 'auto' }}>
+          <Group gap="sm" wrap="wrap" className={classes.end}>
             {action}
             {primaryAction ? <Box className={classes.primary}>{primaryAction}</Box> : null}
           </Group>

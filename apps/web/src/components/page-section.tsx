@@ -7,25 +7,35 @@ export interface PageSectionProps {
   actions?: ReactNode
   /** Caps the card itself: a one-column form reads as a column, not as a wide box. */
   maw?: number
+  /** False hides the description below 768px, where it pushed the content a screen down. */
+  descriptionOnPhone?: boolean
   children: ReactNode
 }
 
-export function PageSection({ title, description, actions, maw, children }: PageSectionProps) {
+export function PageSection({
+  title,
+  description,
+  actions,
+  maw,
+  descriptionOnPhone = true,
+  children,
+}: PageSectionProps) {
   return (
     <Card component="section" p={{ base: 'md', sm: 'lg' }} maw={maw} w="100%">
-      <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm" mb="md">
-        <Stack gap={2} miw={0}>
-          <Title order={2} size="h5">
+      <Stack gap={2} mb="md">
+        {/* The description sits under the title row, so short actions share the title's line. */}
+        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+          <Title order={2} size="h5" miw={0}>
             {title}
           </Title>
-          {description ? (
-            <Text size="sm" c="dimmed" maw="70ch">
-              {description}
-            </Text>
-          ) : null}
-        </Stack>
-        {actions ? <Group gap="xs">{actions}</Group> : null}
-      </Group>
+          {actions ? <Group gap="xs">{actions}</Group> : null}
+        </Group>
+        {description ? (
+          <Text size="sm" c="dimmed" maw="70ch" visibleFrom={descriptionOnPhone ? undefined : 'sm'}>
+            {description}
+          </Text>
+        ) : null}
+      </Stack>
       {children}
     </Card>
   )

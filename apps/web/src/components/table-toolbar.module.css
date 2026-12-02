@@ -18,10 +18,22 @@
   }
 }
 
-/* The search takes what the row has left once Filters has its width. */
+/* On a phone the end group's children join the search row, so a "More" button sits beside Filters. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .end.end {
+    display: contents;
+  }
+
+  /* A main action that floats over the page needs no row of its own. */
+  .primary:has(> [data-floating]) {
+    display: contents;
+  }
+}
+
+/* The search takes what the row has left once Filters and a "More" button have their width. */
 .searchRow {
-  flex: 1 1 100%;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min(100%, 14rem);
 
   & > :first-child {
     flex: 1 1 auto;

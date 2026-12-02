@@ -1,0 +1,12 @@
+/* One line a phone swipes through, rather than chips stacking into rows above the tasks. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .row.row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .row.row > * {
+    flex: none;
+  }
+}

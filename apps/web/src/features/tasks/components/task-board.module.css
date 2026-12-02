@@ -1,0 +1,22 @@
+@media (max-width: $mantine-breakpoint-sm) {
+  /* Room under the last task, so the floating button never sits on its menu. */
+  .board {
+    padding-bottom: 72px;
+  }
+
+  .newTask {
+    position: fixed;
+    right: var(--mantine-spacing-md);
+    bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+    z-index: 150;
+    height: 52px;
+    padding-inline: var(--mantine-spacing-lg);
+    border-radius: 999px;
+    box-shadow: var(--mantine-shadow-lg);
+  }
+
+  /* Picking tasks brings up the selection bar along the same edge, so the button steps aside. */
+  .newTask[data-hidden] {
+    display: none;
+  }
+}

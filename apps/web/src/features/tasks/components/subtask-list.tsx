@@ -24,6 +24,7 @@ import {
 import { useForm } from 'react-hook-form'
 import { subtaskFormSchema, type SubtaskFormValues, type TaskSubtaskRow } from '../schema'
 import touch from '@/components/touch-target.module.css'
+import classes from './subtask-list.module.css'
 
 export interface SubtaskListProps {
   subtasks: readonly TaskSubtaskRow[]
@@ -74,25 +75,25 @@ export function SubtaskList({
   }
 
   return (
-    <Stack gap="xs">
-      {subtasks.length === 0 ? (
-        <Text size="sm" c="dimmed">
-          No subtasks yet. Break the work down if it takes more than one sitting.
+    <Stack gap="xs" component="section" aria-label="Subtasks">
+      <Group gap="xs" align="center" wrap="nowrap">
+        <Text size="xs" fw={700} tt="uppercase" c="dimmed" flex="none">
+          Subtasks
         </Text>
-      ) : (
+        {subtasks.length > 0 ? (
+          <Text size="xs" c="dimmed" flex="none">
+            {done} of {subtasks.length} done
+          </Text>
+        ) : null}
+      </Group>
+      {subtasks.length === 0 ? null : (
         <>
-          <Group gap="xs" align="center">
-            <Text size="sm" c="dimmed">
-              {done} of {subtasks.length} done
-            </Text>
-            <Progress
-              value={(done / subtasks.length) * 100}
-              size="sm"
-              flex={1}
-              aria-hidden
-              // The count above says it in words, so the bar is decoration.
-            />
-          </Group>
+          <Progress
+            value={(done / subtasks.length) * 100}
+            size="sm"
+            aria-hidden
+            // The count above says it in words, so the bar is decoration.
+          />
 
           <Stack component="ul" gap={4} p={0} style={{ listStyle: 'none' }}>
             {subtasks.map((subtask, index) => (
@@ -179,17 +180,15 @@ export function SubtaskList({
           <TextInput
             {...register('name')}
             label="Add a subtask"
-            placeholder="One step of this task"
+            // The section's heading says what the field is for, so its label stays for screen readers.
+            labelProps={{ className: classes.hiddenLabel }}
+            placeholder="Add a subtask"
+            leftSection={<IconPlus size={16} aria-hidden />}
             flex={1}
             error={errors.name?.message}
             errorProps={{ role: 'alert' }}
           />
-          <Button
-            type="submit"
-            variant="default"
-            loading={isSubmitting || isAdding}
-            leftSection={<IconPlus size={16} aria-hidden />}
-          >
+          <Button type="submit" variant="light" loading={isSubmitting || isAdding}>
             Add
           </Button>
         </Group>
