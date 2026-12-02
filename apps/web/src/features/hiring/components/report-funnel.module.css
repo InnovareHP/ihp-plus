@@ -1,0 +1,45 @@
+/* A phone reads each stage as two lines, name and count then the bar, instead of a sideways scroll. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .funnel.funnel .inner {
+    min-width: 0;
+  }
+
+  .funnel.funnel table,
+  .funnel.funnel tbody {
+    display: block;
+  }
+
+  /* The header row stays for screen readers; only its pixels go. */
+  .funnel.funnel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .funnel.funnel tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px var(--mantine-spacing-md);
+    padding: var(--mantine-spacing-sm) 0;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+
+  .funnel.funnel tbody :is(th, td) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .funnel.funnel tbody td {
+    font-weight: 600;
+  }
+
+  .funnel.funnel tbody td:last-child {
+    grid-column: 1 / -1;
+    font-weight: 400;
+  }
+}

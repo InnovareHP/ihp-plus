@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import touch from '@/components/touch-target.module.css'
 import { applicationRoute } from '@/lib/routes'
 import { daysSince, type ApplicationSummary, type Stage } from '../schema'
+import classes from './applicant-card.module.css'
 
 const dateOnly = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -26,16 +27,22 @@ export function ApplicantCard({ application, actions, nextStage, onAdvance }: Ap
     <Card component="li" withBorder padding="sm" radius="md">
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
         <Stack gap={2} miw={0}>
-          <Anchor component={Link} href={applicationRoute(application.id)} fw={600} size="sm">
+          <Anchor
+            component={Link}
+            href={applicationRoute(application.id)}
+            fw={600}
+            fz={{ base: 'md', sm: 'sm' }}
+            className={classes.open}
+          >
             {application.fullName}
           </Anchor>
-          <Text size="xs" c="dimmed">
+          <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
             Applied {dateOnly.format(new Date(application.createdAt))}
           </Text>
           <Group gap={6} wrap="nowrap">
             {/* Weight, not colour, marks someone left waiting a week, so it reads in both themes. */}
             <Text
-              size="xs"
+              fz={{ base: 'sm', sm: 'xs' }}
               c={waiting >= 7 ? undefined : 'dimmed'}
               fw={waiting >= 7 ? 600 : undefined}
             >
@@ -46,14 +53,14 @@ export function ApplicantCard({ application, actions, nextStage, onAdvance }: Ap
             {application.hasResume ? <IconFileText size={14} aria-label="Resume attached" /> : null}
           </Group>
         </Stack>
-        {actions}
+        <div className={classes.above}>{actions}</div>
       </Group>
       {/* The commonest move one tap away, so a phone needs no trip through the menu. */}
       {nextStage ? (
         <Button
           variant="default"
           size="sm"
-          className={touch.target}
+          className={`${touch.target} ${classes.above}`}
           mt="xs"
           fullWidth
           rightSection={<IconArrowRight size={16} aria-hidden />}

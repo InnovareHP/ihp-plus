@@ -1,0 +1,20 @@
+/* Sixteen controls wrapped into three rows on a phone; one row that swipes keeps the text in view. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .toolbar.toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toolbar.toolbar > * {
+    flex: none;
+  }
+}
+
+/* A fingertip needs more than the 26 px a mouse is given. */
+@media (pointer: coarse) {
+  .control.control {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

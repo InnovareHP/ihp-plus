@@ -1,0 +1,13 @@
+/* The name's tap area stretches over the whole card, which opens the application. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* The menu and the move button stay tappable above the stretched name. */
+.above {
+  position: relative;
+  z-index: 1;
+}

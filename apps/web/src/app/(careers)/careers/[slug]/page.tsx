@@ -3,9 +3,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { LinkAnchor } from '@/components/link-anchor'
+import { PageBreadcrumbs } from '@/components/page-breadcrumbs'
 import { ApplicationForm } from '@/features/hiring/components/application-form'
 import { PostingDescription } from '@/features/hiring/components/posting-description'
-import { PostingMeta } from '@/features/hiring/components/posting-meta'
+import { ApplyBar } from '@/features/hiring/components/apply-bar'
+import { PostingFacts } from '@/features/hiring/components/posting-facts'
 import { jobPostingLd } from '@/features/hiring/utils/job-posting-ld'
 import { loadPublicPosting } from '@/features/hiring/public-service'
 import { portalUrl } from '@/lib/email'
@@ -52,31 +54,37 @@ export default async function CareersPostingPage({ params }: Params) {
       ) : null}
 
       <Stack gap="sm">
-        <LinkAnchor href={routes.careers} size="sm" w="fit-content">
-          All openings
-        </LinkAnchor>
-        <Text size="sm" c="dimmed">
+        <PageBreadcrumbs
+          items={[{ label: 'All openings', href: routes.careers }, { label: posting.title }]}
+        />
+        {/* The logo above already names the company on a phone. */}
+        <Text size="sm" c="dimmed" visibleFrom="sm">
           {organizationName}
         </Text>
-        <Title order={1}>{posting.title}</Title>
-        <PostingMeta {...posting} />
-        {posting.closesAt && posting.isOpen ? (
-          <Text size="sm" c="dimmed">
-            Applications close {dateOnly.format(new Date(posting.closesAt))}
-          </Text>
-        ) : null}
+        <Title order={1} fz={{ base: 'h2', sm: 'h1' }} lh={{ base: 'h2', sm: 'h1' }}>
+          {posting.title}
+        </Title>
       </Stack>
 
+      <PostingFacts
+        {...posting}
+        closesOn={
+          posting.closesAt && posting.isOpen
+            ? dateOnly.format(new Date(posting.closesAt))
+            : undefined
+        }
+      />
       <PostingDescription html={posting.description} />
 
       <Divider />
 
       {posting.isOpen ? (
-        <Stack gap="md" component="section" aria-labelledby="apply-heading">
+        <Stack gap="md" component="section" id="apply" aria-labelledby="apply-heading">
           <Title order={2} size="h3" id="apply-heading">
             Apply for this role
           </Title>
           <ApplicationForm posting={posting} organizationName={organizationName} />
+          <ApplyBar targetId="apply" />
         </Stack>
       ) : (
         <Alert color="gray" variant="light" title="This role is no longer taking applications">

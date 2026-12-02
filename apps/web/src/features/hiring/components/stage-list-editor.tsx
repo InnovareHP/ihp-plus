@@ -78,31 +78,34 @@ export function StageListEditor({
               <Card withBorder padding="md">
                 <Stack gap="sm">
                   <Group justify="space-between" wrap="nowrap" align="flex-start">
-                    <Group gap="xs" wrap="wrap">
-                      <Text fw={600} size="sm">
-                        Stage {index + 1}
-                      </Text>
-                      {isEntry ? (
-                        <Badge variant="light" size="sm">
-                          New applications land here
-                        </Badge>
+                    {/* The badges sit on their own line, so the title never shares it with a wrap. */}
+                    <Stack gap={6} miw={0}>
+                      <Text fw={600}>Stage {index + 1}</Text>
+                      {isEntry || stage.message?.trim() || inStage > 0 ? (
+                        <Group gap="xs" wrap="wrap">
+                          {isEntry ? (
+                            <Badge variant="light" size="sm">
+                              New applications land here
+                            </Badge>
+                          ) : null}
+                          {stage.message?.trim() ? (
+                            <Badge
+                              variant="light"
+                              color="teal"
+                              size="sm"
+                              leftSection={<IconMail size={12} aria-hidden />}
+                            >
+                              Emails the applicant
+                            </Badge>
+                          ) : null}
+                          {inStage > 0 ? (
+                            <Badge variant="outline" color="gray" size="sm">
+                              {inStage} here now
+                            </Badge>
+                          ) : null}
+                        </Group>
                       ) : null}
-                      {stage.message?.trim() ? (
-                        <Badge
-                          variant="light"
-                          color="teal"
-                          size="sm"
-                          leftSection={<IconMail size={12} aria-hidden />}
-                        >
-                          Emails the applicant
-                        </Badge>
-                      ) : null}
-                      {inStage > 0 ? (
-                        <Badge variant="outline" color="gray" size="sm">
-                          {inStage} here now
-                        </Badge>
-                      ) : null}
-                    </Group>
+                    </Stack>
                     {isEntry ? null : (
                       <Group gap={4} wrap="nowrap">
                         <ActionIcon

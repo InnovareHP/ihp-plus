@@ -1,6 +1,7 @@
 'use client'
 
 import { Alert, Badge, Box, Button, Card, Group, Skeleton, Stack, Text, Title } from '@mantine/core'
+import { useRef, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { LinkButton } from '@/components/link-button'
 import { careersPostingRoute } from '@/lib/routes'
@@ -11,6 +12,7 @@ import { ApplicantCard } from './applicant-card'
 import { ApplicationActionsMenu } from './application-actions-menu'
 import { DecisionModals } from './decision-modals'
 import classes from './pipeline-board.module.css'
+import { StageChips } from './stage-chips'
 
 export interface PipelineBoardProps {
   posting: PostingRow
@@ -20,6 +22,30 @@ export interface PipelineBoardProps {
 export function PipelineBoard({ posting, rejectionMessage }: PipelineBoardProps) {
   const pipeline = usePipeline(posting.id)
   const decisions = useApplicationDecisions()
+  const board = useRef<HTMLDivElement>(null)
+  // Which column a phone has swiped to; only the chips read it.
+  const [shown, setShown] = useState(0)
+
+  function columnAt(index: number) {
+    return board.current?.children.item(index) as HTMLElement | null | undefined
+  }
+
+  function onBoardScroll() {
+    const first = columnAt(0)
+    const step = first ? first.offsetWidth + 16 : 0
+    if (step > 0 && board.current) setShown(Math.round(board.current.scrollLeft / step))
+  }
+
+  function pick(stageId: string) {
+    const index = posting.stages.findIndex((stage) => stage.id === stageId)
+    const column = columnAt(index)
+    if (!column || !board.current) return
+    board.current.scrollTo({
+      left: column.offsetLeft - board.current.offsetLeft,
+      behavior: 'smooth',
+    })
+    setShown(index)
+  }
 
   if (pipeline.isPending) {
     return (
@@ -74,7 +100,16 @@ export function PipelineBoard({ posting, rejectionMessage }: PipelineBoardProps)
       <Text size="xs" c="dimmed" aria-hidden mb="xs" opacity={pipeline.isFetching ? 1 : 0}>
         Updating…
       </Text>
-      <Box className={classes.board}>
+      <StageChips
+        stages={posting.stages.map((stage) => ({
+          id: stage.id,
+          name: stage.name,
+          count: pipeline.data.filter((row) => row.stageId === stage.id).length,
+        }))}
+        activeId={posting.stages[shown]?.id}
+        onPick={pick}
+      />
+      <Box ref={board} className={classes.board} onScroll={onBoardScroll}>
         {posting.stages.map((stage, index) => {
           const here = pipeline.data.filter((row) => row.stageId === stage.id)
           const headingId = `stage-${stage.id}`

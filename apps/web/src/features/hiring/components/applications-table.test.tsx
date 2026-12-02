@@ -68,6 +68,14 @@ describe('ApplicationsTable', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('sums up the job and when they applied in one line for the phone card', async () => {
+    rpc.listApplications.mockResolvedValue(pageOf([ROW]))
+    renderTable()
+
+    const row = await screen.findByRole('row', { name: /Grace Hopper/ })
+    expect(within(row).getByText(/^Registered nurse · Applied /)).toBeInTheDocument()
+  })
+
   it('offers no stage moves without a posting’s stages, only the decision', async () => {
     rpc.listApplications.mockResolvedValue(pageOf([ROW]))
     const user = userEvent.setup()

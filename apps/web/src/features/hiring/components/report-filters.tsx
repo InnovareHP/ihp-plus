@@ -24,7 +24,8 @@ export function ReportFilters({ postingOptions }: ReportFiltersProps) {
   const { query, setQuery } = useUrlQuery(parseReportQuery, DEFAULT_REPORT_QUERY)
 
   return (
-    <Group gap="md" align="flex-end" wrap="wrap">
+    // Two short filters share one row on a phone instead of stacking a screen down.
+    <Group gap="sm" align="flex-end" wrap="nowrap">
       <Select
         label="Applied in"
         data={PERIOD_OPTIONS}
@@ -33,7 +34,9 @@ export function ReportFilters({ postingOptions }: ReportFiltersProps) {
           setQuery({ period: REPORT_PERIODS.find((period) => period === value) ?? 'all' })
         }
         allowDeselect={false}
-        w={{ base: '100%', xs: 200 }}
+        flex={{ base: 1, xs: 'none' }}
+        miw={0}
+        w={{ base: 'auto', xs: 200 }}
       />
       <Select
         label="Posting"
@@ -43,7 +46,9 @@ export function ReportFilters({ postingOptions }: ReportFiltersProps) {
         placeholder="All postings"
         clearable
         searchable={postingOptions.length > 8}
-        w={{ base: '100%', xs: 320 }}
+        flex={{ base: 1, xs: 'none' }}
+        miw={0}
+        w={{ base: 'auto', xs: 320 }}
       />
     </Group>
   )

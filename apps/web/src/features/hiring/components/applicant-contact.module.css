@@ -1,0 +1,12 @@
+.rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+  align-items: baseline;
+  margin: 0;
+}
+
+.rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

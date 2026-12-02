@@ -4,6 +4,7 @@
 import { Progress, Table, Text } from '@mantine/core'
 import type { ReportFunnelStep } from '../schema'
 import { formatShare, shareOf } from '../utils/report'
+import classes from './report-funnel.module.css'
 
 const number = new Intl.NumberFormat('en-US')
 
@@ -14,7 +15,11 @@ export interface ReportFunnelProps {
 
 export function ReportFunnel({ steps, applications }: ReportFunnelProps) {
   return (
-    <Table.ScrollContainer minWidth={480}>
+    <Table.ScrollContainer
+      minWidth={480}
+      className={classes.funnel}
+      classNames={{ scrollContainerInner: classes.inner }}
+    >
       <Table verticalSpacing="xs" aria-label="Applicants reaching each stage">
         <Table.Thead>
           <Table.Tr>

@@ -31,6 +31,7 @@ import {
   type FormRow,
 } from '../schema'
 import { useDeleteForm, useForms, useSetFormStatus } from '../hooks/use-forms'
+import classes from './forms-table.module.css'
 
 const updated = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -67,6 +68,8 @@ interface KindCopy {
   editRoute: (formId: string) => string
   label: string
   usage: string
+  /** One of what the usage column counts, for the phone card's line. */
+  usageOne: string
   emptyTitle: string
   emptyDescription: string
 }
@@ -77,6 +80,7 @@ const KIND_COPY: Record<FormKind, KindCopy> = {
     editRoute: requestFormRoute,
     label: 'Request forms',
     usage: 'Requests',
+    usageOne: 'request',
     emptyTitle: 'No request forms yet',
     emptyDescription: 'Build the first one and pick which departments it is offered to.',
   },
@@ -85,6 +89,7 @@ const KIND_COPY: Record<FormKind, KindCopy> = {
     editRoute: evaluationFormRoute,
     label: 'Evaluation forms',
     usage: 'Evaluations',
+    usageOne: 'evaluation',
     emptyTitle: 'No evaluation forms yet',
     emptyDescription: 'Build the first one and you can assign it to a supervisor.',
   },
@@ -93,6 +98,7 @@ const KIND_COPY: Record<FormKind, KindCopy> = {
     editRoute: applicationFormRoute,
     label: 'Application forms',
     usage: 'Postings',
+    usageOne: 'posting',
     emptyTitle: 'No application forms yet',
     emptyDescription:
       'Build one for the questions a job posting asks beyond name, email, phone and resume.',
@@ -102,6 +108,7 @@ const KIND_COPY: Record<FormKind, KindCopy> = {
     editRoute: scorecardFormRoute,
     label: 'Scorecards',
     usage: 'Postings',
+    usageOne: 'posting',
     emptyTitle: 'No scorecards yet',
     emptyDescription:
       'Build one for what interviewers should judge, then pick it on a job posting.',
@@ -158,7 +165,12 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
       rowHeader: true,
       render: (form) => (
         <Stack gap={0}>
-          <Link href={editRoute(form.id)}>{form.name}</Link>
+          {/* A sized Text lets the phone card lift the name above the lines under it. */}
+          <Text size="sm" fw={600}>
+            <Link href={editRoute(form.id)} className={classes.name}>
+              {form.name}
+            </Link>
+          </Text>
           <Text size="xs" c="dimmed">
             {form.fields.length} {form.fields.length === 1 ? 'question' : 'questions'} · updated{' '}
             {updated.format(new Date(form.updatedAt))}
@@ -171,6 +183,7 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
       key: 'status',
       header: 'Status',
       width: 130,
+      phoneBadge: true,
       render: (form) => (
         <Badge color={STATUS_COLORS[form.status]} variant="light">
           {FORM_STATUS_LABELS[form.status]}
@@ -178,9 +191,22 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
       ),
     },
     {
+      key: 'usage',
+      header: copy.usage,
+      phoneOnly: true,
+      render: (form) => (
+        <Text size="sm">
+          {form.submissionCount === 0
+            ? `No ${copy.usage.toLowerCase()} yet`
+            : `${form.submissionCount} ${form.submissionCount === 1 ? copy.usageOne : copy.usage.toLowerCase()}`}
+        </Text>
+      ),
+    },
+    {
       key: 'submissions',
       header: copy.usage,
       width: 110,
+      hideOnPhone: true,
       render: (form) => <Text size="sm">{form.submissionCount}</Text>,
     },
     {

@@ -103,6 +103,18 @@ describe('PostingsTable', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('sums up applicants and the closing date in one line for the phone card', async () => {
+    render(<PostingsTable />)
+
+    const open = await screen.findByRole('row', { name: /Billing specialist/ })
+    expect(within(open).getByText('4 in progress of 7 · Closes Oct 31, 2026')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Registered nurse/ })).getByText(
+        'No applicants yet · No end date',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('says how to start when there are no postings', async () => {
     rpc.listPostings.mockResolvedValue(pageOf([]))
     render(<PostingsTable />)

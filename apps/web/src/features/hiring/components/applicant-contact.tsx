@@ -1,10 +1,12 @@
 'use client'
 
-import { Anchor, Group, Stack, Text } from '@mantine/core'
+import { Anchor, Box, Text } from '@mantine/core'
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { describeMoment } from '@/lib/relative-time'
 import { postingRoute } from '@/lib/routes'
 import type { ApplicationSummary } from '../schema'
+import classes from './applicant-contact.module.css'
 
 export function ApplicantContact({ application }: { application: ApplicationSummary }) {
   const rows = [
@@ -40,17 +42,18 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
   ]
 
   return (
-    <Stack component="dl" gap="sm" m={0}>
+    // A label column and a value column, so a long value wraps beside its label, not under it.
+    <Box component="dl" className={classes.rows}>
       {rows.map((row) => (
-        <Group key={row.label} gap="md" align="baseline" wrap="wrap">
-          <Text component="dt" size="sm" c="dimmed" miw={120}>
+        <Fragment key={row.label}>
+          <Text component="dt" size="sm" c="dimmed">
             {row.label}
           </Text>
-          <Text component="dd" size="sm" m={0}>
+          <Text component="dd" size="sm">
             {row.value}
           </Text>
-        </Group>
+        </Fragment>
       ))}
-    </Stack>
+    </Box>
   )
 }

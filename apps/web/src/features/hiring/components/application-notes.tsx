@@ -14,7 +14,8 @@ export interface ApplicationNotesProps {
 export function ApplicationNotes({ notes, onDelete }: ApplicationNotesProps) {
   if (notes.length === 0) {
     return (
-      <Text size="sm" c="dimmed">
+      // The composer under it already says what to do, so a phone skips this line.
+      <Text size="sm" c="dimmed" visibleFrom="sm">
         No notes yet. What the team thinks after a call or an interview goes here.
       </Text>
     )
