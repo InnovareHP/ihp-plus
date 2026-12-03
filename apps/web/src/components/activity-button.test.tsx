@@ -213,6 +213,16 @@ describe('ActivityButton', () => {
     expect(rpc.clockOut).not.toHaveBeenCalled()
   })
 
+  // Clocking out from the button carries no daily-task plan, so every task list goes empty.
+  const NO_PLAN = {
+    selfieKey: '',
+    location: '',
+    dailyTasks: [],
+    carriedTaskIds: [],
+    doneTaskIds: [],
+    droppedTaskIds: [],
+  }
+
   it('clocks out once the confirmation is given', async () => {
     const user = userEvent.setup()
     render(<ActivityButton />)
@@ -221,9 +231,7 @@ describe('ActivityButton', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Clock out?' })
     await user.click(within(dialog).getByRole('button', { name: 'Clock out' }))
 
-    await waitFor(() =>
-      expect(rpc.clockOut).toHaveBeenCalledWith({ selfieKey: '', location: '', note: '' }),
-    )
+    await waitFor(() => expect(rpc.clockOut).toHaveBeenCalledWith({ ...NO_PLAN, note: '' }))
   })
 
   it('carries the note the company asks for', async () => {
@@ -243,11 +251,7 @@ describe('ActivityButton', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Clock out' }))
 
     await waitFor(() =>
-      expect(rpc.clockOut).toHaveBeenCalledWith({
-        selfieKey: '',
-        location: '',
-        note: 'Stock count',
-      }),
+      expect(rpc.clockOut).toHaveBeenCalledWith({ ...NO_PLAN, note: 'Stock count' }),
     )
   })
 
