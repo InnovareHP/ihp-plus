@@ -7,7 +7,7 @@ import { formatDuration } from '../utils/duration'
 import { TaskAboutPanel } from './task-about-panel'
 import { TaskCommentsPanel } from './task-comments-panel'
 import { TaskHistoryPanel } from './task-history-panel'
-import { TaskProperties } from './task-properties'
+import { TaskProperties, type TaskPropertiesEditing } from './task-properties'
 import classes from './task-detail-modal.module.css'
 import { TaskTimePanel } from './task-time-panel'
 
@@ -20,6 +20,8 @@ export interface TaskDetailModalProps {
   onOpenTask: (taskId: string) => void
   viewer: TaskAssigneeRef
   colleagues: readonly TaskAssigneeRef[]
+  /** Lets the status, priority, assignee and due lines be changed in place. */
+  editing?: TaskPropertiesEditing
   onClose: () => void
 }
 
@@ -29,6 +31,7 @@ export function TaskDetailModal({
   onTabChange,
   viewer,
   colleagues,
+  editing,
   onClose,
   onOpenTask,
 }: TaskDetailModalProps) {
@@ -68,7 +71,7 @@ export function TaskDetailModal({
         >
           {/* Above the tabs, because where a task stands is why the dialog was opened. */}
           <Box mb="lg">
-            <TaskProperties task={task} />
+            <TaskProperties task={task} editing={editing} />
           </Box>
 
           <Tabs.List aria-label={`Task #${task.taskNumber}`} mb="md" className={classes.tabs}>

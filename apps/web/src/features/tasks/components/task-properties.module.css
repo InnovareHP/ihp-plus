@@ -23,3 +23,61 @@
   height: 10px;
   border-radius: 50%;
 }
+
+/* A property that opens a picker reads as the value it is, with a hover tint and a chevron. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  margin-inline-start: calc(var(--mantine-spacing-xs) * -1);
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 1px;
+  }
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    min-height: 44px;
+  }
+}
+
+.triggerValue {
+  min-width: 0;
+}
+
+.chevron {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.option {
+  @media (max-width: $mantine-breakpoint-sm) {
+    min-height: 44px;
+  }
+}
+
+/* A long team scrolls inside the menu rather than off the screen. */
+.peopleDropdown {
+  max-height: min(320px, 60dvh);
+  overflow-y: auto;
+}
+
+/* Quick picks share the width evenly and are thumb-sized on a phone. */
+.quickPick {
+  flex: 1;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    min-height: 44px;
+  }
+}

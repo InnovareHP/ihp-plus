@@ -62,6 +62,7 @@ import { storeFiles } from '../attachments'
 import { taskKeys } from '../query-keys'
 import { DeleteListModal } from './delete-list-modal'
 import { TaskDetailModal } from './task-detail-modal'
+import type { TaskPropertiesEditing } from './task-properties'
 import { QuickFilters } from './quick-filters'
 import { TaskKanban } from './task-kanban'
 import { ListFormModal } from './list-form-modal'
@@ -268,6 +269,31 @@ export function TaskBoard() {
     () => people.map((person) => ({ userId: person.value, name: person.label })),
     [people],
   )
+
+  // Status, priority, assignee and due date change from the task window without opening the form.
+  const propertyEditing = useMemo<TaskPropertiesEditing | undefined>(() => {
+    if (!openTask) return undefined
+    const taskId = openTask.id
+    return {
+      statuses: statusRows,
+      people: colleagues,
+      onChange: (change) => {
+        if ('status' in change) {
+          update.mutate({ taskId, statusId: change.status.id, status: change.status })
+        } else if ('priority' in change) {
+          update.mutate({ taskId, priority: change.priority })
+        } else if ('assignees' in change) {
+          update.mutate({
+            taskId,
+            assigneeIds: change.assignees.map((one) => one.userId),
+            assignees: change.assignees,
+          })
+        } else {
+          update.mutate({ taskId, dueDate: change.dueDate })
+        }
+      },
+    }
+  }, [openTask, statusRows, colleagues, update])
 
   const selectedTasks = useMemo(
     () => tasks.filter((task) => selected.has(task.id)),
@@ -686,6 +712,7 @@ export function TaskBoard() {
         onOpenTask={(taskId) => setQuery({ task: taskId, tab: 'task' })}
         viewer={viewer}
         colleagues={colleagues}
+        editing={propertyEditing}
         onClose={() => setQuery({ task: '', tab: 'task' })}
       />
 
