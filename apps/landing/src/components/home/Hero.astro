@@ -28,7 +28,7 @@ import StartBadge from './StartBadge.astro'
     />
     <HeroBackdrop />
   </div>
-  <div class="hero-bulge absolute bottom-0 left-1/2" style={`--bulge: url(${bulge.src})`}>
+  <div class="hero-bulge absolute bottom-0 left-1/2" style={`--bulge: url("${bulge.src}")`}>
     <Picture {...photo} formats={[...photo.formats]} loading="eager" class="hero-photo" />
   </div>
 

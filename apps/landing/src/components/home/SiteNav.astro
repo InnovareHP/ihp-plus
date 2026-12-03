@@ -1,4 +1,5 @@
 ---
+import { NAV_SERVICES } from '../../data/services'
 import NavServicesMenu from './NavServicesMenu.astro'
 
 // Rooted at "/" so the links also work from the service pages; every page has its own #contact.
@@ -7,6 +8,12 @@ const RIGHT = [
   { href: '/careers/', label: 'Careers' },
   { href: '#contact', label: 'Contact' },
 ]
+
+// Contact is the menu's button, so it is not repeated as a row.
+const PHONE_PAGES = RIGHT.filter((item) => item.href !== '#contact')
+
+const phoneLink =
+  'flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-white transition-colors duration-150 hover:bg-white/10 focus-visible:bg-white/10 focus-visible:ring-2 focus-visible:ring-mint-300 focus-visible:outline-none motion-reduce:transition-none'
 
 const link =
   'rounded-sm text-[13px] text-white underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-mint-300 focus-visible:outline-none'
@@ -24,8 +31,88 @@ const link =
     class="group px-4 pt-6 sm:pt-[27px] data-[scrolled=true]:pt-3 sm:data-[scrolled=true]:pt-3"
   >
     <!-- The lockup sits under the links, so the design leaves the middle of the bar open for it. -->
+    <!-- A phone gets one menu button instead of two crowded rows of links over the hero. -->
+    <div data-phone-nav class="relative sm:hidden">
+      <div
+        class="flex items-center justify-between rounded-full border border-transparent py-1.5 pr-1.5 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out motion-reduce:transition-none group-data-[scrolled=true]:border-white/10 group-data-[scrolled=true]:bg-night/95 group-data-[scrolled=true]:shadow-lg group-data-[scrolled=true]:shadow-black/25 group-data-[scrolled=true]:supports-[backdrop-filter]:bg-night/65 group-data-[scrolled=true]:supports-[backdrop-filter]:backdrop-blur-xl"
+      >
+        <!-- The hero already shows the lockup, so the bar's copy appears only once the page scrolls. -->
+        <a
+          href="/"
+          class="invisible inline-flex min-h-11 items-center rounded-sm focus-visible:ring-2 focus-visible:ring-mint-300 focus-visible:outline-none group-data-[scrolled=true]:visible"
+        >
+          <img src="/brand/logo-on-dark.svg" alt="IHP+ home" width="52" height="32" />
+        </a>
+        <button
+          type="button"
+          data-phone-menu-toggle
+          aria-expanded="false"
+          aria-controls="phone-menu"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-night/40 px-4 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-mint-300 focus-visible:outline-none"
+        >
+          <svg viewBox="0 0 20 20" class="size-5" fill="none" aria-hidden="true">
+            <path
+              data-icon-open
+              d="M3 6h14M3 10h14M3 14h14"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"></path>
+            <path
+              data-icon-close
+              class="hidden"
+              d="M5 5l10 10M15 5L5 15"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"></path>
+          </svg>
+          <span data-phone-menu-label>Menu</span>
+        </button>
+      </div>
+
+      <div
+        id="phone-menu"
+        hidden
+        class="mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-white/10 bg-night/95 p-2 shadow-xl shadow-black/30 supports-[backdrop-filter]:bg-night/85 supports-[backdrop-filter]:backdrop-blur-xl"
+      >
+        <!-- Pages first, services as a quiet group, and Contact as the one action that stands out. -->
+        <ul>
+          <li><a href="/#about" class={phoneLink}>About</a></li>
+          {
+            PHONE_PAGES.map((item) => (
+              <li>
+                <a href={item.href} class={phoneLink}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mx-4 my-2 border-t border-white/10"></div>
+        <p class="px-4 pt-1 pb-1 text-xs font-semibold tracking-wider text-white/70 uppercase">
+          Services
+        </p>
+        <ul>
+          {
+            NAV_SERVICES.map((item) => (
+              <li>
+                <a href={item.href} class={`${phoneLink} font-normal text-white/90`}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a
+          href="#contact"
+          class="mx-2 mt-3 mb-1 flex min-h-12 items-center justify-center rounded-full bg-mint-300 text-base font-semibold text-ink transition-colors duration-150 hover:bg-mint-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none motion-reduce:transition-none"
+        >
+          Contact us
+        </a>
+      </div>
+    </div>
+
     <ul
-      class="relative mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-full border border-transparent transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out motion-reduce:transition-none sm:gap-x-12 lg:gap-x-0 group-data-[scrolled=true]:border-white/10 group-data-[scrolled=true]:bg-night/95 group-data-[scrolled=true]:px-6 group-data-[scrolled=true]:py-3 group-data-[scrolled=true]:shadow-lg group-data-[scrolled=true]:shadow-black/25 group-data-[scrolled=true]:supports-[backdrop-filter]:bg-night/65 group-data-[scrolled=true]:supports-[backdrop-filter]:backdrop-blur-xl group-data-[scrolled=true]:supports-[backdrop-filter]:backdrop-saturate-150 sm:group-data-[scrolled=true]:px-8"
+      class="relative mx-auto flex max-sm:hidden w-fit max-w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-full border border-transparent transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out motion-reduce:transition-none sm:gap-x-12 lg:gap-x-0 group-data-[scrolled=true]:border-white/10 group-data-[scrolled=true]:bg-night/95 group-data-[scrolled=true]:px-6 group-data-[scrolled=true]:py-3 group-data-[scrolled=true]:shadow-lg group-data-[scrolled=true]:shadow-black/25 group-data-[scrolled=true]:supports-[backdrop-filter]:bg-night/65 group-data-[scrolled=true]:supports-[backdrop-filter]:backdrop-blur-xl group-data-[scrolled=true]:supports-[backdrop-filter]:backdrop-saturate-150 sm:group-data-[scrolled=true]:px-8"
     >
       <li class="lg:mr-12">
         <a href="/#about" class={link}>About</a>
@@ -71,5 +158,30 @@ const link =
     )
     // A reload part-way down the page starts frosted, not clear.
     update()
+  }
+
+  const phone = document.querySelector<HTMLElement>('[data-phone-nav]')
+  const toggle = phone?.querySelector<HTMLButtonElement>('[data-phone-menu-toggle]')
+  const panel = document.getElementById('phone-menu')
+  if (phone && toggle && panel) {
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.querySelector('[data-icon-open]')?.classList.toggle('hidden', open)
+      toggle.querySelector('[data-icon-close]')?.classList.toggle('hidden', !open)
+      const label = toggle.querySelector('[data-phone-menu-label]')
+      if (label) label.textContent = open ? 'Close' : 'Menu'
+    }
+    toggle.addEventListener('click', () => setOpen(panel.hidden))
+    for (const item of panel.querySelectorAll('a'))
+      item.addEventListener('click', () => setOpen(false))
+    document.addEventListener('click', (event) => {
+      if (!phone.contains(event.target as Node)) setOpen(false)
+    })
+    phone.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || panel.hidden) return
+      setOpen(false)
+      toggle.focus()
+    })
   }
 </script>

@@ -1,5 +1,5 @@
 ---
-import { servicePath } from '../../data/services'
+import { NAV_SERVICES as ITEMS } from '../../data/services'
 
 interface Props {
   /** The nav's shared link classes, so "Services" matches its neighbours. */
@@ -8,25 +8,6 @@ interface Props {
 }
 
 const { linkClass, class: className } = Astro.props
-
-// Only IT has a page so far; the other two land on the homepage's services section.
-const ITEMS = [
-  {
-    href: '/#services',
-    label: 'Marketing & Creative',
-    body: 'Strategy, content, and campaigns.',
-  },
-  {
-    href: servicePath('it-web-solutions'),
-    label: 'IT & Web Solutions',
-    body: 'Websites, platforms, and IT support.',
-  },
-  {
-    href: '/#services',
-    label: 'Finance & Accounting',
-    body: 'Bookkeeping, reporting, and payroll.',
-  },
-]
 ---
 
 <!-- Static below sm, so the phone menu spans the nav bar instead of hanging off this link. -->

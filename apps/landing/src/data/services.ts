@@ -70,3 +70,22 @@ export const SERVICES: Service[] = [
 ]
 
 export const servicePath = (slug: string) => `/services/${slug}/`
+
+// Only IT has a page so far; the other two land on the homepage's services section.
+export const NAV_SERVICES = [
+  {
+    href: '/#services',
+    label: 'Marketing & Creative',
+    body: 'Strategy, content, and campaigns.',
+  },
+  {
+    href: servicePath('it-web-solutions'),
+    label: 'IT & Web Solutions',
+    body: 'Websites, platforms, and IT support.',
+  },
+  {
+    href: '/#services',
+    label: 'Finance & Accounting',
+    body: 'Bookkeeping, reporting, and payroll.',
+  },
+]
