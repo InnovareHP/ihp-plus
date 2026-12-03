@@ -84,7 +84,14 @@ export function BulletinBoard() {
         onAcknowledge={(one) => acknowledge.mutate({ postId: one.id })}
         onRequireAck={(one, required) => requireAck.mutate({ postId: one.id, required })}
         focused={post.id === focusedPostId}
-        thread={<PostThread postId={post.id} viewerId={viewerId} canModerate={canModerate} />}
+        thread={(variant) => (
+          <PostThread
+            postId={post.id}
+            viewerId={viewerId}
+            canModerate={canModerate}
+            variant={variant}
+          />
+        )}
       />
     )
   }

@@ -589,10 +589,10 @@ describe('unread count', () => {
     const seen = new Date('2026-09-25T09:00:00.000Z')
     prisma.bulletinReadState.findUnique.mockResolvedValue({ lastSeenAt: seen })
     prisma.member.findFirst.mockResolvedValue({ createdAt: new Date('2026-01-01T00:00:00.000Z') })
-    prisma.bulletinPost.count.mockResolvedValue(3)
+    prisma.bulletinPost.count.mockResolvedValueOnce(3).mockResolvedValueOnce(1)
     prisma.bulletinMention.count.mockResolvedValue(2)
 
-    expect(await loadUnreadCount()).toBe(5)
+    expect(await loadUnreadCount()).toEqual({ count: 5, awaitingAck: 1 })
     expect(prisma.bulletinPost.count).toHaveBeenCalledWith({
       where: {
         organizationId: 'org-1',
@@ -606,6 +606,23 @@ describe('unread count', () => {
         userId: 'user-1',
         commentId: { not: null },
         createdAt: { gt: seen },
+      },
+    })
+  })
+
+  it('counts posts by others still waiting for the caller to confirm them, however old', async () => {
+    prisma.bulletinReadState.findUnique.mockResolvedValue({ lastSeenAt: new Date() })
+    prisma.member.findFirst.mockResolvedValue({ createdAt: new Date('2026-01-01T00:00:00.000Z') })
+    prisma.bulletinPost.count.mockResolvedValueOnce(0).mockResolvedValueOnce(4)
+    prisma.bulletinMention.count.mockResolvedValue(0)
+
+    expect(await loadUnreadCount()).toEqual({ count: 0, awaitingAck: 4 })
+    expect(prisma.bulletinPost.count).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-1',
+        requiresAck: true,
+        OR: [{ authorId: null }, { authorId: { not: 'user-1' } }],
+        acknowledgements: { none: { userId: 'user-1' } },
       },
     })
   })

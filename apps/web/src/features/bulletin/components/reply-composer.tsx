@@ -8,6 +8,7 @@ import { MentionTextarea } from '@/components/mention-textarea'
 import type { MentionPerson } from '@/lib/mentions'
 import { commentFormSchema, type CommentFormValues } from '../schema'
 import { keepMentionedIds } from '../utils/mentions'
+import classes from './post-actions.module.css'
 
 export interface ReplyComposerProps {
   people: readonly MentionPerson[]
@@ -78,7 +79,7 @@ export function ReplyComposer({ people, onReply }: ReplyComposerProps) {
             )}
           />
         </Box>
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} className={classes.touch}>
           {isSubmitting ? 'Sending…' : 'Send reply'}
         </Button>
       </Group>

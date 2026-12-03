@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { bulletinKeys } from '../query-keys'
 import { getUnreadCount, markSeen } from '../rpc'
+import type { BulletinUnread } from '../schema'
 
 // Other people post while the viewer is elsewhere in the app, so the badge polls, gently.
 const UNREAD_POLL = 60 * 1000
@@ -28,7 +29,10 @@ export function useBoardVisit() {
     queryKey: bulletinKeys.visit(),
     queryFn: async () => {
       const previous = await markSeen()
-      queryClient.setQueryData(bulletinKeys.unread(), 0)
+      // Visiting clears what is new, not what still waits for the viewer's confirmation.
+      queryClient.setQueryData<BulletinUnread>(bulletinKeys.unread(), (old) =>
+        old ? { ...old, count: 0 } : old,
+      )
       // A query cannot resolve to undefined, so a first visit is an empty string.
       return previous ?? ''
     },

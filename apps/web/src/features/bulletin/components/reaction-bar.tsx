@@ -1,6 +1,6 @@
 'use client'
 
-import { ActionIcon, Button, Group, Menu, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Group, Menu, Text } from '@mantine/core'
 import { IconMoodPlus } from '@tabler/icons-react'
 import {
   BULLETIN_REACTION_LABELS,
@@ -9,6 +9,7 @@ import {
   type ReactionSummaryRow,
 } from '../schema'
 import touch from '@/components/touch-target.module.css'
+import classes from './post-actions.module.css'
 
 export interface ReactionBarProps {
   reactions: readonly ReactionSummaryRow[]
@@ -23,26 +24,31 @@ function labelFor(emoji: string) {
 
 export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps) {
   return (
-    <Group gap={6} wrap="wrap">
-      {reactions.map((reaction) => (
-        <Button
-          key={reaction.emoji}
-          size="compact-sm"
-          radius="xl"
-          className={touch.target}
-          variant={reaction.reactedByMe ? 'light' : 'default'}
-          aria-pressed={reaction.reactedByMe}
-          aria-label={`${labelFor(reaction.emoji)}: ${reaction.count}${reaction.reactedByMe ? ', including you' : ''}`}
-          disabled={disabled}
-          onClick={() => onToggle(reaction.emoji)}
-        >
-          <span aria-hidden>{reaction.emoji}</span>
-          <Text span size="sm" ml={6} aria-hidden>
-            {reaction.count}
-          </Text>
-        </Button>
-      ))}
+    <div className={classes.reactions}>
+      {reactions.length > 0 ? (
+        <Box className={classes.chips} role="group" aria-label="Reactions">
+          {reactions.map((reaction) => (
+            <Button
+              key={reaction.emoji}
+              size="compact-sm"
+              radius="xl"
+              className={classes.touch}
+              variant={reaction.reactedByMe ? 'light' : 'default'}
+              aria-pressed={reaction.reactedByMe}
+              aria-label={`${labelFor(reaction.emoji)}: ${reaction.count}${reaction.reactedByMe ? ', including you' : ''}`}
+              disabled={disabled}
+              onClick={() => onToggle(reaction.emoji)}
+            >
+              <span aria-hidden>{reaction.emoji}</span>
+              <Text span size="sm" ml={6} aria-hidden>
+                {reaction.count}
+              </Text>
+            </Button>
+          ))}
+        </Box>
+      ) : null}
 
+      {/* Outside the scrolling strip, so adding a reaction is always one tap away. */}
       <Menu position="bottom-start" withinPortal>
         <Menu.Target>
           <ActionIcon
@@ -51,6 +57,7 @@ export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps)
             color="gray"
             radius="xl"
             size="lg"
+            style={{ flex: 'none' }}
             aria-label="Add a reaction"
             disabled={disabled}
           >
@@ -64,6 +71,7 @@ export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps)
                 key={emoji}
                 w="auto"
                 px="xs"
+                className={classes.touch}
                 aria-label={BULLETIN_REACTION_LABELS[emoji]}
                 onClick={() => onToggle(emoji)}
               >
@@ -73,6 +81,6 @@ export function ReactionBar({ reactions, onToggle, disabled }: ReactionBarProps)
           </Group>
         </Menu.Dropdown>
       </Menu>
-    </Group>
+    </div>
   )
 }

@@ -1,7 +1,18 @@
 'use client'
 
-import { ActionIcon, Badge, Button, Card, Divider, Group, Menu, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Divider,
+  Group,
+  Menu,
+  Stack,
+  Text,
+} from '@mantine/core'
+import { useDisclosure, useMediaQuery } from '@mantine/hooks'
 import {
   IconChecklist,
   IconDotsVertical,
@@ -20,10 +31,13 @@ import { AckStatusModal } from './ack-status-modal'
 import { PostAuthorAvatar } from './post-author-avatar'
 import { PostEditForm } from './post-edit-form'
 import { PostImageGrid } from './post-image-grid'
+import { PostPhotoStrip } from './post-photo-strip'
 import { ReactionBar } from './reaction-bar'
 import touch from '@/components/touch-target.module.css'
 import { PostBody } from './post-body'
 import classes from './post-card-layout.module.css'
+import actions from './post-actions.module.css'
+import { RepliesSheet } from './replies-sheet'
 
 export interface PostCardProps {
   post: BulletinPostRow
@@ -36,7 +50,7 @@ export interface PostCardProps {
   onAcknowledge: (post: BulletinPostRow) => void
   onRequireAck: (post: BulletinPostRow, required: boolean) => void
   /** Mounted only while the replies are open, so a closed thread fetches nothing. */
-  thread: ReactNode
+  thread: (variant: 'inline' | 'sheet') => ReactNode
   /** The post a link pointed at: it opens its replies and scrolls into view. */
   focused?: boolean
 }
@@ -65,6 +79,8 @@ export function PostCard({
   const [statusOpen, status] = useDisclosure(false)
   const [photo, setPhoto] = useState<number | undefined>(undefined)
   const threadId = useId()
+  // The thread mounts in one place only, so CSS cannot choose between the inline well and the sheet.
+  const phone = useMediaQuery('(max-width: 48em)') ?? false
 
   const own = post.authorId === viewerId
   const name = own ? 'You' : post.authorName
@@ -221,7 +237,18 @@ export function PostCard({
 
         {post.images.length > 0 ? (
           <>
-            <PostImageGrid images={post.images} authorName={name} onOpen={setPhoto} />
+            {post.images.length > 1 ? (
+              <>
+                <Box hiddenFrom="sm">
+                  <PostPhotoStrip images={post.images} authorName={name} onOpen={setPhoto} />
+                </Box>
+                <Box visibleFrom="sm">
+                  <PostImageGrid images={post.images} authorName={name} onOpen={setPhoto} />
+                </Box>
+              </>
+            ) : (
+              <PostImageGrid images={post.images} authorName={name} onOpen={setPhoto} />
+            )}
             <ImageLightbox
               images={post.images}
               index={photo}
@@ -251,7 +278,7 @@ export function PostCard({
 
         <Divider />
 
-        <Group justify="space-between" gap="xs" wrap="wrap">
+        <div className={actions.actions}>
           <ReactionBar
             reactions={post.reactions}
             disabled={!settled}
@@ -261,17 +288,28 @@ export function PostCard({
             variant="subtle"
             color="gray"
             radius="xl"
+            className={`${actions.replies} ${actions.touch}`}
             leftSection={<IconMessageCircle size={18} aria-hidden />}
             aria-expanded={repliesOpen}
-            aria-controls={threadId}
+            aria-controls={phone ? undefined : threadId}
+            aria-haspopup={phone ? 'dialog' : undefined}
             disabled={!settled}
             onClick={() => setRepliesOpen((open) => !open)}
           >
-            {repliesOpen ? 'Hide replies' : repliesLabel(post.commentCount)}
+            {repliesOpen && !phone ? 'Hide replies' : repliesLabel(post.commentCount)}
           </Button>
-        </Group>
+        </div>
 
-        <div id={threadId}>{repliesOpen ? thread : null}</div>
+        <div id={threadId}>{repliesOpen && !phone ? thread('inline') : null}</div>
+        {phone ? (
+          <RepliesSheet
+            opened={repliesOpen}
+            onClose={() => setRepliesOpen(false)}
+            authorName={name}
+          >
+            {repliesOpen ? thread('sheet') : null}
+          </RepliesSheet>
+        ) : null}
       </Stack>
     </Card>
   )

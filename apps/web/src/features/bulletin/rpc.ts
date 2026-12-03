@@ -16,6 +16,7 @@ import type {
   BulletinFeed,
   BulletinPostRow,
   BulletinSettingsRow,
+  BulletinUnread,
 } from './schema'
 
 // ConnectError stringifies as "[code] message"; the UI shows only the sentence.
@@ -140,9 +141,9 @@ export async function listAcknowledgements(postId: string): Promise<Acknowledgem
   return acknowledgementsFromProto(response)
 }
 
-export async function getUnreadCount(): Promise<number> {
+export async function getUnreadCount(): Promise<BulletinUnread> {
   const response = await call(() => browserClients.bulletin.getUnreadCount({}))
-  return response.count
+  return { count: response.count, awaitingAck: response.awaitingAck }
 }
 
 export async function markSeen(): Promise<string | undefined> {

@@ -176,3 +176,10 @@ export interface AcknowledgementList {
   confirmed: AcknowledgementPersonRow[]
   waiting: AcknowledgementPersonRow[]
 }
+
+export interface BulletinUnread {
+  /** New posts by others plus replies that named the viewer since their last visit. */
+  count: number
+  /** Posts asking the viewer to confirm they have read them that they have not confirmed. */
+  awaitingAck: number
+}

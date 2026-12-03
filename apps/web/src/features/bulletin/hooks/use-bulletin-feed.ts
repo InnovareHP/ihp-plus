@@ -135,6 +135,8 @@ export function useAcknowledgePost() {
           ? post
           : { ...post, acknowledgedByMe: true, ackCount: post.ackCount + 1 },
       ),
+    // The sidebar counts the posts still waiting for this viewer's confirmation.
+    alsoInvalidate: [bulletinKeys.unread()],
     successEvent: bulletinEvents.acknowledged,
     failureEvent: bulletinEvents.acknowledgeFailed,
   })
@@ -148,6 +150,7 @@ export function useRequireAck() {
     },
     apply: (feed, { postId, required }) =>
       patchPost(feed, postId, (post) => ({ ...post, requiresAck: required })),
+    alsoInvalidate: [bulletinKeys.unread()],
     successEvent: bulletinEvents.ackRequested,
     failureEvent: bulletinEvents.ackRequestFailed,
   })
