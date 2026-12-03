@@ -62,8 +62,8 @@ describe('LetterheadForm', () => {
   })
 
   it.each([
-    [/Eldon letterhead/, 'eldon'],
-    [/Refidly letterhead/, 'refidly'],
+    [/Eldon/, 'eldon'],
+    [/Refidly/, 'refidly'],
   ])('offers the %s design', async (name, template) => {
     const user = userEvent.setup()
     render(<LetterheadForm />)
@@ -101,6 +101,23 @@ describe('LetterheadForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('password-protected')
     expect(download.downloadFile).not.toHaveBeenCalled()
     expect(screen.getByText('Policy.pdf')).toBeInTheDocument()
+  })
+
+  it('shows the chosen file with its size', async () => {
+    const user = userEvent.setup()
+    render(<LetterheadForm />)
+
+    await pickPdf(user)
+
+    expect(screen.getByText('Policy.pdf')).toBeInTheDocument()
+    expect(screen.getByText('· 1 KB')).toBeInTheDocument()
+  })
+
+  it('marks the official letterhead as the starting choice', () => {
+    render(<LetterheadForm />)
+
+    expect(screen.getByRole('radio', { name: /IHP\+/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Banner/ })).toHaveAttribute('aria-checked', 'false')
   })
 
   it('has no axe violations', async () => {

@@ -1,7 +1,18 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Anchor, Button, Card, FileInput, Group, Radio, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Anchor,
+  Box,
+  Button,
+  Card,
+  FileInput,
+  Group,
+  Radio,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { IconCircleCheck, IconPaperclip } from '@tabler/icons-react'
 import { Controller, useForm } from 'react-hook-form'
 import { FormError } from '@/components/form-error'
@@ -15,9 +26,21 @@ import {
 } from '../schema'
 import { useApplyLetterhead } from '../use-apply-letterhead'
 import { downloadFile } from '@/lib/download'
-import { LETTERHEAD_OPTIONS } from '../utils/letterhead-templates'
+import { LETTERHEAD_CHOICES } from '../utils/letterhead-templates'
+import classes from './letterhead-form.module.css'
 
-const TEMPLATE_OPTIONS = LETTERHEAD_OPTIONS.filter((option) => option.value !== 'none')
+const SHELVES = [
+  { group: 'company', label: 'Company' },
+  { group: 'simple', label: 'Simple' },
+] as const
+
+const megabytes = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
+function fileSize(bytes: number) {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${megabytes.format(bytes / (1024 * 1024))} MB`
+}
 
 /** Pick a file and a letterhead; the stamped copy downloads, and the original is left alone. */
 export function LetterheadForm() {
@@ -49,7 +72,7 @@ export function LetterheadForm() {
   const stamped = apply.data
 
   return (
-    <Card withBorder padding="lg" maw={640}>
+    <Card withBorder p={{ base: 'md', sm: 'lg' }} maw={640}>
       <form onSubmit={handleSubmit(submit)} noValidate>
         <Stack gap="md">
           <FormError message={errors.root?.message} title="Could not add the letterhead" />
@@ -60,10 +83,21 @@ export function LetterheadForm() {
             render={({ field }) => (
               <FileInput
                 label="File"
-                description="A PDF or a Word (.docx) file, up to 25 MB. You get a copy back; the original is not changed."
-                placeholder="Choose a file"
+                description="PDF or Word (.docx), up to 25 MB."
+                placeholder="Choose a PDF or Word file"
                 accept={LETTERHEAD_ACCEPT}
-                leftSection={<IconPaperclip size={16} aria-hidden />}
+                leftSection={<IconPaperclip size={20} aria-hidden />}
+                classNames={{ input: classes.drop }}
+                valueComponent={({ value }) =>
+                  value instanceof File ? (
+                    <Text span inherit truncate>
+                      {value.name}{' '}
+                      <Text span c="dimmed" fz="sm">
+                        · {fileSize(value.size)}
+                      </Text>
+                    </Text>
+                  ) : null
+                }
                 value={field.value}
                 onChange={(file) => field.onChange(file)}
                 onBlur={field.onBlur}
@@ -85,14 +119,44 @@ export function LetterheadForm() {
             render={({ field }) => (
               <Radio.Group
                 label="Letterhead"
-                description="Pages are shrunk just enough to fit under the header and above the footer."
+                description={
+                  <Box component="span" visibleFrom="sm">
+                    Pages shrink to fit between the header and footer.
+                  </Box>
+                }
                 value={field.value}
                 onChange={field.onChange}
                 required
               >
-                <Stack gap="xs" mt="xs">
-                  {TEMPLATE_OPTIONS.map((option) => (
-                    <Radio key={option.value} value={option.value} label={option.label} />
+                <Stack gap="md" mt="xs">
+                  {SHELVES.map((shelf) => (
+                    <Stack key={shelf.group} gap="xs">
+                      <Text size="xs" fw={600} c="dimmed" tt="uppercase" aria-hidden>
+                        {shelf.label}
+                      </Text>
+                      {LETTERHEAD_CHOICES.filter((choice) => choice.group === shelf.group).map(
+                        (choice) => (
+                          <Radio.Card
+                            key={choice.value}
+                            value={choice.value}
+                            radius="md"
+                            className={classes.choice}
+                          >
+                            <Group wrap="nowrap" align="flex-start" gap="sm">
+                              <Radio.Indicator mt={3} />
+                              <div>
+                                <Text fw={600} fz={{ base: 'md', sm: 'sm' }}>
+                                  {choice.name}
+                                </Text>
+                                <Text size="sm" c="dimmed">
+                                  {choice.detail}
+                                </Text>
+                              </div>
+                            </Group>
+                          </Radio.Card>
+                        ),
+                      )}
+                    </Stack>
                   ))}
                 </Stack>
               </Radio.Group>
@@ -120,11 +184,14 @@ export function LetterheadForm() {
             </Alert>
           ) : null}
 
-          <Group justify="flex-end">
-            <Button type="submit" loading={isSubmitting}>
+          <Stack gap={4} align="flex-end">
+            <Button type="submit" loading={isSubmitting} w={{ base: '100%', sm: 'auto' }}>
               {isSubmitting ? 'Adding letterhead…' : 'Add letterhead and download'}
             </Button>
-          </Group>
+            <Text size="sm" c="dimmed" w="100%" className={classes.note}>
+              You get a copy; your original isn&apos;t changed.
+            </Text>
+          </Stack>
         </Stack>
       </form>
     </Card>

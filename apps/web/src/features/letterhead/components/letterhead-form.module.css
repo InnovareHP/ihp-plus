@@ -1,0 +1,42 @@
+/* The file picker is a big dashed target rather than a slim field, because it is the first thing to do. */
+.drop {
+  min-height: 64px;
+  border-style: dashed;
+  font-size: var(--mantine-font-size-md);
+}
+
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  transition: border-color 150ms ease-out;
+}
+
+.choice[data-checked] {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* The note under the button centres under a full-width phone button and aligns right beside a desktop one. */
+.note {
+  text-align: center;
+}
+
+@media (min-width: $mantine-breakpoint-sm) {
+  .note {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}

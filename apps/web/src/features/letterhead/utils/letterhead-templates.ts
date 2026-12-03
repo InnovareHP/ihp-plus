@@ -89,6 +89,32 @@ export const LETTERHEAD_OPTIONS: { value: LetterheadTemplate; label: string }[] 
   { value: 'banner', label: 'Banner — navy band with logo and name' },
 ]
 
+/** The letterhead page's cards: a short name, what the design carries, and which shelf it sits on. */
+export const LETTERHEAD_CHOICES: {
+  value: Exclude<LetterheadTemplate, 'none'>
+  name: string
+  detail: string
+  group: 'company' | 'simple'
+}[] = [
+  { value: 'official', name: 'IHP+', detail: 'The official design', group: 'company' },
+  {
+    value: 'innovarehp',
+    name: 'Innovare HP',
+    detail: 'Logo, address and contact strip',
+    group: 'company',
+  },
+  { value: 'eldon', name: 'Eldon', detail: 'Logo, contact column and address', group: 'company' },
+  {
+    value: 'refidly',
+    name: 'Refidly',
+    detail: 'Logo, contact strip and address',
+    group: 'company',
+  },
+  { value: 'classic', name: 'Classic', detail: 'Logo, name and page numbers', group: 'simple' },
+  { value: 'minimal', name: 'Minimal', detail: 'Centred logo only', group: 'simple' },
+  { value: 'banner', name: 'Banner', detail: 'Navy band with logo and name', group: 'simple' },
+]
+
 export const LETTERHEAD_CONTENT_TYPES = [
   'application/pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
