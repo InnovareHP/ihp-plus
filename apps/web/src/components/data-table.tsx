@@ -33,6 +33,8 @@ export interface DataTableColumn<TRow> {
   phoneBadge?: boolean
   /** Shown only on the phone card, unlabelled: a summary that stands in for columns hidden there. */
   phoneOnly?: boolean
+  /** Shown on the phone card unlabelled, as its last line: a cell that carries its own words and a button. */
+  phoneFooter?: boolean
 }
 
 export interface DataTableProps<TRow> {
@@ -225,6 +227,7 @@ function PagedTable<TRow>({
                       data-phone-stack={column.stackOnPhone || undefined}
                       data-phone-badge={column.phoneBadge || undefined}
                       data-phone-only={column.phoneOnly || undefined}
+                      data-phone-footer={column.phoneFooter || undefined}
                       // A row's actions menu needs no label line; on a phone it moves to the corner.
                       data-phone-corner={column.key === 'actions' || undefined}
                     >

@@ -1,12 +1,13 @@
 'use client'
 
 import {
+  ActionIcon,
   Badge,
+  Box,
   Button,
   Flex,
   Group,
   Menu,
-  SegmentedControl,
   Stack,
   Text,
   ThemeIcon,
@@ -14,6 +15,7 @@ import {
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconAdjustments, IconExternalLink, IconUpload, IconUsers } from '@tabler/icons-react'
+import Link from 'next/link'
 import { useState } from 'react'
 import { RowActionsMenu } from '@/components/row-actions-menu'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
@@ -45,6 +47,7 @@ import {
 import { ShelfPicker } from './shelf-picker'
 import { ShelfRail } from './shelf-rail'
 import { UploadDocumentModal } from './upload-document-modal'
+import { ViewToggle } from './view-toggle'
 
 const filed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -217,13 +220,20 @@ export function BluebookLibrary() {
       key: 'read',
       header: 'Read',
       width: 150,
+      phoneFooter: true,
       render: (row) =>
         row.archivedAt ? (
           <Text size="xs" c="dimmed">
             Archived
           </Text>
         ) : (
-          <Stack gap={4} align="flex-start">
+          // A phone's last line puts the count on the left and the button on the right.
+          <Flex
+            gap={4}
+            direction={{ base: 'row-reverse', sm: 'column' }}
+            justify={{ base: 'space-between', sm: 'flex-start' }}
+            align={{ base: 'center', sm: 'flex-start' }}
+          >
             {row.acknowledgedAt ? (
               <Badge color="green" variant="light">
                 Read
@@ -240,11 +250,11 @@ export function BluebookLibrary() {
               </Button>
             )}
             {row.readCount !== undefined && row.audienceCount !== undefined ? (
-              <Text size="xs" c="dimmed">
+              <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
                 {row.readCount} of {row.audienceCount} read
               </Text>
             ) : null}
-          </Stack>
+          </Flex>
         ),
     },
     {
@@ -310,11 +320,17 @@ export function BluebookLibrary() {
           value={query.shelf}
           onChange={(shelf) => setQuery({ shelf })}
         />
-        <ShelfPicker
-          items={shelfItems}
-          value={query.shelf}
-          onChange={(shelf) => setQuery({ shelf })}
-        />
+        {/* A phone puts the shelf and Current / Archived on one row, the two choices of what to list. */}
+        <Group gap="sm" wrap="nowrap" w="100%" hiddenFrom="md" align="flex-end">
+          <Box flex={1} miw={0}>
+            <ShelfPicker
+              items={shelfItems}
+              value={query.shelf}
+              onChange={(shelf) => setQuery({ shelf })}
+            />
+          </Box>
+          <ViewToggle value={query.view} onChange={(view) => setQuery({ view })} />
+        </Group>
 
         <Stack gap="md" flex={1} miw={0} w={{ base: '100%', md: 'auto' }}>
           <TableToolbar
@@ -324,16 +340,8 @@ export function BluebookLibrary() {
             clearFilters={clearFilters}
             filters={filters}
             action={
-              <Group gap="sm" wrap="wrap">
-                <SegmentedControl
-                  aria-label="Which documents to show"
-                  value={query.view}
-                  onChange={(view) => setQuery({ view: view as typeof query.view })}
-                  data={[
-                    { value: 'active', label: 'Current' },
-                    { value: 'archived', label: 'Archived' },
-                  ]}
-                />
+              <Group gap="sm" wrap="wrap" visibleFrom="md">
+                <ViewToggle value={query.view} onChange={(view) => setQuery({ view })} />
                 {isAdmin ? (
                   <LinkButton
                     variant="default"
@@ -355,13 +363,48 @@ export function BluebookLibrary() {
               </Group>
             }
             primaryAction={
-              uploadable.length > 0 ? (
-                <Button
-                  leftSection={<IconUpload size={16} aria-hidden />}
-                  onClick={uploadModal.open}
-                >
-                  Upload file
-                </Button>
+              uploadable.length > 0 || isAdmin ? (
+                <>
+                  {uploadable.length > 0 ? (
+                    <Button
+                      leftSection={<IconUpload size={16} aria-hidden />}
+                      onClick={uploadModal.open}
+                    >
+                      Upload file
+                    </Button>
+                  ) : null}
+                  {/* A phone keeps the admin tools beside the main action, not on rows of their own. */}
+                  {isAdmin ? (
+                    <Menu position="bottom-end">
+                      <Menu.Target>
+                        <ActionIcon
+                          variant="default"
+                          size={44}
+                          flex="none"
+                          hiddenFrom="md"
+                          aria-label="Bluebook settings"
+                        >
+                          <IconAdjustments size={18} aria-hidden />
+                        </ActionIcon>
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        <Menu.Item
+                          component={Link}
+                          href={organizationTab('departments')}
+                          leftSection={<IconUsers size={16} aria-hidden />}
+                        >
+                          Department leads
+                        </Menu.Item>
+                        <Menu.Item
+                          leftSection={<IconAdjustments size={16} aria-hidden />}
+                          onClick={categoriesModal.open}
+                        >
+                          Categories
+                        </Menu.Item>
+                      </Menu.Dropdown>
+                    </Menu>
+                  ) : null}
+                </>
               ) : null
             }
           />
