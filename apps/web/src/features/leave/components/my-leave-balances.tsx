@@ -7,7 +7,8 @@ import { routes } from '@/lib/routes'
 import { useMyBalances } from '../hooks/use-balances'
 import { LeaveBalanceCard } from './leave-balance-card'
 
-const GRID = { base: 1, xs: 2, lg: 3 }
+// Two to a row on a phone, like every other set of number tiles in the portal.
+const GRID = { base: 2, lg: 3 }
 
 export function MyLeaveBalances({ year }: { year: number | undefined }) {
   const balances = useMyBalances(year)

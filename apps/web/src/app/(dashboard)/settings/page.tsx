@@ -1,9 +1,9 @@
 import { Avatar, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
 import { PageShell } from '@/components/page-shell'
 import { PageHeader } from '@/components/page-header'
 import { ContactDetailsForm } from '@/features/settings/components/contact-details-form'
+import { ProfileRow } from '@/features/settings/components/profile-row'
 import { membershipOf, requireOnboarded } from '@/lib/auth-guard'
 import { profilePhotoUrl } from '@/lib/profile-photo'
 
@@ -73,9 +73,9 @@ export default async function SettingsPage() {
               About you
             </Title>
             <Stack component="dl" gap="xs" m={0}>
-              <Row label="Legal name" value={user.name} />
-              <Row label="Email" value={user.email} />
-              <Row label="Date of birth" value={date(profile.dateOfBirth)} />
+              <ProfileRow label="Legal name" value={user.name} />
+              <ProfileRow label="Email" value={user.email} />
+              <ProfileRow label="Date of birth" value={date(profile.dateOfBirth)} />
             </Stack>
           </Card>
 
@@ -84,11 +84,11 @@ export default async function SettingsPage() {
               Your role
             </Title>
             <Stack component="dl" gap="xs" m={0}>
-              <Row label="Position" value={text(profile.jobTitle)} />
-              <Row label="Department" value={membership.team?.name ?? 'Not provided'} />
-              <Row label="Employment type" value={text(profile.employmentType)} />
-              <Row label="Employment status" value={text(profile.employmentStatus)} />
-              <Row label="Start date" value={date(profile.startDate)} />
+              <ProfileRow label="Position" value={text(profile.jobTitle)} />
+              <ProfileRow label="Department" value={membership.team?.name ?? 'Not provided'} />
+              <ProfileRow label="Employment type" value={text(profile.employmentType)} />
+              <ProfileRow label="Employment status" value={text(profile.employmentStatus)} />
+              <ProfileRow label="Start date" value={date(profile.startDate)} />
             </Stack>
             <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed" mt="sm">
               Email People &amp; Culture to correct anything in this section.
@@ -107,27 +107,4 @@ function initials(name: string) {
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('')
-}
-
-function Row({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    // Label left, value right, the same as the dashboard's profile card.
-    <Group justify="space-between" align="baseline" wrap="nowrap" gap="md">
-      <Text component="dt" size="sm" c="dimmed" style={{ flexShrink: 0 }}>
-        {label}
-      </Text>
-      {/* An email or a department name has no break point, so it may break anywhere at 320px. */}
-      <Text
-        component="dd"
-        fz={{ base: 'md', sm: 'sm' }}
-        fw={500}
-        ta="right"
-        m={0}
-        style={{ overflowWrap: 'anywhere' }}
-        miw={0}
-      >
-        {value}
-      </Text>
-    </Group>
-  )
 }

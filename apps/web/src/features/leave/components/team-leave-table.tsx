@@ -15,8 +15,18 @@ export interface TeamLeaveTableProps {
 
 export function TeamLeaveTable({ forms, people, onEdit }: TeamLeaveTableProps) {
   return (
-    <Table.ScrollContainer minWidth={320 + forms.length * 220}>
-      <Table striped stickyHeader verticalSpacing="xs" aria-label="Leave balances by person">
+    // On a phone each person becomes a card, so the grid's width only applies from tablet up.
+    <Table.ScrollContainer
+      minWidth={320 + forms.length * 220}
+      classNames={{ scrollContainerInner: classes.inner }}
+    >
+      <Table
+        striped
+        stickyHeader
+        verticalSpacing="xs"
+        className={classes.table}
+        aria-label="Leave balances by person"
+      >
         <Table.Thead>
           <Table.Tr>
             <Table.Th scope="col" className={classes.person}>
@@ -49,6 +59,16 @@ export function TeamLeaveTable({ forms, people, onEdit }: TeamLeaveTableProps) {
                   <Table.Td key={form.formId}>
                     <Group gap="xs" wrap="nowrap" justify="space-between">
                       <div>
+                        {/* The header names the column for a screen reader; this is its phone twin. */}
+                        <Text
+                          size="xs"
+                          c="dimmed"
+                          fw={500}
+                          className={classes.formLabel}
+                          aria-hidden
+                        >
+                          {form.formName}
+                        </Text>
                         <BalanceCell balance={balance} />
                         <Text size="xs" c="dimmed">
                           {balance.used} used

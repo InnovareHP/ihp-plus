@@ -6,11 +6,13 @@ import {
   Button,
   FileInput,
   Flex,
+  Group,
   Stack,
   Text,
   TextInput,
   VisuallyHidden,
 } from '@mantine/core'
+import { IconCircleCheck } from '@tabler/icons-react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import actionRow from '@/components/action-row.module.css'
@@ -104,7 +106,7 @@ export function ContactDetailsForm({
           </Avatar>
           <FileInput
             label="Photo"
-            description="JPEG, PNG or WebP, up to 5 MB. It is printed on your company ID."
+            description="JPEG, PNG or WebP, up to 5 MB."
             placeholder="Choose a new photo"
             accept={ACCEPTED_PHOTO_TYPES}
             onChange={selectPhoto}
@@ -152,9 +154,11 @@ export function ContactDetailsForm({
           </Button>
         </div>
         {saved ? (
-          <Text size="sm" c="dimmed" role="status">
-            Saved.
-          </Text>
+          // Body text with a green tick, because grey text on its own falls short of contrast.
+          <Group gap={6} role="status">
+            <IconCircleCheck size={18} color="var(--mantine-color-green-filled)" aria-hidden />
+            <Text size="sm">Saved.</Text>
+          </Group>
         ) : null}
       </Stack>
     </form>

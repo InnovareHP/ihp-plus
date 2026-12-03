@@ -1,0 +1,6 @@
+/* Centred on a phone, where it sits alone under the page title; left-aligned beside the content above. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .nav.nav {
+    justify-content: center;
+  }
+}

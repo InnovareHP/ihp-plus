@@ -1,6 +1,8 @@
 import { Group, Text } from '@mantine/core'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import { LinkButton } from '@/components/link-button'
+import touch from '@/components/touch-target.module.css'
+import classes from './leave-year-nav.module.css'
 import { MAX_LEAVE_YEAR, MIN_LEAVE_YEAR } from '../schema'
 
 export interface LeaveYearNavProps {
@@ -11,10 +13,11 @@ export interface LeaveYearNavProps {
 
 export function LeaveYearNav({ year, pathname }: LeaveYearNavProps) {
   return (
-    <Group gap="xs" component="nav" aria-label="Leave year">
+    <Group gap="xs" wrap="nowrap" component="nav" aria-label="Leave year" className={classes.nav}>
       <LinkButton
         href={`${pathname}?year=${year - 1}`}
         variant="default"
+        className={touch.target}
         leftSection={<IconChevronLeft size={16} aria-hidden="true" />}
         disabled={year <= MIN_LEAVE_YEAR}
         aria-label={`Show ${year - 1}`}
@@ -27,6 +30,7 @@ export function LeaveYearNav({ year, pathname }: LeaveYearNavProps) {
       <LinkButton
         href={`${pathname}?year=${year + 1}`}
         variant="default"
+        className={touch.target}
         rightSection={<IconChevronRight size={16} aria-hidden="true" />}
         disabled={year >= MAX_LEAVE_YEAR}
         aria-label={`Show ${year + 1}`}
