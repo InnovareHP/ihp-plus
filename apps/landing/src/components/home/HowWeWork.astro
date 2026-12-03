@@ -55,12 +55,13 @@ const STEPS = [
         />
       </div>
       <p data-motion="fade" class="max-w-[428px] text-lg sm:text-xl lg:mt-[44px] lg:mr-[-4px]">
-        Every step is a conversation — that's how <br class="hidden sm:inline" /> we stay in sync with you.
+        Every step is a conversation — that's how <br class="hidden sm:inline" /> we stay in sync with
+        you.
       </p>
     </div>
 
     <ol
-      class="mt-16 grid justify-center gap-x-[22px] gap-y-10 sm:grid-cols-[repeat(2,250px)] lg:mt-[103px] lg:ml-[10px] lg:grid-cols-[repeat(4,250px)] lg:justify-start"
+      class="mt-16 grid justify-center gap-x-[22px] max-sm:grid-cols-1 max-sm:justify-stretch max-sm:px-2.5 gap-y-10 sm:grid-cols-[repeat(2,250px)] lg:mt-[103px] lg:ml-[10px] lg:grid-cols-[repeat(4,250px)] lg:justify-start"
     >
       {STEPS.map((step, index) => <StepCard step={index + 1} {...step} />)}
     </ol>

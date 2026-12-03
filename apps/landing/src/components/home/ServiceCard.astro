@@ -204,6 +204,14 @@ const onBlue = layout === 'it'
     left: calc(var(--u) * -8);
   }
 
+  /* Ragged-left paragraphs are slow to read at phone size, so body copy starts flush left there. */
+  @media (max-width: 639px) {
+    .service-card--it .service-card__body,
+    .service-card--finance .service-card__body {
+      text-align: left;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .service-card__arrow {
       transition: none;
