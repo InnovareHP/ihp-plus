@@ -55,7 +55,8 @@ export function AddMemberForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label={`Add a company to ${groupName}`}>
-      <Group align="flex-end" gap="sm" wrap="wrap">
+      {/* One field and its button share a line, the button meeting the input whatever the label does. */}
+      <Group align="flex-end" gap="sm" wrap="nowrap">
         <Controller
           control={control}
           name="clientId"
@@ -71,12 +72,13 @@ export function AddMemberForm({
               onBlur={field.onBlur}
               ref={field.ref}
               error={errors.clientId?.message}
-              w={280}
-              maw="100%"
+              flex={1}
+              miw={0}
+              maw={{ base: 'none', sm: 320 }}
             />
           )}
         />
-        <Button type="submit" variant="default" loading={isSubmitting}>
+        <Button type="submit" variant="default" loading={isSubmitting} flex="none">
           {isSubmitting ? 'Adding…' : 'Add company'}
         </Button>
       </Group>

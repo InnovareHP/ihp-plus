@@ -76,12 +76,24 @@ describe('OrganizationAccessTable', () => {
     render(<OrganizationAccessTable />)
 
     const row = await screen.findByRole('row', { name: /buyer@acme.test/ })
-    expect(within(row).getByRole('link', { name: 'Acme' })).toHaveAttribute(
-      'href',
-      'https://sharepoint.test/Acme',
-    )
+    // The desktop column and the phone card's summary both link the folder.
+    for (const link of within(row).getAllByRole('link', { name: 'Acme' })) {
+      expect(link).toHaveAttribute('href', 'https://sharepoint.test/Acme')
+    }
     expect(within(row).getByText('Can read')).toBeInTheDocument()
     expect(within(row).getByText(/^Shared /)).toBeInTheDocument()
+  })
+
+  it('marks a folder shared through a group on the phone summary', async () => {
+    actions.listOrganizationAccess.mockResolvedValue({
+      ok: true,
+      rows: [{ ...ROW, clientName: 'Health System Group', groupId: 'group-1' }],
+      pageInfo: PAGE_INFO,
+    })
+    render(<OrganizationAccessTable />)
+
+    const row = await screen.findByRole('row', { name: /buyer@acme.test/ })
+    expect(within(row).getByText('· Group', { exact: false })).toBeInTheDocument()
   })
 
   it('asks the server for the filters the URL carries', async () => {
