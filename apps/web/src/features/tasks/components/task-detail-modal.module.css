@@ -6,16 +6,19 @@
   overflow-wrap: anywhere;
 }
 
-/* Four tabs do not fit a phone's width, so the row swipes instead of cutting the last one off. */
+/* The four tabs share the row on a phone, and only a very narrow screen falls back to swiping. */
 @media (max-width: $mantine-breakpoint-sm) {
-  .tabs.tabs {
+  /* Tripled to outrank the shared tab list rule whatever order the two load in. */
+  .tabs.tabs.tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    mask-image: none;
+    padding-inline-end: 0;
   }
 
-  .tabs.tabs > * {
-    flex: none;
-    padding-inline: var(--mantine-spacing-sm);
+  .tabs.tabs.tabs > * {
+    flex: 1 0 auto;
+    padding-inline: var(--mantine-spacing-xs);
   }
 }
