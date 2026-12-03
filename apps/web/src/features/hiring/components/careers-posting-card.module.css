@@ -1,0 +1,7 @@
+/* The title's link stretches over the whole card, so a phone can tap anywhere on it. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}

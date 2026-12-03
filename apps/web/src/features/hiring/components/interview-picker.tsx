@@ -8,6 +8,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import actionRow from '@/components/action-row.module.css'
 import { FormError } from '@/components/form-error'
+import touch from '@/components/touch-target.module.css'
 import { useAskForOtherTimes, useBookInterview } from '../hooks/use-interviews'
 import { INTERVIEW_FORMAT_LABELS, type InterviewOffer } from '../schema'
 import { formatInterviewTime, timeZoneOptions } from '../utils/interview-time'
@@ -116,7 +117,13 @@ export function InterviewPicker({ offer, applicationId, signature }: InterviewPi
           <Stack gap="sm">
             <Text fw={600}>{formatInterviewTime(offer.bookedStart, chosenZone)}</Text>
             {offer.joinUrl || (offer.format === 'video' && offer.location) ? (
-              <Anchor href={offer.joinUrl ?? offer.location} target="_blank" rel="noopener">
+              <Anchor
+                href={offer.joinUrl ?? offer.location}
+                target="_blank"
+                rel="noopener"
+                w="fit-content"
+                className={touch.target}
+              >
                 Join the call
               </Anchor>
             ) : null}
@@ -145,7 +152,8 @@ export function InterviewPicker({ offer, applicationId, signature }: InterviewPi
             <Stack gap="sm">
               <Text size="sm">Every time we offered has passed.</Text>
               <Button
-                w="fit-content"
+                w={{ base: '100%', sm: 'fit-content' }}
+                className={touch.target}
                 variant="light"
                 loading={askAgain.isPending}
                 onClick={onNoneWork}
@@ -173,11 +181,13 @@ export function InterviewPicker({ offer, applicationId, signature }: InterviewPi
                       error={formState.errors.slotId?.message}
                       errorProps={{ role: 'alert' }}
                     >
-                      <Stack gap="xs" mt="xs">
+                      {/* Larger radios spaced apart, since each time is a finger's target on a phone. */}
+                      <Stack gap="md" mt="sm">
                         {offer.slots.map((slot) => (
                           <Radio
                             key={slot.id}
                             value={slot.id}
+                            size="md"
                             label={formatInterviewTime(slot.start, chosenZone)}
                           />
                         ))}

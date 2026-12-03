@@ -62,6 +62,8 @@ export function AcceptContractForm({ contractId, signature, clientName }: Accept
           description="Typing your name is your signature on this contract."
           autoComplete="name"
           required
+          // The typed name is the signature, so the box meets a 44 px finger target.
+          styles={{ input: { minHeight: 44 } }}
           error={errors.fullName?.message}
           errorProps={{ role: 'alert' }}
           {...register('fullName')}
@@ -70,6 +72,7 @@ export function AcceptContractForm({ contractId, signature, clientName }: Accept
         {/* Checkbox has no errorProps, so its message is rendered here to carry role="alert". */}
         <Stack gap={4}>
           <Checkbox
+            size="md"
             label={`I have read this contract and agree to it on behalf of ${clientName}`}
             error={Boolean(errors.agree)}
             aria-invalid={Boolean(errors.agree)}
@@ -83,7 +86,13 @@ export function AcceptContractForm({ contractId, signature, clientName }: Accept
           ) : null}
         </Stack>
 
-        <Button type="submit" loading={isSubmitting} w="fit-content">
+        <Button
+          type="submit"
+          size="md"
+          h={44}
+          loading={isSubmitting}
+          w={{ base: '100%', sm: 'fit-content' }}
+        >
           {isSubmitting ? 'Accepting…' : 'Accept contract'}
         </Button>
       </Stack>

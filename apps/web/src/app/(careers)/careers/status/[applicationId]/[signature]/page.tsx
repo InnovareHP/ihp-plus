@@ -49,7 +49,9 @@ export default async function ApplicationStatusPage({
   ])
 
   return (
+    // The status card holds the page's h1, so it leads and the offer and interviews follow it.
     <Stack maw={720} mx="auto">
+      <ApplicationStatusCard application={application} signature={signature} />
       {jobOffer ? (
         <OfferResponse
           offer={jobOffer}
@@ -70,7 +72,6 @@ export default async function ApplicationStatusPage({
           signature={signature}
         />
       ))}
-      <ApplicationStatusCard application={application} signature={signature} />
     </Stack>
   )
 }

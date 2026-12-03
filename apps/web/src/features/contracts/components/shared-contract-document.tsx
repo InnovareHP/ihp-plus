@@ -11,7 +11,7 @@ export function SharedContractDocument({ contract }: { contract: SharedContract 
         <Text size="sm" c="dimmed">
           {contract.organizationName} · Contract {contract.reference}
         </Text>
-        <Title order={1} size="h2">
+        <Title order={1} size="h2" style={{ overflowWrap: 'anywhere' }}>
           {contract.title}
         </Title>
         <Text size="sm" c="dimmed">
@@ -43,8 +43,12 @@ export function SharedContractDocument({ contract }: { contract: SharedContract 
           Scope and terms
         </Title>
         {contract.terms ? (
-          // Preserved as written: the composed terms carry their own line breaks.
-          <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+          // Preserved as written, and body-sized on a phone because this is the text being signed.
+          <Text
+            fz={{ base: 'md', sm: 'sm' }}
+            maw="75ch"
+            style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+          >
             {contract.terms}
           </Text>
         ) : (
