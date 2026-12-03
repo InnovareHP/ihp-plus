@@ -90,7 +90,9 @@ export function ApplicationDetailView({
           <Badge color={APPLICATION_STATUS_COLORS[summary.status]} variant="light" size="lg">
             {APPLICATION_STATUS_LABELS[summary.status]}
           </Badge>
-          {summary.status === 'active' ? <Text size="sm">Stage: {summary.stageName}</Text> : null}
+          {summary.status === 'active' ? (
+            <Text fz={{ base: 'md', sm: 'sm' }}>Stage: {summary.stageName}</Text>
+          ) : null}
         </Group>
 
         <Box className={actionRow.row} w={{ base: '100%', sm: 'auto' }}>
@@ -179,7 +181,9 @@ export function ApplicationDetailView({
 
       {summary.status === 'rejected' && application.rejectionReason ? (
         <Alert color="gray" variant="light" title="Why the team passed">
-          <Text size="sm">{application.rejectionReason}</Text>
+          <Text fz={{ base: 'md', sm: 'sm' }} style={{ overflowWrap: 'anywhere' }}>
+            {application.rejectionReason}
+          </Text>
         </Alert>
       ) : null}
 

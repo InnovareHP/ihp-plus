@@ -38,7 +38,10 @@ export function ApplicationNotes({ notes, onDelete }: ApplicationNotesProps) {
                 <Text size="xs" c="dimmed">
                   {note.authorName} · {describeMoment(note.createdAt)}
                 </Text>
-                <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                <Text
+                  fz={{ base: 'md', sm: 'sm' }}
+                  style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                >
                   {note.body}
                 </Text>
               </Stack>

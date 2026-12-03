@@ -14,9 +14,10 @@ export function EvaluationDetail({ initial }: { initial: EvaluationRow }) {
 
   return (
     <Stack gap="lg">
-      <Card padding="lg">
-        <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
-          <Stack gap={4}>
+      <Card p={{ base: 'md', sm: 'lg' }}>
+        {/* The badge keeps its corner on a phone, so long names wrap beside it, not above it. */}
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Stack gap={4} miw={0} style={{ overflowWrap: 'anywhere' }}>
             <Text size="sm" c="dimmed">
               About {row.employeeName}
               {row.employeeTeam ? ` · ${row.employeeTeam}` : ''}
@@ -31,7 +32,7 @@ export function EvaluationDetail({ initial }: { initial: EvaluationRow }) {
               {row.submittedAt ? ` · ${stamp.format(new Date(row.submittedAt))}` : ''}
             </Text>
           </Stack>
-          <Badge size="lg" color={EVALUATION_STATUS_COLORS[row.status]} variant="light">
+          <Badge size="lg" color={EVALUATION_STATUS_COLORS[row.status]} variant="light" flex="none">
             {EVALUATION_STATUS_LABELS[row.status]}
           </Badge>
         </Group>

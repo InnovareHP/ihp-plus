@@ -1,9 +1,10 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import { useRouter } from 'next/navigation'
 import { useForm, type Control, type FieldValues } from 'react-hook-form'
+import actionRow from '@/components/action-row.module.css'
 import { EmptyState } from '@/components/empty-state'
 import { FieldInput } from '@/components/field-input'
 import { FormError } from '@/components/form-error'
@@ -83,19 +84,20 @@ export function EvaluationForm({ evaluation }: { evaluation: EvaluationRow }) {
             ))}
           </Stack>
 
-          <Text size="sm" c="dimmed">
+          {/* The page header already says who reads it, so a phone skips the repeat. */}
+          <Text size="sm" c="dimmed" visibleFrom="sm">
             Nobody approves this. Once submitted, it is the record, and the Executive department
             reads it without your name on it.
           </Text>
 
-          <Group>
+          <div className={actionRow.row}>
             <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? 'Submitting…' : 'Submit evaluation'}
             </Button>
             <Button variant="subtle" color="gray" onClick={() => router.push(routes.evaluations)}>
               Cancel
             </Button>
-          </Group>
+          </div>
         </Stack>
       </form>
     </PageSection>

@@ -37,7 +37,7 @@ export default async function PostingPage({ params }: { params: Promise<{ postin
       <Suspense
         fallback={
           <Stack gap="md" aria-busy="true">
-            <Skeleton height={36} width="20rem" />
+            <Skeleton height={36} width="20rem" maw="100%" />
             <Skeleton height={220} />
           </Stack>
         }

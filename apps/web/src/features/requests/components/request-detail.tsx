@@ -18,9 +18,10 @@ export function RequestDetail({ initial }: { initial: RequestRow }) {
 
   return (
     <Stack gap="lg">
-      <Card padding="lg">
-        <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
-          <Stack gap={4}>
+      <Card p={{ base: 'md', sm: 'lg' }}>
+        {/* The badge keeps its corner on a phone, so long names wrap beside it, not above it. */}
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Stack gap={4} miw={0} style={{ overflowWrap: 'anywhere' }}>
             <Text size="sm" c="dimmed">
               Raised by {row.requesterName}
               {row.teamName ? ` · ${row.teamName}` : ''}
@@ -29,7 +30,7 @@ export function RequestDetail({ initial }: { initial: RequestRow }) {
               {stamp.format(new Date(row.createdAt))}
             </Text>
           </Stack>
-          <Badge size="lg" color={REQUEST_STATUS_COLORS[row.status]} variant="light">
+          <Badge size="lg" color={REQUEST_STATUS_COLORS[row.status]} variant="light" flex="none">
             {REQUEST_STATUS_LABELS[row.status]}
           </Badge>
         </Group>
@@ -41,7 +42,9 @@ export function RequestDetail({ initial }: { initial: RequestRow }) {
           variant="light"
           title={`Cancelled${row.cancelledBy ? ` by ${row.cancelledBy}` : ''}${row.cancelledAt ? ` on ${stamp.format(new Date(row.cancelledAt))}` : ''}`}
         >
-          <Text size="sm">{row.cancellationNote || 'No reason was left.'}</Text>
+          <Text fz={{ base: 'md', sm: 'sm' }} style={{ overflowWrap: 'anywhere' }}>
+            {row.cancellationNote || 'No reason was left.'}
+          </Text>
           <Text size="xs" c="dimmed" mt={4}>
             The days it booked are workdays again on the time clock.
           </Text>
@@ -55,7 +58,9 @@ export function RequestDetail({ initial }: { initial: RequestRow }) {
           variant="light"
           title={`${REQUEST_STATUS_LABELS[row.status === 'cancelled' ? 'approved' : row.status]}${row.decidedBy ? ` by ${row.decidedBy}` : ''}`}
         >
-          <Text size="sm">{row.decisionNote || 'No note was left.'}</Text>
+          <Text fz={{ base: 'md', sm: 'sm' }} style={{ overflowWrap: 'anywhere' }}>
+            {row.decisionNote || 'No note was left.'}
+          </Text>
         </Alert>
       ) : null}
 

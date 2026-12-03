@@ -68,7 +68,7 @@ export function UploadFileInput({
         error={upload.error?.message ?? error}
         errorProps={{ role: 'alert' }}
       />
-      <Text size="xs" c="dimmed" aria-live="polite">
+      <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed" aria-live="polite">
         {upload.isPending ? 'Uploading…' : value ? `Uploaded — it is sent with ${sentWith}.` : ''}
       </Text>
     </Stack>

@@ -13,7 +13,7 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
     {
       label: 'Email',
       value: (
-        <Anchor href={`mailto:${application.email}`} size="sm">
+        <Anchor href={`mailto:${application.email}`} inherit>
           {application.email}
         </Anchor>
       ),
@@ -21,11 +21,11 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
     {
       label: 'Phone',
       value: application.phone ? (
-        <Anchor href={`tel:${application.phone}`} size="sm">
+        <Anchor href={`tel:${application.phone}`} inherit>
           {application.phone}
         </Anchor>
       ) : (
-        <Text size="sm" c="dimmed">
+        <Text component="span" fz="inherit" c="dimmed">
           Not given
         </Text>
       ),
@@ -33,12 +33,12 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
     {
       label: 'Applied for',
       value: (
-        <Anchor component={Link} href={postingRoute(application.postingId)} size="sm">
+        <Anchor component={Link} href={postingRoute(application.postingId)} inherit>
           {application.postingTitle}
         </Anchor>
       ),
     },
-    { label: 'Applied', value: <Text size="sm">{describeMoment(application.createdAt)}</Text> },
+    { label: 'Applied', value: describeMoment(application.createdAt) },
   ]
 
   return (
@@ -49,7 +49,8 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
           <Text component="dt" size="sm" c="dimmed">
             {row.label}
           </Text>
-          <Text component="dd" size="sm">
+          {/* The value is what a phone came for, so it reads at body size there. */}
+          <Text component="dd" fz={{ base: 'md', sm: 'sm' }}>
             {row.value}
           </Text>
         </Fragment>

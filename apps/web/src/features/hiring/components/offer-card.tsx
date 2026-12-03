@@ -30,7 +30,10 @@ export function OfferCard({ offer, letterHref }: OfferCardProps) {
           </Text>
         </Group>
 
-        <Text size="sm" style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+        <Text
+          fz={{ base: 'md', sm: 'sm' }}
+          style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}
+        >
           {offer.message}
         </Text>
 

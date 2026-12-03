@@ -1,10 +1,12 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Flex, Group, Radio, Stack, Text } from '@mantine/core'
+import { Button, Flex, Radio, Stack, Text } from '@mantine/core'
 import { Controller, useForm, type Control, type FieldValues } from 'react-hook-form'
+import actionRow from '@/components/action-row.module.css'
 import { FieldInput } from '@/components/field-input'
 import { FormError } from '@/components/form-error'
+import touch from '@/components/touch-target.module.css'
 import { announceSuccess } from '@/lib/announce'
 import { describeMoment } from '@/lib/relative-time'
 import { defaultAnswersOf, type FormField, type RequestValues } from '@/features/requests/schema'
@@ -88,25 +90,37 @@ export function ScorecardForm({ interviewId, applicantName, fields, mine }: Scor
               errorProps={{ role: 'alert' }}
             >
               {/* One per line on a phone, where five in a row wrapped into a ragged block. */}
-              <Flex direction={{ base: 'column', sm: 'row' }} gap="md" mt="xs">
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={{ base: 0, sm: 'md' }} mt="xs">
                 {RECOMMENDATIONS.map((value) => (
-                  <Radio key={value} value={value} label={RECOMMENDATION_LABELS[value]} />
+                  <Radio
+                    key={value}
+                    value={value}
+                    label={RECOMMENDATION_LABELS[value]}
+                    // A finger gets a 44 px row to hit, not just the 20 px circle and its words.
+                    classNames={{ body: touch.target }}
+                  />
                 ))}
               </Flex>
             </Radio.Group>
           )}
         />
 
-        <Group align="center">
-          <Button type="submit" loading={isSubmitting} disabled={Boolean(mine) && !isDirty}>
-            {isSubmitting ? 'Saving…' : mine ? 'Save changes' : 'Submit scorecard'}
-          </Button>
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          gap={{ base: 'xs', sm: 'md' }}
+        >
+          <div className={actionRow.row}>
+            <Button type="submit" loading={isSubmitting} disabled={Boolean(mine) && !isDirty}>
+              {isSubmitting ? 'Saving…' : mine ? 'Save changes' : 'Submit scorecard'}
+            </Button>
+          </div>
           {mine ? (
-            <Text size="xs" c="dimmed">
+            <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
               Last saved {describeMoment(mine.updatedAt)}
             </Text>
           ) : null}
-        </Group>
+        </Flex>
       </Stack>
     </form>
   )

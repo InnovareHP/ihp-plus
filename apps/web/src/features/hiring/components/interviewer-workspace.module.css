@@ -1,0 +1,36 @@
+/* One column on a phone in the order interview, scorecard, files; two columns from lg with the scorecard on the right. */
+.layout {
+  display: grid;
+  gap: var(--mantine-spacing-xl);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'interview'
+    'scorecard'
+    'files';
+}
+
+.interview {
+  grid-area: interview;
+  min-width: 0;
+}
+
+.scorecard {
+  grid-area: scorecard;
+  min-width: 0;
+}
+
+.files {
+  grid-area: files;
+  min-width: 0;
+}
+
+@media (min-width: $mantine-breakpoint-lg) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'interview scorecard'
+      'files scorecard';
+    align-items: start;
+  }
+}
