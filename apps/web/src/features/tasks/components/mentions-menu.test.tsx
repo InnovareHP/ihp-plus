@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { render, screen, userEvent, waitFor } from '@/test/render'
+import { render, screen, userEvent, waitFor, within } from '@/test/render'
 import type { TaskMentionFeed } from '../schema'
 import { MentionsMenu } from './mentions-menu'
 
@@ -46,6 +46,19 @@ const FEED: TaskMentionFeed = {
 describe('MentionsMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(window.matchMedia).mockImplementation(
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    )
     rpc.listMentions.mockResolvedValue(FEED)
     rpc.markMentionRead.mockResolvedValue(undefined)
     rpc.markAllMentionsRead.mockResolvedValue(undefined)
@@ -104,6 +117,50 @@ describe('MentionsMenu', () => {
     expect(toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Could not reach the server.' }),
     )
+  })
+
+  it('sorts older mentions under Earlier and names each author in plain words', async () => {
+    const user = userEvent.setup()
+    render(<MentionsMenu />)
+
+    await user.click(await screen.findByRole('button', { name: 'Mentions, 1 unread' }))
+
+    expect(await screen.findByText('Earlier')).toBeInTheDocument()
+    expect(screen.queryByText('Today')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: /Grace Hopper mentioned you, new/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: /Ada Lovelace mentioned you/ }),
+    ).not.toHaveAccessibleName(/, new/)
+  })
+
+  it('opens a full-width panel on a phone, and closes it when a mention is opened', async () => {
+    vi.mocked(window.matchMedia).mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('max-width'),
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    )
+    const user = userEvent.setup()
+    render(<MentionsMenu />)
+
+    await user.click(await screen.findByRole('button', { name: 'Mentions, 1 unread' }))
+    const panel = await screen.findByRole('dialog', { name: /Notifications/ })
+    const link = within(panel).getByRole('link', { name: /Grace Hopper mentioned you/ })
+    expect(link).toHaveAttribute('href', '/tasks?project=project-1&task=task-1')
+
+    await user.click(link)
+
+    await waitFor(() => expect(rpc.markMentionRead).toHaveBeenCalledWith('comment-1', true))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('has no axe violations', async () => {

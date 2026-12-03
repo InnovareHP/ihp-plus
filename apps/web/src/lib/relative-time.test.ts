@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeMoment, relativeTo } from './relative-time'
+import { describeMoment, relativeTo, shortAgo } from './relative-time'
 
 const NOW = new Date('2026-09-21T12:00:00.000Z')
 
@@ -16,6 +16,17 @@ describe('relativeTo', () => {
 
   it('reads forward for a moment still to come', () => {
     expect(relativeTo('2026-09-23T12:00:00.000Z', NOW)).toBe('in 2 days')
+  })
+})
+
+describe('shortAgo', () => {
+  it('shrinks the gap to its largest unit', () => {
+    expect(shortAgo('2026-09-21T11:59:30.000Z', NOW)).toBe('now')
+    expect(shortAgo('2026-09-21T11:55:00.000Z', NOW)).toBe('5m')
+    expect(shortAgo('2026-09-21T09:00:00.000Z', NOW)).toBe('3h')
+    expect(shortAgo('2026-09-19T12:00:00.000Z', NOW)).toBe('2d')
+    expect(shortAgo('2026-07-21T12:00:00.000Z', NOW)).toBe('2mo')
+    expect(shortAgo('2025-08-21T12:00:00.000Z', NOW)).toBe('1y')
   })
 })
 
