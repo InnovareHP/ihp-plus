@@ -12,6 +12,7 @@ import {
 import type { TaskRow, TaskStatusRow } from '../schema'
 import { DeleteStatusModal } from './delete-status-modal'
 import { StatusFormModal } from './status-form-modal'
+import { DialogActions } from '@/components/dialog-actions'
 import touch from '@/components/touch-target.module.css'
 
 export interface StatusManagerModalProps {
@@ -128,7 +129,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
             ))}
           </Stack>
 
-          <Group justify="space-between">
+          <DialogActions justify="space-between">
             <Button
               variant="default"
               leftSection={<IconPlus size={16} aria-hidden />}
@@ -137,7 +138,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
               Add column
             </Button>
             <Button onClick={onClose}>Done</Button>
-          </Group>
+          </DialogActions>
         </Stack>
       </Modal>
 

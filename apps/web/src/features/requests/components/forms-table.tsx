@@ -319,6 +319,8 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
       />
 
       <Modal
+        // A two-button question stays a small box on a phone, as native confirmations do.
+        data-compact
         opened={Boolean(deleting)}
         onClose={() => setDeleting(null)}
         centered

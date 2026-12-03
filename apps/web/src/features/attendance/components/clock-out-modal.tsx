@@ -61,7 +61,14 @@ export function ClockOutModal({ opened, onClose, day, settings, shift }: ClockOu
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title="Clock out?" centered>
+    <Modal
+      // A two-button question stays a small box on a phone, as native confirmations do.
+      data-compact
+      opened={opened}
+      onClose={onClose}
+      title="Clock out?"
+      centered
+    >
       <Stack gap="md">
         <Text size="sm">
           You have been on the clock since {formatTimeOfDay(day.clockInAt, settings.timeZone)} —{' '}
