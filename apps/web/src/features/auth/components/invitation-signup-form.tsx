@@ -88,7 +88,7 @@ export function InvitationSignupForm({ invitationId, email }: InvitationSignupFo
           errorProps={{ role: 'alert' }}
         />
 
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} mih={{ base: 44, sm: 0 }}>
           {isSubmitting ? 'Creating your account…' : 'Create account'}
         </Button>
 

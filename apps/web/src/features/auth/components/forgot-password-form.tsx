@@ -37,7 +37,13 @@ export function ForgotPasswordForm() {
         <Alert role="alert" color="green" title="Check your inbox" variant="light">
           If that address has an account, a reset link is on its way. The link expires in one hour.
         </Alert>
-        <Anchor component={Link} href={routes.login} size="sm">
+        <Anchor
+          component={Link}
+          href={routes.login}
+          fz={{ base: 'md', sm: 'sm' }}
+          w="fit-content"
+          py={{ base: 10, sm: 0 }}
+        >
           Back to sign in
         </Anchor>
       </Stack>
@@ -61,11 +67,17 @@ export function ForgotPasswordForm() {
           errorProps={{ role: 'alert' }}
         />
 
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} mih={{ base: 44, sm: 0 }}>
           Send reset link
         </Button>
 
-        <Anchor component={Link} href={routes.login} size="sm">
+        <Anchor
+          component={Link}
+          href={routes.login}
+          fz={{ base: 'md', sm: 'sm' }}
+          w="fit-content"
+          py={{ base: 10, sm: 0 }}
+        >
           Back to sign in
         </Anchor>
       </Stack>

@@ -101,11 +101,17 @@ export function LoginForm() {
           )}
         />
 
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} mih={{ base: 44, sm: 0 }}>
           Sign in
         </Button>
 
-        <Anchor component={Link} href={routes.forgotPassword} size="sm">
+        <Anchor
+          component={Link}
+          href={routes.forgotPassword}
+          fz={{ base: 'md', sm: 'sm' }}
+          w="fit-content"
+          py={{ base: 10, sm: 0 }}
+        >
           Forgot your password?
         </Anchor>
 
