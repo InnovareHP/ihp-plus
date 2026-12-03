@@ -1,6 +1,6 @@
 'use client'
 
-import { Alert, Button, Card, Grid, Group, Stack, Title } from '@mantine/core'
+import { Alert, Box, Button, Card, Group, Stack, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { EmptyState } from '@/components/empty-state'
 import { useUrlQueryParam } from '@/lib/use-url-query-param'
@@ -21,6 +21,7 @@ import { IssueList } from './issue-list'
 import { IssuePreview } from './issue-preview'
 import { SecurityDigestSkeleton } from './security-digest-skeleton'
 import { SendNowDialog } from './send-now-dialog'
+import classes from './security-digest-workspace.module.css'
 
 /** IT's monitoring view: what is queued, what went out, who got it, and the switch for all of it. */
 export function SecurityDigestWorkspace() {
@@ -69,11 +70,13 @@ export function SecurityDigestWorkspace() {
         </Alert>
       ) : null}
 
-      <Grid gap="lg">
-        <Grid.Col span={{ base: 12, md: 5 }}>
+      <Box className={classes.layout}>
+        <Box className={classes.list}>
           <Stack gap="md">
             <Group justify="space-between">
-              <Title order={2}>Issues</Title>
+              <Title order={2} size="h3">
+                Issues
+              </Title>
               {data.canManage ? (
                 <Button
                   variant="default"
@@ -102,23 +105,33 @@ export function SecurityDigestWorkspace() {
               <IssueList
                 issues={data.issues}
                 selectedId={issue?.id ?? ''}
-                onSelect={selected.commit}
+                onSelect={(id) => {
+                  selected.commit(id)
+                  // On one column the preview sits below the list, out of sight of the tap.
+                  if (window.matchMedia('(max-width: 62em)').matches) {
+                    document.getElementById('issue-preview')?.scrollIntoView({ block: 'start' })
+                  }
+                }}
               />
             )}
-            <Card withBorder padding="lg">
-              <Stack gap="md">
-                <Title order={2}>Settings</Title>
-                <DigestSettingsForm
-                  settings={data.settings}
-                  clientContacts={data.clientContacts}
-                  canManage={data.canManage}
-                  onSave={(values) => saveSettings.mutateAsync(values)}
-                />
-              </Stack>
-            </Card>
           </Stack>
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, md: 7 }}>
+        </Box>
+        <Box className={classes.settings}>
+          <Card withBorder p={{ base: 'md', sm: 'lg' }}>
+            <Stack gap="md">
+              <Title order={2} size="h3">
+                Settings
+              </Title>
+              <DigestSettingsForm
+                settings={data.settings}
+                clientContacts={data.clientContacts}
+                canManage={data.canManage}
+                onSave={(values) => saveSettings.mutateAsync(values)}
+              />
+            </Stack>
+          </Card>
+        </Box>
+        <Box className={classes.preview} id="issue-preview">
           {issue ? (
             <IssuePreview
               issue={issue}
@@ -162,8 +175,8 @@ export function SecurityDigestWorkspace() {
               }}
             />
           ) : null}
-        </Grid.Col>
-      </Grid>
+        </Box>
+      </Box>
     </Stack>
   )
 }

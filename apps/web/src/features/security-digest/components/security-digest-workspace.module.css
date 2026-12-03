@@ -1,0 +1,29 @@
+/* A phone reads the chosen issue right under the list, with the settings after it, not the other way round. */
+.layout {
+  display: grid;
+  gap: var(--mantine-spacing-lg);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'list' 'preview' 'settings';
+}
+
+.list {
+  grid-area: list;
+}
+
+.preview {
+  grid-area: preview;
+  scroll-margin-top: var(--mantine-spacing-xl);
+}
+
+.settings {
+  grid-area: settings;
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'list preview' 'settings preview';
+    align-items: start;
+  }
+}

@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Divider,
+  Flex,
   Group,
   Image,
   List,
@@ -53,14 +54,19 @@ export function IssuePreview({
   const hasContent = Boolean(issue.title)
   const canReopen = hasContent && ['approved', 'rejected', 'failed'].includes(issue.status)
   return (
-    <Card withBorder padding="lg" component="section" aria-labelledby="issue-preview-title">
+    <Card
+      withBorder
+      p={{ base: 'md', sm: 'lg' }}
+      component="section"
+      aria-labelledby="issue-preview-title"
+    >
       <Stack gap="md">
         <Group justify="space-between" align="flex-start" gap="sm">
           <Stack gap={2}>
             <Text size="sm" c="dimmed">
               {DIGEST_TOPIC_LABELS[issue.topic]} · goes out {formatSendOn(issue.sendOn)}
             </Text>
-            <Title order={2} id="issue-preview-title">
+            <Title order={2} size="h3" id="issue-preview-title">
               {issue.title || 'This draft could not be written'}
             </Title>
           </Stack>
@@ -109,7 +115,13 @@ export function IssuePreview({
         ) : null}
 
         {canManage && issue.status !== 'sent' ? (
-          <Group justify="flex-end" gap="xs">
+          // On a phone the buttons stack full width, the main action on top and delete last.
+          <Flex
+            direction={{ base: 'column-reverse', sm: 'row' }}
+            justify="flex-end"
+            wrap="wrap"
+            gap="xs"
+          >
             <Button variant="subtle" color="red" onClick={onDelete}>
               Delete issue
             </Button>
@@ -143,12 +155,14 @@ export function IssuePreview({
                 Send now
               </Button>
             ) : null}
-          </Group>
+          </Flex>
         ) : null}
 
         <Divider />
         <Stack gap="xs">
-          <Title order={3}>Deliveries</Title>
+          <Title order={3} size="h4">
+            Deliveries
+          </Title>
           {issue.decidedByName ? (
             <Text size="sm" c="dimmed">
               {issue.status === 'rejected' ? 'Rejected' : 'Approved'} by {issue.decidedByName}

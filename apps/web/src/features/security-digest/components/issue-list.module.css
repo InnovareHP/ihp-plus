@@ -1,0 +1,33 @@
+.card {
+  position: relative;
+}
+
+/* The whole card opens the issue, so the Open button's tap area stretches over it. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* A phone drops the button's words; the card itself is the obvious thing to tap. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .open.open {
+    position: static;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    font-size: 0;
+  }
+
+  .open.open:focus-visible {
+    outline: none;
+  }
+
+  .open.open:focus-visible::after {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -2px;
+  }
+}
