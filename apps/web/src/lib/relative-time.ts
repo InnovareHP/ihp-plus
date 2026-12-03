@@ -21,6 +21,34 @@ export function relativeTo(iso: string, now: Date = new Date()) {
   return 'just now'
 }
 
+const SHORT: Record<(typeof STEPS)[number]['unit'], string> = {
+  year: 'y',
+  month: 'mo',
+  day: 'd',
+  hour: 'h',
+  minute: 'm',
+}
+
+/** "2d" — a feed's corner, where the full date waits in a tooltip. */
+export function shortAgo(iso: string, now: Date = new Date()) {
+  const elapsed = Math.max(0, now.getTime() - new Date(iso).getTime())
+
+  for (const step of STEPS) {
+    if (elapsed >= step.ms) return `${Math.floor(elapsed / step.ms)}${SHORT[step.unit]}`
+  }
+  return 'now'
+}
+
+/** Whether a moment falls on the viewer's calendar day. */
+export function isSameDay(iso: string, now: Date = new Date()) {
+  return new Date(iso).toDateString() === now.toDateString()
+}
+
+/** The full date and time, for a tooltip or label behind a short form. */
+export function absoluteMoment(iso: string) {
+  return absolute.format(new Date(iso))
+}
+
 /** The house format for a moment: absolute, with the relative hint after it. */
 export function describeMoment(iso: string, now: Date = new Date()) {
   return `${absolute.format(new Date(iso))} · ${relativeTo(iso, now)}`

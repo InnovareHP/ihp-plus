@@ -1,6 +1,7 @@
 import { Chip, Group } from '@mantine/core'
 import touch from '@/components/touch-target.module.css'
 import type { TaskAssigneeFilter, TaskDueFilter } from '../schema'
+import classes from './quick-filters.module.css'
 
 export interface QuickFiltersProps {
   assignee: TaskAssigneeFilter
@@ -13,7 +14,7 @@ export interface QuickFiltersProps {
 // The three filters people reach for most, one tap each; the drawer still holds every option.
 export function QuickFilters({ assignee, due, showMine, onChange }: QuickFiltersProps) {
   return (
-    <Group gap="xs" role="group" aria-label="Quick filters">
+    <Group gap="xs" role="group" aria-label="Quick filters" className={classes.row}>
       {showMine ? (
         <Chip
           classNames={{ label: touch.target }}

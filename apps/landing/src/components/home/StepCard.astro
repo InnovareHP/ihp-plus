@@ -42,4 +42,39 @@ const { step, title, body, shape } = Astro.props
   .step-card-shape {
     scale: -1 1;
   }
+
+  /* A phone gets a full-width card drawn in CSS, since stretching the artwork would warp its notch. */
+  @media (max-width: 639px) {
+    .step-card {
+      width: 100%;
+      height: auto;
+      min-height: 200px;
+      padding: 26px 26px 30px;
+      border: 2px solid var(--color-brand-600);
+      border-radius: 18px;
+      background: linear-gradient(200deg, var(--color-ink), var(--color-brand-800));
+    }
+    .step-card-shape {
+      display: none;
+    }
+    .step-card h3,
+    .step-card p {
+      position: static;
+      width: auto;
+    }
+    .step-card h3 {
+      padding-right: 56px;
+    }
+    .step-card p {
+      margin-top: 16px;
+    }
+    /* A ring in the page colour cuts the badge into the corner the way the artwork's notch does. */
+    .step-card-badge {
+      top: -12px;
+      right: -10px;
+      left: auto;
+      border-radius: 9999px;
+      box-shadow: 0 0 0 8px var(--color-canvas);
+    }
+  }
 </style>

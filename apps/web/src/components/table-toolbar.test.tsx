@@ -14,6 +14,7 @@ const FILTERS: readonly FilterControl[] = [
     options: [
       { value: 'team-1', label: 'Finance' },
       { value: 'team-2', label: 'Executive' },
+      { value: 'team-3', label: 'Creatives (4)', chipLabel: 'Creatives' },
     ],
   },
   {
@@ -147,6 +148,22 @@ describe('TableToolbar', () => {
     expect(setQuery).toHaveBeenCalledWith({ teamIds: ['team-2'] })
   })
 
+  it('names a chip by its short label when the option carries a count', () => {
+    renderToolbar({ ...EMPTY, teamIds: ['team-3'] })
+
+    expect(screen.getByRole('button', { name: 'Remove the Creatives filter' })).toBeInTheDocument()
+    expect(screen.queryByText('Creatives (4)')).not.toBeInTheDocument()
+  })
+
+  it('removes a filter from a tap anywhere on its chip, not only the cross', async () => {
+    const person = user()
+    renderToolbar({ ...EMPTY, teamIds: ['team-1', 'team-2'] })
+
+    await person.click(screen.getByText('Finance'))
+
+    expect(setQuery).toHaveBeenCalledWith({ teamIds: ['team-2'] })
+  })
+
   it('describes a date range as one chip that clears both ends', async () => {
     const person = user()
     renderToolbar({ ...EMPTY, from: '2026-01-01', to: '2026-06-30' })
@@ -167,9 +184,16 @@ describe('TableToolbar', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
   })
 
+  it('leaves a single chip to clear itself', () => {
+    renderToolbar({ ...EMPTY, status: 'active' })
+
+    expect(screen.getByRole('button', { name: /Remove the .* filter/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
+  })
+
   it('clears everything at once', async () => {
     const person = user()
-    renderToolbar({ ...EMPTY, status: 'active' })
+    renderToolbar({ ...EMPTY, status: 'active', teamIds: ['team-1'] })
 
     await person.click(screen.getByRole('button', { name: 'Clear all' }))
 

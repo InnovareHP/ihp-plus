@@ -5,3 +5,73 @@
   z-index: 1;
   background: var(--mantine-color-body);
 }
+
+/* The leave type is the column header on a computer, so each cell repeats it only on a phone card. */
+.formLabel {
+  display: none;
+}
+
+/* Doubled classes outrank Mantine's own table rules, such as the striped rows and sticky header. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .inner.inner {
+    min-width: 0;
+  }
+
+  .table.table,
+  .table.table tbody {
+    display: block;
+    border: 0;
+  }
+
+  /* The header row stays in the accessibility tree; only its pixels go. */
+  .table.table thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table.table tbody tr {
+    display: block;
+    margin-bottom: var(--mantine-spacing-sm);
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+    background: var(--mantine-color-body);
+  }
+
+  .table.table tbody th {
+    position: static;
+    display: block;
+    padding: 0 0 var(--mantine-spacing-xs);
+    border: 0;
+    background: none;
+  }
+
+  .table.table tbody th [data-size='sm'] {
+    --text-fz: var(--mantine-font-size-md) !important;
+    font-weight: 600;
+  }
+
+  .table.table tbody td {
+    display: block;
+    padding: var(--mantine-spacing-xs) 0;
+    border: 0;
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  /* Lines sit at the agreed phone steps: 16px for the balance, 14px for the leave type and usage. */
+  .table.table tbody td [data-size='sm'] {
+    --text-fz: 1rem !important;
+  }
+
+  .table.table tbody td [data-size='xs'] {
+    --text-fz: var(--mantine-font-size-sm) !important;
+  }
+
+  .formLabel {
+    display: block;
+  }
+}

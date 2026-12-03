@@ -1,5 +1,6 @@
 import { ActionIcon, AspectRatio, Box, Image } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
+import touch from '@/components/touch-target.module.css'
 
 export interface ComposerImageTileProps {
   url: string
@@ -16,6 +17,7 @@ export function ComposerImageTile({ url, label, onRemove }: ComposerImageTilePro
         <Image src={url} alt={label} radius="md" fit="cover" />
       </AspectRatio>
       <ActionIcon
+        className={touch.target}
         pos="absolute"
         top={6}
         right={6}

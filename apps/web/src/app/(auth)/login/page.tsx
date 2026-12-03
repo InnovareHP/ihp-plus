@@ -9,10 +9,10 @@ export default function LoginPage() {
   return (
     <Stack gap="lg">
       <Stack gap={4}>
-        <Title order={1} size="h3">
+        <Title order={1} size="h2">
           Sign in
         </Title>
-        <Text size="sm" c="dimmed">
+        <Text size="sm" c="dimmed" visibleFrom="sm">
           Use your email and password, or your Outlook account.
         </Text>
       </Stack>

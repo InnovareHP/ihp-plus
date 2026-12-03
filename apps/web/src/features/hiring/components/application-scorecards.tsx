@@ -15,6 +15,7 @@ export function ApplicationScorecards({ scorecards }: { scorecards: readonly Sco
   return (
     <PageSection
       title="Scorecards"
+      descriptionOnPhone
       description={
         scorecards.length === 0
           ? undefined
@@ -36,7 +37,7 @@ export function ApplicationScorecards({ scorecards }: { scorecards: readonly Sco
             <Card key={`${row.interviewId}:${row.interviewerId}`} withBorder padding="md">
               <Stack gap="sm">
                 <Group justify="space-between" wrap="wrap" gap="xs">
-                  <Text fw={600} size="sm">
+                  <Text fw={600} fz={{ base: 'md', sm: 'sm' }}>
                     {row.interviewerName}
                   </Text>
                   <Group gap="xs">

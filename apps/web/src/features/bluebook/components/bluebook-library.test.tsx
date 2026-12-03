@@ -104,6 +104,14 @@ describe('BluebookLibrary', () => {
     expect(within(table).getByText('Grace Hopper')).toBeInTheDocument()
   })
 
+  it('sums a document up in two lines for the phone card', async () => {
+    render(<BluebookLibrary />)
+
+    const row = await screen.findByRole('row', { name: /Claim scrubbing checklist/ })
+    expect(within(row).getByText('Procedure · Revenue Cycle')).toBeInTheDocument()
+    expect(within(row).getByText(/^2\.0 KB · Added .* by Grace Hopper$/)).toBeInTheDocument()
+  })
+
   it('names every shelf a document is filed on', async () => {
     actions.listDocuments.mockResolvedValue(
       page([

@@ -16,7 +16,7 @@ export function AttentionGrid({ summary }: { summary: DashboardSummary }) {
   return (
     <Stack gap="sm">
       {nothingWaiting ? (
-        <Text size="sm" c="dimmed">
+        <Text size="sm" c="dimmed" visibleFrom="sm">
           Nothing is waiting on you right now.
         </Text>
       ) : null}
@@ -24,13 +24,9 @@ export function AttentionGrid({ summary }: { summary: DashboardSummary }) {
       <SimpleGrid cols={{ base: 2, lg: 4 }} spacing={{ base: 'xs', sm: 'md' }}>
         {summary.approvalsWaiting === null ? null : (
           <StatCard
-            label="Waiting for your decision"
+            label="To approve"
             value={summary.approvalsWaiting}
-            hint={
-              summary.approvalsWaiting === 0
-                ? 'Your approvals queue is clear.'
-                : 'Pending requests you can approve or turn down.'
-            }
+            hint={summary.approvalsWaiting === 0 ? 'Your queue is clear.' : 'Approve or turn down.'}
             action={
               <LinkAnchor href={routes.requestApprovals} size="sm">
                 Open approvals
@@ -40,9 +36,9 @@ export function AttentionGrid({ summary }: { summary: DashboardSummary }) {
         )}
 
         <StatCard
-          label="Your open requests"
+          label="Open requests"
           value={summary.openRequests}
-          hint="Raised by you and not decided yet."
+          hint="Not decided yet."
           action={
             <LinkAnchor href={`${routes.requests}?status=pending`} size="sm">
               View your requests
@@ -52,9 +48,9 @@ export function AttentionGrid({ summary }: { summary: DashboardSummary }) {
 
         {summary.contractsAwaitingClient === null ? null : (
           <StatCard
-            label="Contracts waiting on clients"
+            label="Contracts sent"
             value={summary.contractsAwaitingClient}
-            hint="Published and not accepted yet."
+            hint="Not accepted yet."
             action={
               <LinkAnchor href={`${clientTab('contracts')}&status=sent`} size="sm">
                 View published contracts
@@ -67,11 +63,7 @@ export function AttentionGrid({ summary }: { summary: DashboardSummary }) {
           <StatCard
             label="Failed payments"
             value={summary.failedPayments}
-            hint={
-              summary.failedPayments === 0
-                ? 'Every attempted payment went through.'
-                : 'Open invoices Stripe could not collect.'
-            }
+            hint={summary.failedPayments === 0 ? 'All went through.' : 'Stripe could not collect.'}
             action={
               <LinkAnchor href={`${clientTab('contracts')}&status=active`} size="sm">
                 Review active contracts

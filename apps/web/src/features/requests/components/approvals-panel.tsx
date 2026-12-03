@@ -23,6 +23,7 @@ import {
 import { useDecideRequest, useRequestQueue } from '../hooks/use-requests'
 import { DecisionFields } from './decision-fields'
 import { FormAnswers } from '@/components/form-answers'
+import classes from './request-row.module.css'
 
 const submitted = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 const parseRequestQuery = searchParamsParser(requestQuerySchema, ['teamIds'])
@@ -63,7 +64,12 @@ export function ApprovalsPanel() {
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Link href={requestRoute(row.id)}>{row.formName}</Link>
+          {/* A sized Text lets the phone card lift the title above the lines under it. */}
+          <Text size="sm" fw={600}>
+            <Link href={requestRoute(row.id)} className={classes.title}>
+              {row.formName}
+            </Link>
+          </Text>
           <Text size="xs" c="dimmed">
             {row.requesterName} · {submitted.format(new Date(row.createdAt))}
           </Text>
@@ -71,14 +77,22 @@ export function ApprovalsPanel() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (row.teamName ? <Text size="sm">{row.teamName}</Text> : null),
+    },
+    {
       key: 'team',
       header: 'Department',
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.teamName ?? '—'}</Text>,
     },
     {
       key: 'status',
       header: 'Status',
       width: 130,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={REQUEST_STATUS_COLORS[row.status]} variant="light">
           {REQUEST_STATUS_LABELS[row.status]}

@@ -23,6 +23,7 @@ export default async function InterviewPage({
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={`Interview: ${view.applicant.fullName}`}
         description={`For ${view.applicant.postingTitle}.`}
       />

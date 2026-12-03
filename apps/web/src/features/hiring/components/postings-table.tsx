@@ -24,6 +24,7 @@ import {
   WORKPLACE_LABELS,
   type PostingRow,
 } from '../schema'
+import classes from './postings-table.module.css'
 
 const dateOnly = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 
@@ -37,7 +38,14 @@ export function PostingsTable() {
   const deleteWithUndo = useDeleteDraftWithUndo()
 
   const filters: readonly FilterControl[] = [
-    { kind: 'select', key: 'status', label: 'Status', options: POSTING_STATUS_FILTER_OPTIONS },
+    {
+      kind: 'select',
+      key: 'status',
+      label: 'Status',
+      options: POSTING_STATUS_FILTER_OPTIONS,
+      // The default view is not a filter the user chose, so it shows no chip to clear.
+      none: 'current',
+    },
     {
       kind: 'multi',
       key: 'teamIds',
@@ -53,7 +61,12 @@ export function PostingsTable() {
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Link href={postingRoute(row.id)}>{row.title}</Link>
+          {/* A sized Text lets the phone card lift the title above the lines under it. */}
+          <Text size="sm" fw={600}>
+            <Link href={postingRoute(row.id)} className={classes.title}>
+              {row.title}
+            </Link>
+          </Text>
           <Text size="xs" c="dimmed">
             {[
               row.teamName,
@@ -71,6 +84,7 @@ export function PostingsTable() {
       key: 'status',
       header: 'Status',
       width: 120,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={POSTING_STATUS_COLORS[row.status]} variant="light">
           {POSTING_STATUS_LABELS[row.status]}
@@ -78,9 +92,24 @@ export function PostingsTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Text size="sm">
+          {row.applicantCount === 0
+            ? 'No applicants yet'
+            : `${row.activeCount} in progress of ${row.applicantCount}`}
+          {' · '}
+          {row.closesAt ? `Closes ${dateOnly.format(new Date(row.closesAt))}` : 'No end date'}
+        </Text>
+      ),
+    },
+    {
       key: 'applicants',
       header: 'Applicants',
       width: 140,
+      hideOnPhone: true,
       render: (row) =>
         row.applicantCount === 0 ? (
           <Text size="sm" c="dimmed">
@@ -99,6 +128,7 @@ export function PostingsTable() {
       key: 'closes',
       header: 'Closes',
       width: 140,
+      hideOnPhone: true,
       render: (row) =>
         row.closesAt ? (
           <Text size="sm">{dateOnly.format(new Date(row.closesAt))}</Text>

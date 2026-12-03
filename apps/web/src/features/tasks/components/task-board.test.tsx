@@ -127,7 +127,8 @@ beforeEach(() => {
 
 async function renderBoard() {
   const view = render(<TaskBoard />)
-  expect(await screen.findByText('Send the renewal pack')).toBeInTheDocument()
+  // The row's name is its button; an open task's dialog repeats the name in its heading.
+  expect(await screen.findByRole('button', { name: 'Send the renewal pack' })).toBeInTheDocument()
   return view
 }
 
@@ -580,6 +581,18 @@ describe('TaskBoard', () => {
     await waitFor(() => expect(screen.queryByText('Send the renewal pack')).not.toBeInTheDocument())
     expect(toast.show).toHaveBeenCalledWith(expect.objectContaining({ autoClose: UNDO_WINDOW_MS }))
     expect(rpc.deleteTask).not.toHaveBeenCalled()
+  })
+
+  it('moves the floating New task button aside while tasks are picked', async () => {
+    const user = userEvent.setup()
+    await renderBoard()
+    const create = screen.getByRole('button', { name: 'New task' })
+    expect(create).not.toHaveAttribute('data-hidden')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Send the renewal pack' }))
+
+    // The selection bar takes the bottom edge a phone floats the button on.
+    expect(create).toHaveAttribute('data-hidden', 'true')
   })
 
   it('takes a selection out in one go, still undoably', async () => {

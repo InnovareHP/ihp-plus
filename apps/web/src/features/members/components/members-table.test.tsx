@@ -82,13 +82,22 @@ describe('MembersTable', () => {
     render(<MembersTable />)
 
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
-    expect(screen.getByText('Information Technology')).toBeInTheDocument()
+    expect(screen.getAllByRole('cell', { name: 'Information Technology' }).length).toBeGreaterThan(
+      0,
+    )
     expect(screen.getByRole('combobox', { name: 'Portal role for Ada Lovelace' })).toHaveValue(
       'Member',
     )
     expect(
       screen.getByRole('combobox', { name: 'Organization role for Ada Lovelace' }),
     ).toHaveValue('Member')
+  })
+
+  it('puts the department on the phone card’s summary line', async () => {
+    render(<MembersTable />)
+
+    const ada = await screen.findByRole('row', { name: /Ada Lovelace/ })
+    expect(within(ada).getAllByText('Information Technology')).toHaveLength(2)
   })
 
   it('marks your own row and offers no way to suspend yourself', async () => {

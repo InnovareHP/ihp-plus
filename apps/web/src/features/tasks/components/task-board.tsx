@@ -62,6 +62,7 @@ import { storeFiles } from '../attachments'
 import { taskKeys } from '../query-keys'
 import { DeleteListModal } from './delete-list-modal'
 import { TaskDetailModal } from './task-detail-modal'
+import type { TaskPropertiesEditing } from './task-properties'
 import { QuickFilters } from './quick-filters'
 import { TaskKanban } from './task-kanban'
 import { ListFormModal } from './list-form-modal'
@@ -73,6 +74,7 @@ import { TaskFormModal } from './task-form-modal'
 import { TaskListSection } from './task-list-section'
 import { TaskSelectionBar } from './task-selection-bar'
 import { TaskStats } from './task-stats'
+import classes from './task-board.module.css'
 
 // `priority` arrives as ?priority=urgent,high, so the parser is told it holds a list.
 const parseBoardQuery = searchParamsParser(boardQuerySchema, ['priority'])
@@ -268,6 +270,31 @@ export function TaskBoard() {
     [people],
   )
 
+  // Status, priority, assignee and due date change from the task window without opening the form.
+  const propertyEditing = useMemo<TaskPropertiesEditing | undefined>(() => {
+    if (!openTask) return undefined
+    const taskId = openTask.id
+    return {
+      statuses: statusRows,
+      people: colleagues,
+      onChange: (change) => {
+        if ('status' in change) {
+          update.mutate({ taskId, statusId: change.status.id, status: change.status })
+        } else if ('priority' in change) {
+          update.mutate({ taskId, priority: change.priority })
+        } else if ('assignees' in change) {
+          update.mutate({
+            taskId,
+            assigneeIds: change.assignees.map((one) => one.userId),
+            assignees: change.assignees,
+          })
+        } else {
+          update.mutate({ taskId, dueDate: change.dueDate })
+        }
+      },
+    }
+  }, [openTask, statusRows, colleagues, update])
+
   const selectedTasks = useMemo(
     () => tasks.filter((task) => selected.has(task.id)),
     [tasks, selected],
@@ -441,7 +468,7 @@ export function TaskBoard() {
   const projectOptions = projectRows.map((project) => ({ value: project.id, label: project.name }))
 
   return (
-    <Stack gap="lg">
+    <Stack gap="lg" className={classes.board}>
       <ProjectSelect
         projects={projectRows}
         value={acrossProjects ? MY_TASKS_PROJECT : projectId}
@@ -524,6 +551,10 @@ export function TaskBoard() {
             }
             primaryAction={
               <Button
+                // On a phone it floats at the thumb's corner, out of the way while picking tasks.
+                className={classes.newTask}
+                data-floating
+                data-hidden={selectedTasks.length > 0 || undefined}
                 leftSection={<IconPlus size={16} aria-hidden />}
                 // Across projects the form asks which project, so there is always somewhere to add.
                 disabled={!acrossProjects && listRows.length === 0}
@@ -681,6 +712,7 @@ export function TaskBoard() {
         onOpenTask={(taskId) => setQuery({ task: taskId, tab: 'task' })}
         viewer={viewer}
         colleagues={colleagues}
+        editing={propertyEditing}
         onClose={() => setQuery({ task: '', tab: 'task' })}
       />
 

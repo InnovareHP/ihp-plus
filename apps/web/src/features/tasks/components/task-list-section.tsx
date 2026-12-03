@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/empty-state'
 import type { TaskListRow, TaskRow as Task } from '../schema'
 import { groupTasksByStatus } from '../utils/group-by-status'
 import { TaskStatusGroup } from './task-status-group'
+import touch from '@/components/touch-target.module.css'
 
 export interface TaskListSectionProps {
   list: TaskListRow
@@ -75,7 +76,12 @@ export function TaskListSection({
           {onRenameList && onDeleteList ? (
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>
-                <ActionIcon variant="subtle" color="gray" aria-label={`Actions for ${list.name}`}>
+                <ActionIcon
+                  className={touch.target}
+                  variant="subtle"
+                  color="gray"
+                  aria-label={`Actions for ${list.name}`}
+                >
                   <IconDotsVertical size={16} aria-hidden />
                 </ActionIcon>
               </Menu.Target>

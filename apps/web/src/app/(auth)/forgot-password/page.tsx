@@ -8,10 +8,10 @@ export default function ForgotPasswordPage() {
   return (
     <Stack gap="lg">
       <Stack gap={4}>
-        <Title order={1} size="h3">
+        <Title order={1} size="h2">
           Reset your password
         </Title>
-        <Text size="sm" c="dimmed">
+        <Text fz={{ base: 'md', sm: 'sm' }} c="dimmed">
           Enter the address you signed up with and we will email you a reset link.
         </Text>
       </Stack>

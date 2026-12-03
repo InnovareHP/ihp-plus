@@ -16,18 +16,30 @@ const columns: DataTableColumn<SummaryTaskRow>[] = [
     key: 'date',
     header: 'Day',
     width: 130,
+    hideOnPhone: true,
     render: (task) => formatStatementDate(task.dueDate),
   },
   {
     key: 'name',
     header: 'Task',
     rowHeader: true,
-    render: (task) => <Text size="sm">{task.name}</Text>,
+    render: (task) => (
+      <Text size="sm" fw={600}>
+        {task.name}
+      </Text>
+    ),
+  },
+  {
+    key: 'summary',
+    header: 'Summary',
+    phoneOnly: true,
+    render: (task) => <Text size="sm">{formatStatementDate(task.dueDate)}</Text>,
   },
   {
     key: 'status',
     header: 'Status',
     align: 'right',
+    phoneBadge: true,
     render: (task) =>
       task.isDone ? (
         <Badge color="teal" variant="light">

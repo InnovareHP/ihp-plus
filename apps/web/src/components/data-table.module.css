@@ -3,6 +3,18 @@
   display: none;
 }
 
+/* A highlighted row carries a brand edge on its first cell, which a striped background would drown. */
+.inner tbody tr[data-highlighted] > :first-child {
+  box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+}
+
+/* A phone-only summary column stands in for others on the card, so the desktop grid leaves it out. */
+@media (min-width: $mantine-breakpoint-sm) {
+  .inner [data-phone-only] {
+    display: none;
+  }
+}
+
 /* Doubled classes outrank Mantine's attribute-qualified table rules, such as the sticky header's. */
 @media (max-width: $mantine-breakpoint-sm) {
   .cards.cards .inner {
@@ -33,6 +45,15 @@
     border: 1px solid var(--mantine-color-default-border);
     border-radius: var(--mantine-radius-md);
     background: var(--mantine-color-body);
+  }
+
+  .cards.cards tbody tr[data-highlighted] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 4px 0 0 var(--mantine-primary-color-filled);
+  }
+
+  .cards.cards tbody tr[data-highlighted] > :first-child {
+    box-shadow: none;
   }
 
   .cards.cards tbody th {
@@ -71,6 +92,33 @@
     font-weight: 600;
   }
 
+  /* The whole card is the tap target, so its title reads as a heading, not a blue or visited link. */
+  .cards.cards tbody th a {
+    color: var(--mantine-color-text);
+    text-decoration: none;
+  }
+
+  /* Lines under the title sit at the 14px secondary step, so a card reads in two sizes. */
+  .cards.cards tbody th [data-size='xs'],
+  .cards.cards tbody td[data-phone-only] .cellValue [data-size='sm'] {
+    --text-fz: var(--mantine-font-size-sm) !important;
+  }
+
+  .cards.cards tbody td[data-phone-only] {
+    padding-top: 2px;
+  }
+
+  .cards.cards tbody td[data-phone-footer] {
+    display: block;
+    margin-top: var(--mantine-spacing-xs);
+    padding: var(--mantine-spacing-xs) 0 0;
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  .cards.cards tbody td[data-phone-footer] .cellLabel {
+    display: none;
+  }
+
   .cards.cards tbody td[data-phone-hidden] {
     display: none;
   }
@@ -86,7 +134,17 @@
     position: absolute;
     top: var(--mantine-spacing-xs);
     right: var(--mantine-spacing-xs);
+    z-index: 1;
     padding: 0;
+  }
+
+  .cards.cards tbody td[data-phone-only] {
+    display: block;
+    padding: 0;
+  }
+
+  .cards.cards tbody td[data-phone-only] .cellLabel {
+    display: none;
   }
 
   .cards.cards tbody td[data-phone-corner] .cellLabel {
@@ -100,5 +158,69 @@
   .cards.cards tbody td .cellLabel {
     display: block;
     color: var(--mantine-color-dimmed);
+  }
+
+  /* A desktop column's right alignment is set inline by Mantine, and on a card it pushed some values off the shared edge. */
+  .cards.cards tbody :is(th, td) {
+    text-align: left !important;
+  }
+
+  /* A badge column rides beside the card's title rather than taking a labelled line. */
+  .cards.cards tbody td[data-phone-badge] {
+    display: block;
+    position: absolute;
+    top: var(--mantine-spacing-sm);
+    right: var(--mantine-spacing-md);
+    padding: 0;
+  }
+
+  .cards.cards tbody td[data-phone-badge] .cellLabel {
+    display: none;
+  }
+
+  /* Only a corner that renders something pushes the badge in; an empty one leaves its edge. */
+  .cards.cards tbody tr:has(td[data-phone-corner] .cellValue:not(:empty)) td[data-phone-badge] {
+    right: 48px;
+  }
+
+  .cards.cards tbody tr:has(td[data-phone-badge]) th {
+    padding-right: 120px;
+  }
+
+  .cards.cards
+    tbody
+    tr:has(td[data-phone-badge]):has(td[data-phone-corner] .cellValue:not(:empty))
+    th {
+    padding-right: 160px;
+  }
+
+  /* The grid layout packs short values two to a line, each label above its value. */
+  .cards.cards[data-phone-grid] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  }
+
+  .cards.cards[data-phone-grid] tbody th,
+  .cards.cards[data-phone-grid] tbody td[data-phone-stack] {
+    grid-column: 1 / -1;
+  }
+
+  .cards.cards[data-phone-grid] tbody td:not([data-phone-corner], [data-phone-badge]) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    padding: 0;
+  }
+
+  .cards.cards[data-phone-grid] tbody td .cellLabel {
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  /* Every value in the grid reads at one size and weight, whether it is plain text or a Text. */
+  .cards.cards[data-phone-grid] tbody td .cellValue,
+  .cards.cards[data-phone-grid] tbody td .cellValue [data-size] {
+    --text-fz: var(--mantine-font-size-md) !important;
+    font-size: var(--mantine-font-size-md);
+    font-weight: 600;
   }
 }

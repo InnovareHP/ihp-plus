@@ -13,9 +13,9 @@ export function LeaveBalanceCard({ balance }: LeaveBalanceCardProps) {
     balance.allowance > 0 ? Math.min(balance.used / balance.allowance, 1) * 100 : over ? 100 : 0
 
   return (
-    <Card padding="lg" component="article" aria-label={balance.formName}>
+    <Card p={{ base: 'sm', sm: 'lg' }} component="article" aria-label={balance.formName}>
       <Stack gap="xs">
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
+        <Group justify="space-between" align="flex-start" gap="xs">
           <Text size="sm" c="dimmed" fw={500}>
             {balance.formName}
           </Text>
@@ -27,13 +27,13 @@ export function LeaveBalanceCard({ balance }: LeaveBalanceCardProps) {
         </Group>
         {over ? (
           <Group gap={6} wrap="nowrap">
-            <IconAlertTriangle size={22} aria-hidden="true" color="var(--mantine-color-red-6)" />
-            <Text fz={28} fw={700} lh={1.2} c="red">
+            <IconAlertTriangle size={20} aria-hidden="true" color="var(--mantine-color-red-6)" />
+            <Text fz={{ base: 20, sm: 28 }} fw={700} lh={1.2} c="red">
               {formatLeaveDays(-balance.remaining)} over
             </Text>
           </Group>
         ) : (
-          <Text fz={28} fw={700} lh={1.2}>
+          <Text fz={{ base: 20, sm: 28 }} fw={700} lh={1.2}>
             {formatLeaveDays(balance.remaining)} left
           </Text>
         )}

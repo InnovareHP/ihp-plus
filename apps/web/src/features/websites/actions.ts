@@ -18,7 +18,7 @@ import {
 import {
   CHECK_ROUNDS,
   dateKeySchema,
-  editCheckTimeSchema,
+  editCheckTimesSchema,
   exportDayReportSchema,
   MANUAL_RESULTS,
   saveShiftCheckSchema,
@@ -32,7 +32,7 @@ import {
   type Checklist,
   type ClientOption,
   type DayReportFile,
-  type EditCheckTimeValues,
+  type EditCheckTimesValues,
   type ExportDayReportValues,
   type ManualResult,
   type SaveShiftCheckValues,
@@ -442,44 +442,55 @@ export async function recordCheck(input: RecordCheckValues): Promise<Result<Webs
   return row ? { ok: true, data: row } : { ok: false, message: GONE }
 }
 
-/** An admin's correction of when a check ran, kept inside that check's own shift. */
+/** An admin's correction of when a day's checks ran, either round or both, kept inside that shift. */
 export async function editCheckTime(
-  input: EditCheckTimeValues,
+  input: EditCheckTimesValues,
 ): Promise<Result<{ updated: number }>> {
   const caller = await viewer()
   if (!caller) return { ok: false, message: NOT_FOUND }
   if (!caller.canEditTimes) return { ok: false, message: NOT_ADMIN }
 
-  const parsed = editCheckTimeSchema.safeParse(input)
+  const parsed = editCheckTimesSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: INVALID }
   const values = parsed.data
 
   const timeZone = await timeZoneOf(caller.organizationId)
-  const checkedAt = shiftInstant(values.date, values.time, timeZone)
-  if (!checkedAt) return { ok: false, message: INVALID }
-  if (checkedAt.getTime() > Date.now()) {
-    return { ok: false, message: 'That time has not happened yet. Pick a time that has passed.' }
+  const edits: { round: CheckRound; checkedAt: Date }[] = []
+  for (const round of CHECK_ROUNDS) {
+    const time = values[round]
+    if (!time) continue
+    const checkedAt = shiftInstant(values.date, time, timeZone)
+    if (!checkedAt) return { ok: false, message: INVALID }
+    if (checkedAt.getTime() > Date.now()) {
+      return { ok: false, message: 'That time has not happened yet. Pick a time that has passed.' }
+    }
+    edits.push({ round, checkedAt })
   }
 
   // Only checkedAt is written, so status, note and who checked stay as they were.
-  const { count } = await db.websiteCheck.updateMany({
-    where: {
-      organizationId: caller.organizationId,
-      workDate: dateOf(values.date),
-      round: values.round,
-      ...(values.websiteId ? { websiteId: values.websiteId } : {}),
-    },
-    data: { checkedAt },
-  })
-  if (count === 0) {
+  const counts = await db.$transaction(
+    edits.map(({ round, checkedAt }) =>
+      db.websiteCheck.updateMany({
+        where: {
+          organizationId: caller.organizationId,
+          workDate: dateOf(values.date),
+          round,
+          ...(values.websiteId ? { websiteId: values.websiteId } : {}),
+        },
+        data: { checkedAt },
+      }),
+    ),
+  )
+  const updated = counts.reduce((sum, { count }) => sum + count, 0)
+  if (updated === 0) {
     return {
       ok: false,
       message: values.websiteId
         ? 'That check has not run, so it has no time to change.'
-        : 'No site has been checked in this round yet, so there is no time to change.',
+        : 'No site has been checked that day yet, so there is no time to change.',
     }
   }
-  return { ok: true, data: { updated: count } }
+  return { ok: true, data: { updated } }
 }
 
 /** Every site ever watched, removed ones too, so last month's report can still pick them. */

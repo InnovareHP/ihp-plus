@@ -29,10 +29,10 @@ export function ClientGroupsPanel() {
   return (
     <Stack gap="md" component="section" aria-labelledby="client-groups-heading">
       <Stack gap={4}>
-        <Title order={2} id="client-groups-heading">
+        <Title order={2} size="h3" id="client-groups-heading">
           Client groups
         </Title>
-        <Text size="sm" c="dimmed" maw="70ch">
+        <Text size="sm" c="dimmed" maw="70ch" visibleFrom="sm">
           When one owner runs several companies, put them in a group and share it once: their
           folders move under the group&apos;s, and one link opens all of them.
         </Text>

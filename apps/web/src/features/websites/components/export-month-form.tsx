@@ -52,7 +52,7 @@ export function ExportMonthForm({
             type="month"
             label="Month"
             max={thisMonth}
-            w={180}
+            w={{ base: '100%', xs: 180 }}
             error={errors.month?.message}
           />
           <Controller
@@ -81,6 +81,7 @@ export function ExportMonthForm({
           <Button
             type="submit"
             variant="default"
+            w={{ base: '100%', xs: 'auto' }}
             loading={isSubmitting}
             leftSection={<IconDownload size={18} aria-hidden />}
           >

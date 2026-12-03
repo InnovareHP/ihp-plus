@@ -1,0 +1,13 @@
+/* On a phone the whole card opens the contract, so its title reads as a heading, not a link. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .open [data-size] {
+    text-decoration: none;
+  }
+}

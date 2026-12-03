@@ -1,0 +1,9 @@
+/* On a phone the title's tap area stretches over the whole card, which opens the draft. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mantine-radius-md);
+  }
+}

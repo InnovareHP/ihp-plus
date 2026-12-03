@@ -1,0 +1,8 @@
+/* The back link is a 44px target with its chevron hugging the label. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  align-self: flex-start;
+}

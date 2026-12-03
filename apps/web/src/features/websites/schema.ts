@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { clockToMinutes } from '@ihp/clock'
 
 /** The two moments a day the IT lead checks every site: arriving and leaving. */
 export const CHECK_ROUNDS = ['clock_in', 'clock_out'] as const
@@ -105,18 +106,43 @@ export const findingsFormSchema = z.object({
 export type FindingsFormInput = z.input<typeof findingsFormSchema>
 
 // A native time input always answers in 24-hour HH:mm, whatever the reader's locale shows.
-export const checkTimeFormSchema = z.object({
-  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter the time the check ran.'),
-})
-export type CheckTimeFormInput = z.input<typeof checkTimeFormSchema>
+const clockTimeSchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter the time the check ran.')
 
-// No websiteId is every site checked in that round, the way a round runs.
-export const editCheckTimeSchema = checkTimeFormSchema.extend({
-  websiteId: z.string().min(1).optional(),
-  date: dateKeySchema,
-  round: z.enum(CHECK_ROUNDS),
+// A round left out keeps the time it has, so one form edits either round or both.
+const checkTimesShape = z.object({
+  clock_in: clockTimeSchema.optional(),
+  clock_out: clockTimeSchema.optional(),
 })
-export type EditCheckTimeValues = z.output<typeof editCheckTimeSchema>
+
+// Morning times belong to the night before, so they sort after every evening time.
+function shiftMinutes(time: string): number {
+  const minutes = clockToMinutes(time) ?? 0
+  return minutes < 12 * 60 ? minutes + 24 * 60 : minutes
+}
+
+function timeOutAfterTimeIn(values: z.output<typeof checkTimesShape>, ctx: z.RefinementCtx) {
+  if (values.clock_in && values.clock_out) {
+    if (shiftMinutes(values.clock_out) <= shiftMinutes(values.clock_in)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['clock_out'],
+        message: 'Time out has to be after time in.',
+      })
+    }
+  }
+}
+
+export const checkTimesFormSchema = checkTimesShape.superRefine(timeOutAfterTimeIn)
+export type CheckTimesFormInput = z.input<typeof checkTimesFormSchema>
+
+// No websiteId is every site checked that day, the way a round runs.
+export const editCheckTimesSchema = checkTimesShape
+  .extend({ websiteId: z.string().min(1).optional(), date: dateKeySchema })
+  .superRefine(timeOutAfterTimeIn)
+  .refine((values) => Boolean(values.clock_in || values.clock_out), 'Enter a time to change.')
+export type EditCheckTimesValues = z.output<typeof editCheckTimesSchema>
 
 export const exportDayReportSchema = z.object({ date: dateKeySchema })
 export type ExportDayReportValues = z.output<typeof exportDayReportSchema>

@@ -24,6 +24,7 @@ import {
   type BulletinSettingsRow,
   type BulletinFeed,
   type BulletinPostRow,
+  type BulletinUnread,
   type ReactionSummaryRow,
 } from './schema'
 
@@ -618,19 +619,16 @@ async function lastSeen(caller: Caller) {
   return state?.lastSeenAt ?? member?.createdAt ?? new Date(0)
 }
 
-/** What the sidebar badge counts: new posts by others, and replies that named the caller. */
-export async function loadUnreadCount(): Promise<number> {
+/** What the sidebar badge counts: what is new since the last visit, and what awaits confirmation. */
+export async function loadUnreadCount(): Promise<BulletinUnread> {
   const caller = await requireMember()
   const since = await lastSeen(caller)
+  // A null author is the portal itself, which SQL would drop from a plain "not me".
+  const byOthers = [{ authorId: null }, { authorId: { not: caller.userId } }]
 
-  const [posts, mentions] = await Promise.all([
+  const [posts, mentions, awaitingAck] = await Promise.all([
     db.bulletinPost.count({
-      where: {
-        organizationId: caller.organizationId,
-        createdAt: { gt: since },
-        // A null author is the portal itself, which SQL would drop from a plain "not me".
-        OR: [{ authorId: null }, { authorId: { not: caller.userId } }],
-      },
+      where: { organizationId: caller.organizationId, createdAt: { gt: since }, OR: byOthers },
     }),
     db.bulletinMention.count({
       where: {
@@ -640,9 +638,17 @@ export async function loadUnreadCount(): Promise<number> {
         createdAt: { gt: since },
       },
     }),
+    db.bulletinPost.count({
+      where: {
+        organizationId: caller.organizationId,
+        requiresAck: true,
+        OR: byOthers,
+        acknowledgements: { none: { userId: caller.userId } },
+      },
+    }),
   ])
 
-  return posts + mentions
+  return { count: posts + mentions, awaitingAck }
 }
 
 /** Records a visit and hands back the one before it, which is where "new" starts on screen. */

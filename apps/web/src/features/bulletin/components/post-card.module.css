@@ -1,0 +1,18 @@
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.body[data-folded] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+}
+
+/* A real 44 px target under the text it unfolds. */
+.more {
+  min-height: 44px;
+  margin-top: 2px;
+}

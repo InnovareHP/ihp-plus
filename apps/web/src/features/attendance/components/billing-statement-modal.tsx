@@ -262,9 +262,10 @@ export function BillingStatementModal({
               />
 
               {expenses.fields.map((row, index) => (
-                <Group key={row.id} gap="sm" align="flex-end" wrap="nowrap">
+                <Group key={row.id} gap="sm" align="flex-end">
+                  {/* Below 12rem the description takes its own line, so a phone never squeezes it to a sliver. */}
                   <TextInput
-                    flex={1}
+                    flex="1 1 12rem"
                     label={`Expense ${index + 1}`}
                     placeholder="Internet allowance"
                     error={errors.expenses?.[index]?.description?.message}

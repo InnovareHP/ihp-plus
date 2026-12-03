@@ -20,7 +20,9 @@ export default async function CareersPage() {
   return (
     <Stack gap="xl" maw={880} mx="auto">
       <Stack gap="xs">
-        <Title order={1}>Careers at {careers.organizationName}</Title>
+        <Title order={1} fz={{ base: 'h2', sm: 'h1' }} lh={{ base: 'h2', sm: 'h1' }}>
+          Careers at {careers.organizationName}
+        </Title>
         <Text c="dimmed" maw="60ch">
           Every opening we are hiring for right now. Pick one to read the whole role and apply — it
           takes a few minutes, and you can check where your application stands at any time.

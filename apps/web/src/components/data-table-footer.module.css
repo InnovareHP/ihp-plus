@@ -1,0 +1,17 @@
+/* Mantine swaps the page numbers for "Page X of Y" by the pager's own width, so it fills the free line space. */
+.pager {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* Pagination renders its Group as the root's only child, with no styles name to reach it by. */
+.root > * {
+  justify-content: flex-end;
+}
+
+/* Desktop keeps a lone page's pager by choice; on a phone "Page 1 of 1" and two dead arrows only cost a row. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .pager[data-single] {
+    display: none;
+  }
+}

@@ -62,7 +62,7 @@ export function FirstDayTasksSetup({ tasks, departments, positions }: FirstDayTa
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.title}
           </Text>
           {row.description ? (
@@ -76,6 +76,7 @@ export function FirstDayTasksSetup({ tasks, departments, positions }: FirstDayTa
     {
       key: 'audience',
       header: 'Who gets it',
+      phoneBadge: true,
       render: (row) => (
         <Badge variant="light" color={row.audience === 'Everyone' ? 'gray' : 'brand'}>
           {row.audience}

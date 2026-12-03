@@ -19,7 +19,7 @@ const columns: DataTableColumn<DailyTaskKpiRow>[] = [
     rowHeader: true,
     render: (row) => (
       <Stack gap={0}>
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {row.userName}
         </Text>
         {row.jobTitle ? (
@@ -30,15 +30,63 @@ const columns: DataTableColumn<DailyTaskKpiRow>[] = [
       </Stack>
     ),
   },
-  { key: 'days', header: 'Days worked', align: 'right', render: (row) => row.daysWorked },
-  { key: 'planned', header: 'Planned', align: 'right', render: (row) => row.planned },
-  { key: 'completed', header: 'Completed', align: 'right', render: (row) => row.completed },
-  { key: 'overdue', header: 'Overdue', align: 'right', render: (row) => row.overdue },
-  { key: 'carried', header: 'Carried over', align: 'right', render: (row) => row.carriedOver },
+  {
+    key: 'summary',
+    header: 'Summary',
+    phoneOnly: true,
+    // How much got done first, then what slipped.
+    render: (row) => (
+      <>
+        <Text size="sm">
+          {row.completed} of {row.planned} done · {row.daysWorked}{' '}
+          {row.daysWorked === 1 ? 'day' : 'days'} worked
+        </Text>
+        <Text size="sm" c="dimmed">
+          {row.overdue} overdue · {row.carriedOver} carried over
+        </Text>
+      </>
+    ),
+  },
+  {
+    key: 'days',
+    header: 'Days worked',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.daysWorked,
+  },
+  {
+    key: 'planned',
+    header: 'Planned',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.planned,
+  },
+  {
+    key: 'completed',
+    header: 'Completed',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.completed,
+  },
+  {
+    key: 'overdue',
+    header: 'Overdue',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.overdue,
+  },
+  {
+    key: 'carried',
+    header: 'Carried over',
+    align: 'right',
+    hideOnPhone: true,
+    render: (row) => row.carriedOver,
+  },
   {
     key: 'rate',
     header: 'Completion',
     align: 'right',
+    phoneBadge: true,
     render: (row) => rateLabel(completionRate(row.completed, row.planned)),
   },
 ]
@@ -61,14 +109,14 @@ export function DailyTaskKpiPanel() {
             <Title order={2} size="h5" id="kpi-heading">
               Daily task KPIs
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               Tasks each person planned when they clocked in, and how many got done.
             </Text>
           </Stack>
           <AttendanceRangeFields from={range.from} to={range.to} onChange={range.setRange} />
         </Group>
 
-        <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
+        <SimpleGrid cols={{ base: 2, md: 4 }} spacing={{ base: 'xs', sm: 'md' }}>
           <StatCard label="Planned" value={planned} hint="Tasks listed at clock-in" />
           <StatCard label="Completed" value={completed} hint="Moved to a done status" />
           <StatCard
@@ -76,7 +124,7 @@ export function DailyTaskKpiPanel() {
             value={rateLabel(completionRate(completed, planned))}
             hint="Completed out of planned"
           />
-          <StatCard label="Overdue" value={overdue} hint="Not done and their day is over" />
+          <StatCard label="Overdue" value={overdue} hint="Not done, day over" />
         </SimpleGrid>
 
         <DataTable

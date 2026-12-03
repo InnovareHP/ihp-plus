@@ -65,6 +65,7 @@ export function ShiftHolidays({ country, countries }: ShiftHolidaysProps) {
       key: 'date',
       header: 'Date',
       width: 120,
+      hideOnPhone: true,
       render: (row) => dateFormat.format(new Date(`${row.date}T00:00:00Z`)),
     },
     {
@@ -73,7 +74,7 @@ export function ShiftHolidays({ country, countries }: ShiftHolidaysProps) {
       rowHeader: true,
       render: (row) => (
         <Group gap="xs" wrap="nowrap">
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {row.name}
           </Text>
           {row.country ? null : (
@@ -82,6 +83,14 @@ export function ShiftHolidays({ country, countries }: ShiftHolidaysProps) {
             </Badge>
           )}
         </Group>
+      ),
+    },
+    {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Text size="sm">{dateFormat.format(new Date(`${row.date}T00:00:00Z`))}</Text>
       ),
     },
     {

@@ -1,0 +1,129 @@
+/* Phone first: below sm every control in a post is a 44 px target; from sm the desktop sizes return. */
+.touch {
+  min-height: 44px;
+  min-width: 44px;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    min-height: 0;
+    min-width: 0;
+  }
+}
+
+/* Reactions on the left, replies on the right, one line at any width. */
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+}
+
+.replies {
+  flex: none;
+}
+
+/* Extra chips scroll inside their own strip, so the row never wraps and the page never scrolls sideways. */
+.reactions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  /* Room for the focus ring, which the scroll container would otherwise clip. */
+  padding: 3px;
+  margin: -3px;
+
+  & > * {
+    flex: none;
+  }
+}
+
+.sheet {
+  border-top-left-radius: var(--mantine-radius-lg);
+  border-top-right-radius: var(--mantine-radius-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* The composer stays at the foot of the sheet, clear of the home indicator. */
+.sheetComposer {
+  flex: none;
+  padding-top: var(--mantine-spacing-sm);
+  padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.sheetScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--mantine-spacing-md);
+}
+
+/* Each photo takes most of the width so the next one peeks in and says "swipe". */
+.strip {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  & > li {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+.confirm {
+  width: 100%;
+  min-height: 44px;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    width: auto;
+  }
+}
+
+/* On a phone the request and its button stack, and the button takes the whole row. */
+.ackPrompt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mantine-spacing-sm);
+  flex: 1 1 100%;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    flex: 0 1 auto;
+  }
+}

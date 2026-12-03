@@ -3,6 +3,7 @@
 import { ActionIcon, Group, Paper, Text } from '@mantine/core'
 import { IconFile, IconX } from '@tabler/icons-react'
 import { formatFileSize } from './attachment-chip'
+import touch from '@/components/touch-target.module.css'
 
 export interface StagedFileChipProps {
   file: File
@@ -27,6 +28,7 @@ export function StagedFileChip({ file, onRemove }: StagedFileChipProps) {
         </div>
 
         <ActionIcon
+          className={touch.target}
           variant="subtle"
           color="gray"
           aria-label={`Remove ${file.name}`}

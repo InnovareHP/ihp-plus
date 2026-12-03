@@ -3,6 +3,7 @@ import { axe } from 'vitest-axe'
 import { render, screen, userEvent, waitFor, within } from '@/test/render'
 import type { BulletinFeed, BulletinPostRow } from '../schema'
 import { BulletinBoard } from './bulletin-board'
+import { BulletinUnreadBadge } from './bulletin-unread-badge'
 
 const rpc = vi.hoisted(() => ({
   listPosts: vi.fn(),
@@ -332,7 +333,11 @@ describe('BulletinBoard', () => {
     render(<BulletinBoard />)
     await screen.findByText(LATEST.body)
 
-    await user.click(screen.getByRole('button', { name: "Photo 1 of 2 from Grace Hopper's post" }))
+    // jsdom loads no CSS, so the phone strip and the desktop grid are both present; use the strip.
+    const strip = screen.getByRole('group', { name: "Photos from Grace Hopper's post" })
+    await user.click(
+      within(strip).getByRole('button', { name: "Photo 1 of 2 from Grace Hopper's post" }),
+    )
     const viewer = await screen.findByRole('dialog', { name: 'Photo 1 of 2' })
     await user.click(within(viewer).getByRole('button', { name: 'Next photo' }))
 
@@ -386,20 +391,47 @@ describe('BulletinBoard', () => {
     render(<BulletinBoard />)
     await screen.findByText(LATEST.body)
 
-    await user.click(screen.getByRole('button', { name: 'I have read this' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm I’ve read this' }))
 
     expect(await screen.findByText('You confirmed you read this.')).toBeInTheDocument()
     expect(rpc.acknowledgePost).toHaveBeenCalledWith(LATEST.id)
 
     pending.reject(new Error('That post no longer asks for a confirmation.'))
 
-    expect(await screen.findByRole('button', { name: 'I have read this' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Confirm I’ve read this' }),
+    ).toBeInTheDocument()
     expect(toast.show).toHaveBeenCalledWith(
       expect.objectContaining({
         color: 'red',
         message: 'That post no longer asks for a confirmation.',
       }),
     )
+  })
+
+  it('updates the waiting count on the nav once a post is confirmed', async () => {
+    const user = userEvent.setup()
+    rpc.acknowledgePost.mockResolvedValue({ ...LATEST, requiresAck: true })
+    rpc.getUnreadCount
+      .mockResolvedValueOnce({ count: 0, awaitingAck: 1 })
+      .mockResolvedValue({ count: 0, awaitingAck: 0 })
+    rpc.listPosts.mockResolvedValue(
+      feed({ posts: [{ ...LATEST, requiresAck: true, ackCount: 2, ackAudience: 9 }] }),
+    )
+    render(
+      <>
+        <BulletinUnreadBadge />
+        <BulletinBoard />
+      </>,
+    )
+    expect(await screen.findByText(/post waiting for your confirmation/)).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Confirm I’ve read this' }))
+
+    await waitFor(() =>
+      expect(screen.queryByText(/waiting for your confirmation/)).not.toBeInTheDocument(),
+    )
+    expect(rpc.getUnreadCount).toHaveBeenCalledTimes(2)
   })
 
   it('shows an admin who is still to confirm', async () => {
@@ -439,6 +471,25 @@ describe('BulletinBoard', () => {
     await waitFor(() =>
       expect(rpc.createPost).toHaveBeenCalledWith('New leave policy.', [], [], true),
     )
+  })
+
+  it('folds a pin seen on an earlier visit to one line, and opens it on a tap', async () => {
+    const user = userEvent.setup()
+    rpc.markSeen.mockResolvedValue('2026-09-23T00:00:00.000Z')
+    render(<BulletinBoard />)
+
+    await screen.findByRole('region', { name: 'Pinned' })
+    const strip = await within(section('Pinned')).findByRole('button', {
+      name: /Open enrolment closes Friday\./,
+    })
+    expect(strip).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(strip)
+
+    expect(
+      within(section('Pinned')).queryByRole('button', { name: /Open enrolment closes Friday\./ }),
+    ).not.toBeInTheDocument()
+    expect(within(section('Pinned')).getByText(PINNED.body)).toBeInTheDocument()
   })
 
   it('records the visit and marks where the posts already seen begin', async () => {

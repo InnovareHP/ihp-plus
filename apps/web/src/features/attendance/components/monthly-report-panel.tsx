@@ -14,6 +14,7 @@ import { exportMonthlyReport, type MonthlyReportOutput } from '../utils/monthly-
 import { MonthNav } from './month-nav'
 import { MonthlyReportTable } from './monthly-report-table'
 import { SummaryTasks } from './summary-tasks'
+import classes from './monthly-report-panel.module.css'
 
 const hours = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
@@ -48,7 +49,7 @@ export function MonthlyReportPanel() {
             <Title order={2} size="h5" id="monthly-heading">
               Monthly report · {title}
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               {month === thisMonth
                 ? 'This month so far. Salary counts statements whose billing period ends this month.'
                 : 'Salary counts statements whose billing period ends this month.'}
@@ -80,7 +81,7 @@ export function MonthlyReportPanel() {
 
       {summaries.isPending ? (
         <Stack gap="md" aria-busy="true" aria-label="Loading the monthly report">
-          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+          <SimpleGrid cols={{ base: 2, sm: 3 }} spacing={{ base: 'xs', sm: 'md' }}>
             <Skeleton height={110} radius="md" />
             <Skeleton height={110} radius="md" />
             <Skeleton height={110} radius="md" />
@@ -96,8 +97,10 @@ export function MonthlyReportPanel() {
         </Alert>
       ) : (
         <Stack gap="md" opacity={summaries.isFetching ? 0.6 : 1}>
-          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+          <SimpleGrid cols={{ base: 2, sm: 3 }} spacing={{ base: 'xs', sm: 'md' }}>
+            {/* Three tiles on a phone's two columns: the headline number takes the full row. */}
             <StatCard
+              className={classes.wide}
               label="Total salary"
               value={formatUsd(report.totals.salaryCents)}
               hint="From filed billing statements"

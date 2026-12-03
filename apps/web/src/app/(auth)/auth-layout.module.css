@@ -1,0 +1,9 @@
+/* On a phone the form sits on the page itself, so a bordered card does not eat the narrow width. */
+@media (max-width: $mantine-breakpoint-sm) {
+  /* Doubled to outrank Mantine's withBorder and shadow rules, whichever stylesheet loads last. */
+  .card.card {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+}

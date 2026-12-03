@@ -1,0 +1,10 @@
+/* A phone gives the post's words the width: tighter padding and gaps than a desk's roomy card. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .card.card {
+    --card-padding: var(--mantine-spacing-md) !important;
+  }
+
+  .card.card > :first-child {
+    gap: var(--mantine-spacing-sm);
+  }
+}

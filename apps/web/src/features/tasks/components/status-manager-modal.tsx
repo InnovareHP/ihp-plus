@@ -12,6 +12,8 @@ import {
 import type { TaskRow, TaskStatusRow } from '../schema'
 import { DeleteStatusModal } from './delete-status-modal'
 import { StatusFormModal } from './status-form-modal'
+import { DialogActions } from '@/components/dialog-actions'
+import touch from '@/components/touch-target.module.css'
 
 export interface StatusManagerModalProps {
   opened: boolean
@@ -77,6 +79,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
 
                   <Group gap={4} wrap="nowrap">
                     <ActionIcon
+                      className={touch.target}
                       variant="subtle"
                       aria-label={`Move ${status.name} left`}
                       disabled={index === 0 || reorder.isPending}
@@ -90,6 +93,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
                       <IconArrowUp size={16} aria-hidden />
                     </ActionIcon>
                     <ActionIcon
+                      className={touch.target}
                       variant="subtle"
                       aria-label={`Move ${status.name} right`}
                       disabled={index === statuses.length - 1 || reorder.isPending}
@@ -103,6 +107,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
                       <IconArrowDown size={16} aria-hidden />
                     </ActionIcon>
                     <ActionIcon
+                      className={touch.target}
                       variant="subtle"
                       aria-label={`Rename ${status.name}`}
                       onClick={() => setEditing(status)}
@@ -110,6 +115,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
                       <IconPencil size={16} aria-hidden />
                     </ActionIcon>
                     <ActionIcon
+                      className={touch.target}
                       variant="subtle"
                       color="red"
                       aria-label={`Delete ${status.name}`}
@@ -123,7 +129,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
             ))}
           </Stack>
 
-          <Group justify="space-between">
+          <DialogActions justify="space-between">
             <Button
               variant="default"
               leftSection={<IconPlus size={16} aria-hidden />}
@@ -132,7 +138,7 @@ export function StatusManagerModal({ opened, statuses, tasks, onClose }: StatusM
               Add column
             </Button>
             <Button onClick={onClose}>Done</Button>
-          </Group>
+          </DialogActions>
         </Stack>
       </Modal>
 

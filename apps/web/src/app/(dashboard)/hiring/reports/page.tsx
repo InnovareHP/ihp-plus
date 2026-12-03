@@ -53,7 +53,7 @@ export default async function HiringReportsPage({
         </PageSection>
       ) : (
         <Stack gap="lg">
-          <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="md">
+          <SimpleGrid cols={{ base: 2, md: 4 }} spacing={{ base: 'xs', sm: 'md' }}>
             <StatCard label="Applicants" value={totals.applications} hint={`Applied ${period}`} />
             <StatCard
               label="Hired"
@@ -62,13 +62,24 @@ export default async function HiringReportsPage({
             />
             <StatCard
               label="Median time to hire"
-              value={formatDays(totals.medianDaysToHire)}
-              hint="From applying to being hired"
+              // A tile's big line holds a number; with nothing to measure, the hint says why.
+              value={
+                totals.medianDaysToHire === undefined ? '—' : formatDays(totals.medianDaysToHire)
+              }
+              hint={
+                totals.medianDaysToHire === undefined
+                  ? 'No hires yet'
+                  : 'From applying to being hired'
+              }
             />
             <StatCard
               label="Offer acceptance"
-              value={answered > 0 ? formatShare(report.offersAccepted, answered) : 'No answers yet'}
-              hint={`${report.offersAccepted} accepted, ${report.offersDeclined} declined`}
+              value={answered > 0 ? formatShare(report.offersAccepted, answered) : '—'}
+              hint={
+                answered > 0
+                  ? `${report.offersAccepted} accepted, ${report.offersDeclined} declined`
+                  : 'No offers answered yet'
+              }
             />
           </SimpleGrid>
 
@@ -81,6 +92,7 @@ export default async function HiringReportsPage({
 
           <PageSection
             title="By posting"
+            descriptionOnPhone
             description={`${totals.active} still in progress, ${totals.rejected} rejected, ${totals.withdrawn} withdrew.`}
           >
             <ReportPostingsTable rows={report.postings} />

@@ -53,7 +53,13 @@ export function ResetPasswordForm() {
           The reset link is missing its token, which usually means it was truncated by an email
           client. Request a fresh one.
         </Alert>
-        <Anchor component={Link} href={routes.forgotPassword} size="sm">
+        <Anchor
+          component={Link}
+          href={routes.forgotPassword}
+          fz={{ base: 'md', sm: 'sm' }}
+          w="fit-content"
+          py={{ base: 10, sm: 0 }}
+        >
           Request a new reset link
         </Anchor>
       </Stack>
@@ -88,7 +94,7 @@ export function ResetPasswordForm() {
           errorProps={{ role: 'alert' }}
         />
 
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} mih={{ base: 44, sm: 0 }}>
           Set new password
         </Button>
       </Stack>

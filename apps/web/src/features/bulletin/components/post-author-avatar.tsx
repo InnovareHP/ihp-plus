@@ -15,12 +15,12 @@ export interface PostAuthorAvatarProps {
 
 // A celebration is written by the portal, so it wears the occasion rather than a person's initials.
 export function PostAuthorAvatar({ kind, name }: PostAuthorAvatarProps) {
-  if (kind === 'post') return <Avatar size={44} radius="xl" color="initials" name={name} />
+  if (kind === 'post') return <Avatar size={40} radius="xl" color="initials" name={name} />
 
   const OccasionIcon = CELEBRATION_ICONS[kind]
   return (
-    <ThemeIcon size={44} radius="xl" variant="light" aria-hidden>
-      <OccasionIcon size={22} />
+    <ThemeIcon size={40} radius="xl" variant="light" aria-hidden>
+      <OccasionIcon size={20} />
     </ThemeIcon>
   )
 }

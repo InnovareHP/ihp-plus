@@ -2,6 +2,7 @@
 
 import { ActionIcon, Box, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { useMounted } from '@mantine/hooks'
+import touch from './touch-target.module.css'
 
 export function ColorSchemeToggle() {
   const { setColorScheme } = useMantineColorScheme()
@@ -14,6 +15,7 @@ export function ColorSchemeToggle() {
     <ActionIcon
       variant="default"
       size="lg"
+      className={touch.target}
       aria-label={mounted ? `Switch to ${next} theme` : 'Switch color theme'}
       onClick={() => setColorScheme(next)}
     >

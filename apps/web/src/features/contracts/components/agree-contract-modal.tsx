@@ -22,6 +22,8 @@ export function AgreeContractModal({
 }: AgreeContractModalProps) {
   return (
     <Modal
+      // A two-button question stays a small box on a phone, as native confirmations do.
+      data-compact
       opened={opened}
       onClose={onClose}
       title={`Agree ${contract.reference} and start billing?`}

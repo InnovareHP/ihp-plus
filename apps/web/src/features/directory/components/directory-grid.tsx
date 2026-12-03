@@ -25,9 +25,16 @@ export function DirectoryGrid() {
         ...(departments.data?.departments ?? []).map((department) => ({
           value: department.teamId,
           label: `${department.name} (${department.memberCount})`,
+          chipLabel: department.name,
         })),
         ...(departments.data && departments.data.unassignedCount > 0
-          ? [{ value: UNASSIGNED, label: `No department (${departments.data.unassignedCount})` }]
+          ? [
+              {
+                value: UNASSIGNED,
+                label: `No department (${departments.data.unassignedCount})`,
+                chipLabel: 'No department',
+              },
+            ]
           : []),
       ],
     },

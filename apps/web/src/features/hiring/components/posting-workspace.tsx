@@ -38,6 +38,7 @@ export function PostingWorkspace({
   const current = usePosting(posting.id, posting).data ?? posting
   // A bigger toggle on a phone, where it is tapped rather than clicked.
   const toggleSize = useMatches({ base: 'md', sm: 'sm' })
+  const isPhone = useMatches({ base: true, sm: false })
 
   return (
     <Tabs
@@ -54,7 +55,9 @@ export function PostingWorkspace({
         <Stack gap="md">
           <SegmentedControl
             size={toggleSize}
-            w="fit-content"
+            // Two halves of a phone's width, rather than two small targets in a corner.
+            fullWidth={isPhone}
+            w={isPhone ? undefined : 'fit-content'}
             aria-label="How to show the applicants"
             value={query.view}
             onChange={(value) => setQuery({ view: value === 'list' ? 'list' : 'board' })}

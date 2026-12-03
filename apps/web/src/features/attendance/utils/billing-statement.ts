@@ -82,6 +82,18 @@ export function formatStatementDate(dateKey: string) {
   return longDate.format(new Date(`${dateKey}T00:00:00Z`))
 }
 
+const shortDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** A period as one short range, sharing what both ends have in common: "Nov 17 – 30, 2026". */
+export function formatStatementRange(from: string, to: string) {
+  return shortDate.formatRange(new Date(`${from}T00:00:00Z`), new Date(`${to}T00:00:00Z`))
+}
+
 export function defaultInvoiceNumber(to: string) {
   return `INV-${to.replaceAll('-', '')}`
 }

@@ -9,6 +9,7 @@ import {
   IconUpload,
 } from '@tabler/icons-react'
 import type { ComponentProps } from 'react'
+import actionRow from '@/components/action-row.module.css'
 
 // React types no folder-picker attribute, though every current browser honours it.
 const FOLDER_PICKER: ComponentProps<'input'> & { webkitdirectory: string } = {
@@ -29,7 +30,8 @@ export function LibraryToolbar({ uploadsLeft, onUpload, onNewFolder }: LibraryTo
   const isUploading = uploadsLeft > 0
 
   return (
-    <Group gap="sm" wrap="wrap">
+    // On a phone both buttons share one full-width row at a thumb's height.
+    <Group gap="sm" className={actionRow.row} w={{ base: '100%', sm: 'auto' }}>
       {/* Kept mounted: each item's file input must outlive the menu closing as the dialog opens. */}
       <Menu position="bottom-start" keepMounted>
         <Menu.Target>

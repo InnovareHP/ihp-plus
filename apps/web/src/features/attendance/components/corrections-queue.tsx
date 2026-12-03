@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { RowActionsMenu } from '@/components/row-actions-menu'
 import { useCorrectionQueue, useDecideCorrection } from '../hooks/use-corrections'
 import type { AttendanceCorrectionRow } from '../schema'
+import { askedForOf } from '../utils/correction'
 import { RejectCorrectionModal } from './reject-correction-modal'
 
 const dayLabel = (value: string) =>
@@ -32,22 +33,45 @@ export function CorrectionsQueue() {
       header: 'Employee',
       rowHeader: true,
       render: (row) => (
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {row.userName}
         </Text>
       ),
     },
-    { key: 'day', header: 'Day', render: (row) => dayLabel(row.workDate) },
+    {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      // The day and hours asked for first, then the member's own words in quotes.
+      render: (row) => (
+        <>
+          <Text size="sm">
+            {dayLabel(row.workDate)} · {askedForOf(row)}
+          </Text>
+          {row.reason ? (
+            <Text size="sm" c="dimmed" lineClamp={3}>
+              “{row.reason}”
+            </Text>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      key: 'day',
+      header: 'Day',
+      hideOnPhone: true,
+      render: (row) => dayLabel(row.workDate),
+    },
     {
       key: 'asked',
       header: 'Asked for',
-      render: (row) =>
-        `${row.clockInTime}–${row.clockOutTime}${row.breakMinutes > 0 ? `, ${row.breakMinutes} min break` : ''}`,
+      hideOnPhone: true,
+      render: (row) => askedForOf(row),
     },
     {
       key: 'reason',
       header: 'What happened',
-      stackOnPhone: true,
+      hideOnPhone: true,
       render: (row) => (
         <Text size="sm" c="dimmed">
           {row.reason}

@@ -34,7 +34,7 @@ export function TeamMembersBody({ team }: { team: TeamRow }) {
       rowHeader: true,
       render: (person) => (
         <Stack gap={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" fw={600}>
             {person.name}
           </Text>
           <Text size="xs" c="dimmed">

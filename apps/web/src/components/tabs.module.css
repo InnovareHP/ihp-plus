@@ -15,7 +15,26 @@
   }
 
   .tab.tab {
-    flex: none;
+    /* Few tabs stretch to fill the row; many keep their width and scroll. */
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
     white-space: nowrap;
+    /* A thicker line marks the open tab more clearly at arm's length. */
+    border-bottom-width: 3px;
+  }
+
+  /* Three tabs or fewer always fit, so they share the width evenly and skip the scroll fade. */
+  .list.list:not(:has(> :nth-child(4))) {
+    mask-image: none;
+    padding-inline-end: 0;
+  }
+
+  .list:not(:has(> :nth-child(4))) .tab.tab {
+    flex: 1 1 0;
+  }
+
+  .label.label {
+    flex: none;
   }
 }

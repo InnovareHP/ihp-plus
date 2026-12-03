@@ -2,6 +2,8 @@
 
 import { Box, Group, Pagination, Select, Text } from '@mantine/core'
 import { PAGE_SIZES, pageRangeOf, type PageInfo } from '@/lib/pagination'
+import classes from './data-table-footer.module.css'
+import touch from './touch-target.module.css'
 
 const SIZE_OPTIONS = PAGE_SIZES.map((size) => ({ value: String(size), label: `${size} per page` }))
 
@@ -40,12 +42,19 @@ export function DataTableFooter({
         ) : null}
       </Group>
       {onPageChange ? (
-        <Box component="nav" aria-label={`${label} pages`}>
+        <Box
+          component="nav"
+          aria-label={`${label} pages`}
+          className={classes.pager}
+          data-single={pageInfo.pageCount <= 1 || undefined}
+        >
           <Pagination
             total={pageInfo.pageCount}
             value={pageInfo.page}
             onChange={onPageChange}
             size="sm"
+            layout="responsive"
+            classNames={{ root: classes.root, control: touch.target }}
             getItemProps={(page) => ({ 'aria-label': `Page ${page}` })}
             getControlProps={(control) => ({ 'aria-label': `${control} page` })}
           />

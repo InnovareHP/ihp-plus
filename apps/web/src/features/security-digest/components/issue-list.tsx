@@ -3,6 +3,7 @@
 import { Button, Card, Group, Stack, Text } from '@mantine/core'
 import { DIGEST_TOPIC_LABELS, type IssueRow } from '../schema'
 import { DigestStatusBadge } from './digest-status-badge'
+import classes from './issue-list.module.css'
 import { formatSendOn } from '../utils/format-date'
 
 export interface IssueListProps {
@@ -29,30 +30,32 @@ export function IssueList({ issues, selectedId, onSelect }: IssueListProps) {
             <Card
               withBorder
               padding="sm"
+              className={classes.card}
               bg={selected ? 'var(--mantine-primary-color-light)' : undefined}
             >
               <Group justify="space-between" wrap="nowrap" align="flex-start" gap="sm">
                 <Stack gap={2} miw={0}>
-                  <Text fw={600} truncate>
+                  <Text fw={600} fz={{ base: 'md', sm: 'sm' }} lineClamp={2}>
                     {issue.title || 'Draft could not be written'}
                   </Text>
                   <Text size="sm" c="dimmed">
                     {DIGEST_TOPIC_LABELS[issue.topic]} · {formatSendOn(issue.sendOn)}
                     {delivered ? ` · ${delivered}` : ''}
                   </Text>
-                  <Group gap="xs" mt={4}>
-                    <DigestStatusBadge status={issue.status} />
-                  </Group>
                 </Stack>
-                <Button
-                  variant={selected ? 'light' : 'default'}
-                  size="sm"
-                  onClick={() => onSelect(issue.id)}
-                  aria-pressed={selected}
-                  aria-label={`Open ${issue.title || 'failed draft'} for ${formatSendOn(issue.sendOn)}`}
-                >
-                  Open
-                </Button>
+                <Stack gap="xs" align="flex-end" style={{ flexShrink: 0 }}>
+                  <DigestStatusBadge status={issue.status} />
+                  <Button
+                    variant={selected ? 'light' : 'default'}
+                    size="sm"
+                    className={classes.open}
+                    onClick={() => onSelect(issue.id)}
+                    aria-pressed={selected}
+                    aria-label={`Open ${issue.title || 'failed draft'} for ${formatSendOn(issue.sendOn)}`}
+                  >
+                    Open
+                  </Button>
+                </Stack>
               </Group>
             </Card>
           </li>

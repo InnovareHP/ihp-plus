@@ -117,6 +117,16 @@ describe('NewHiresPanel — who is stuck where', () => {
     expect(screen.queryByRole('row', { name: /Alan Turing/ })).not.toBeInTheDocument()
   })
 
+  it('sums each hire up in two lines for the phone card', async () => {
+    render(<NewHiresPanel />)
+
+    const ada = await screen.findByRole('row', { name: /Ada Lovelace/ })
+    expect(within(ada).getByText(/^Started .* · 2 of 4 steps$/)).toBeInTheDocument()
+    expect(within(ada).getByText('Stuck on Reading · waiting on them')).toBeInTheDocument()
+    const grace = screen.getByRole('row', { name: /Grace Hopper/ })
+    expect(within(grace).getByText('Stuck on Shift · waiting on an admin')).toBeInTheDocument()
+  })
+
   it('narrows to hires stuck on one step from the URL', async () => {
     nav.searchParams = new URLSearchParams('tab=onboarding&stuckOn=shift')
     render(<NewHiresPanel />)
@@ -173,6 +183,14 @@ describe('NewHiresPanel — who is stuck where', () => {
 })
 
 describe('NewHiresPanel — what the checklist asks', () => {
+  it('names who reads each document on its phone card without a label', async () => {
+    render(<NewHiresPanel />)
+
+    const reading = await screen.findByRole('table', { name: 'Required reading' })
+    const handbook = within(reading).getByRole('row', { name: /Handbook/ })
+    expect(within(handbook).getAllByText('All departments')).toHaveLength(2)
+  })
+
   it('adds a document to the required reading before the server answers', async () => {
     let answer: (value: { ok: true; data: null }) => void = () => {}
     actions.requireDocument.mockReturnValue(new Promise((done) => (answer = done)))

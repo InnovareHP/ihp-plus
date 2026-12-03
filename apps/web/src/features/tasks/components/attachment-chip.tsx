@@ -3,6 +3,7 @@
 import { ActionIcon, Anchor, Group, Image, Paper, Text } from '@mantine/core'
 import { IconFile, IconX } from '@tabler/icons-react'
 import type { TaskAttachmentRow } from '../schema'
+import touch from '@/components/touch-target.module.css'
 
 export interface AttachmentChipProps {
   file: TaskAttachmentRow
@@ -60,6 +61,7 @@ export function AttachmentChip({ file, onRemove, isRemoving }: AttachmentChipPro
 
         {onRemove ? (
           <ActionIcon
+            className={touch.target}
             variant="subtle"
             color="gray"
             aria-label={`Remove ${file.fileName}`}

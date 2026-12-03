@@ -200,6 +200,8 @@ message GetUnreadCountRequest {}
 message GetUnreadCountResponse {
   // Posts since the last visit plus replies that mentioned the caller since then.
   int32 count = 1;
+  // Posts asking the caller to confirm they have read them that they have not confirmed yet.
+  int32 awaiting_ack = 2;
 }
 
 message MarkSeenRequest {}

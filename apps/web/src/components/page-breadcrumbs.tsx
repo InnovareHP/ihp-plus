@@ -1,30 +1,50 @@
 'use client'
 
 import { Anchor, Breadcrumbs, Text } from '@mantine/core'
-import { IconChevronRight } from '@tabler/icons-react'
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import Link from 'next/link'
 import type { Crumb } from '@/lib/navigation'
+import classes from './page-breadcrumbs.module.css'
 
 // A client leaf: Mantine's component={Link} cannot cross the RSC boundary.
 export function PageBreadcrumbs({ items }: { items: readonly Crumb[] }) {
+  const parent = items.filter((crumb) => crumb.href).at(-1)
+
   return (
-    <Breadcrumbs
-      aria-label="Breadcrumb"
-      separator={<IconChevronRight size={14} aria-hidden />}
-      separatorMargin="xs"
-      fz="sm"
-    >
-      {items.map((crumb) =>
-        crumb.href ? (
-          <Anchor key={crumb.label} component={Link} href={crumb.href} size="sm" c="dimmed">
-            {crumb.label}
-          </Anchor>
-        ) : (
-          <Text key={crumb.label} size="sm" c="dimmed" aria-current="page">
-            {crumb.label}
-          </Text>
-        ),
-      )}
-    </Breadcrumbs>
+    <>
+      {/* A phone gets one back link; the full trail wrapped and repeated the title under it. */}
+      {parent?.href ? (
+        <Anchor
+          component={Link}
+          href={parent.href}
+          size="sm"
+          c="dimmed"
+          hiddenFrom="sm"
+          className={classes.back}
+        >
+          <IconChevronLeft size={16} aria-hidden />
+          {parent.label}
+        </Anchor>
+      ) : null}
+      <Breadcrumbs
+        visibleFrom={parent ? 'sm' : undefined}
+        aria-label="Breadcrumb"
+        separator={<IconChevronRight size={14} aria-hidden />}
+        separatorMargin="xs"
+        fz="sm"
+      >
+        {items.map((crumb) =>
+          crumb.href ? (
+            <Anchor key={crumb.label} component={Link} href={crumb.href} size="sm" c="dimmed">
+              {crumb.label}
+            </Anchor>
+          ) : (
+            <Text key={crumb.label} size="sm" c="dimmed" aria-current="page">
+              {crumb.label}
+            </Text>
+          ),
+        )}
+      </Breadcrumbs>
+    </>
   )
 }

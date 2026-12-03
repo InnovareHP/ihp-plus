@@ -1,6 +1,7 @@
 'use client'
 
 import { SimpleGrid, TextInput } from '@mantine/core'
+import classes from './attendance-range-fields.module.css'
 
 export interface AttendanceRangeFieldsProps {
   from: string
@@ -11,8 +12,8 @@ export interface AttendanceRangeFieldsProps {
 /** The range every timesheet screen is read through, kept in the URL by its owner. */
 export function AttendanceRangeFields({ from, to, onChange }: AttendanceRangeFieldsProps) {
   return (
-    // Two dates side by side at any width, filling a phone's row instead of sitting at odd sizes.
-    <SimpleGrid cols={2} spacing="sm" w={{ base: '100%', sm: 'auto' }}>
+    // Two dates side by side, filling a phone's row, until a phone too small for two full dates.
+    <SimpleGrid cols={2} spacing="sm" w={{ base: '100%', sm: 'auto' }} className={classes.range}>
       <TextInput
         type="date"
         label="From"

@@ -1,12 +1,12 @@
 'use client'
 
-import { Alert, Button, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { ActionIcon, Alert, Button, Divider, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconSparkles } from '@tabler/icons-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
-import { feedLimitFromParam, newSinceIndex } from '../utils/feed'
+import { feedLimitFromParam, isPinnedPostSeen, newSinceIndex } from '../utils/feed'
 import {
   useAcknowledgePost,
   useBulletinFeed,
@@ -24,6 +24,7 @@ import { BulletinFeedSkeleton } from './bulletin-feed-skeleton'
 import { CelebrationSettingsModal } from './celebration-settings-modal'
 import { PostCard } from './post-card'
 import { PostComposer } from './post-composer'
+import { PinnedPostStrip } from './pinned-post-strip'
 import { PostThread } from './post-thread'
 
 export function BulletinBoard() {
@@ -44,6 +45,8 @@ export function BulletinBoard() {
   const [settingsOpen, settings] = useDisclosure(false)
   const people = useBulletinPeople()
   const visit = useBoardVisit()
+  // Pins opened this visit stay open; the next visit folds them again.
+  const [openedPins, setOpenedPins] = useState<ReadonlySet<string>>(() => new Set())
 
   if (feed.isPending) return <BulletinFeedSkeleton />
 
@@ -81,7 +84,14 @@ export function BulletinBoard() {
         onAcknowledge={(one) => acknowledge.mutate({ postId: one.id })}
         onRequireAck={(one, required) => requireAck.mutate({ postId: one.id, required })}
         focused={post.id === focusedPostId}
-        thread={<PostThread postId={post.id} viewerId={viewerId} canModerate={canModerate} />}
+        thread={(variant) => (
+          <PostThread
+            postId={post.id}
+            viewerId={viewerId}
+            canModerate={canModerate}
+            variant={variant}
+          />
+        )}
       />
     )
   }
@@ -96,22 +106,36 @@ export function BulletinBoard() {
   return (
     <Stack gap="xl" maw="72rem" w="100%" mx="auto">
       {canModerate ? (
-        <Group justify="flex-end">
-          <Button
-            variant="subtle"
-            leftSection={<IconSparkles size={18} aria-hidden />}
-            onClick={settings.open}
-          >
-            Automatic posts
-          </Button>
+        <>
+          {/* A phone folds this into an icon beside the composer, instead of a row of its own. */}
+          <Group justify="flex-end" visibleFrom="sm">
+            <Button
+              variant="subtle"
+              leftSection={<IconSparkles size={18} aria-hidden />}
+              onClick={settings.open}
+            >
+              Automatic posts
+            </Button>
+          </Group>
           <CelebrationSettingsModal opened={settingsOpen} onClose={settings.close} />
-        </Group>
+        </>
       ) : null}
 
       {/* Only admins post for now; everyone else joins in through reactions and replies. */}
       {canModerate ? (
         <PostComposer
           people={people.data ?? []}
+          phoneAction={
+            <ActionIcon
+              variant="default"
+              size={52}
+              radius="xl"
+              aria-label="Automatic posts settings"
+              onClick={settings.open}
+            >
+              <IconSparkles size={20} aria-hidden />
+            </ActionIcon>
+          }
           onPost={async (values) => {
             await create.mutateAsync(values)
           }}
@@ -135,7 +159,20 @@ export function BulletinBoard() {
             Pinned
           </Title>
           <Stack component="ul" gap="md" p={0} m={0} style={{ listStyle: 'none' }}>
-            {pinned.map(renderPost)}
+            {pinned.map((post) =>
+              !openedPins.has(post.id) &&
+              post.id !== focusedPostId &&
+              isPinnedPostSeen(post, visit.data || undefined) ? (
+                <PinnedPostStrip
+                  key={post.id}
+                  post={post}
+                  viewerId={viewerId}
+                  onOpen={(one) => setOpenedPins((ids) => new Set(ids).add(one.id))}
+                />
+              ) : (
+                renderPost(post)
+              ),
+            )}
           </Stack>
         </Stack>
       ) : null}

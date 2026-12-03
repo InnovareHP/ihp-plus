@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Flex, Stack } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { FormError } from '@/components/form-error'
@@ -54,12 +54,19 @@ export function AcceptInvitationForm({
         message={accept.error?.message ?? decline.error?.message}
         title="Could not update this invitation"
       />
-      <Group>
-        <Button loading={accept.isPending} disabled={busy} onClick={() => accept.mutate()}>
+      {/* A long organization name gets the full width of a phone rather than squeezing Decline. */}
+      <Flex direction={{ base: 'column', sm: 'row' }} gap="sm">
+        <Button
+          mih={{ base: 44, sm: 0 }}
+          loading={accept.isPending}
+          disabled={busy}
+          onClick={() => accept.mutate()}
+        >
           {accept.isPending ? 'Joining…' : `Join ${organizationName}`}
         </Button>
         <Button
           variant="subtle"
+          mih={{ base: 44, sm: 0 }}
           color="gray"
           loading={decline.isPending}
           disabled={busy}
@@ -67,7 +74,7 @@ export function AcceptInvitationForm({
         >
           Decline
         </Button>
-      </Group>
+      </Flex>
     </Stack>
   )
 }

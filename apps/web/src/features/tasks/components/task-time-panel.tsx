@@ -28,6 +28,7 @@ import {
 } from '../hooks/use-time'
 import type { TaskRow, TaskTimeEntryRow } from '../schema'
 import { elapsedSince, formatClock, formatDuration, parseDuration } from '../utils/duration'
+import touch from '@/components/touch-target.module.css'
 
 const stamp = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
@@ -246,6 +247,7 @@ export function TaskTimePanel({ task, viewerId }: TaskTimePanelProps) {
 
                 {mayRemove(entry) && !entry.isRunning ? (
                   <ActionIcon
+                    className={touch.target}
                     variant="subtle"
                     color="red"
                     aria-label={`Delete ${formatDuration(entry.seconds)} logged by ${

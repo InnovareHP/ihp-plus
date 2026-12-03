@@ -26,6 +26,7 @@ export function EvaluationsPanel() {
   return (
     <PageSection
       title="People to evaluate"
+      descriptionOnPhone
       description="What you submit is the record — nobody approves it afterwards."
     >
       <Stack gap="md">

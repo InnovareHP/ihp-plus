@@ -136,12 +136,12 @@ export function ContactForm({ endpoint, turnstileSiteKey }: ContactFormProps) {
             autoComplete: field.autoComplete,
             placeholder: ' ',
             className:
-              'peer block w-full resize-none border-0 border-b border-white bg-transparent pt-[7px] pb-[7px] text-base text-white outline-none focus-visible:border-mint-300 aria-invalid:border-mint-300 [field-sizing:content] max-h-40',
+              'peer block w-full resize-none border-0 border-b border-white bg-transparent py-[9px] text-base sm:py-[7px] text-white outline-none focus-visible:border-mint-300 aria-invalid:border-mint-300 [field-sizing:content] max-h-40',
           }
           return (
             <div key={field.name} className="relative">
               {field.type === 'textarea' ? (
-                <textarea {...shared} rows={1} />
+                <textarea {...shared} rows={1} className={`${shared.className} max-sm:min-h-20`} />
               ) : (
                 <input
                   {...shared}
@@ -153,7 +153,7 @@ export function ContactForm({ endpoint, turnstileSiteKey }: ContactFormProps) {
               {/* Sits on the line like the design until the field is focused or filled. */}
               <label
                 htmlFor={id}
-                className="pointer-events-none absolute top-[7px] left-0.5 text-base text-white transition-all duration-150 ease-out peer-focus:-top-3 peer-focus:text-xs peer-[:not(:placeholder-shown)]:-top-3 peer-[:not(:placeholder-shown)]:text-xs motion-reduce:transition-none"
+                className="pointer-events-none absolute top-[9px] left-0.5 sm:top-[7px] text-base text-white transition-all duration-150 ease-out peer-focus:-top-3 peer-focus:text-xs peer-[:not(:placeholder-shown)]:-top-3 peer-[:not(:placeholder-shown)]:text-xs motion-reduce:transition-none"
               >
                 {field.label} <span aria-hidden="true">*</span>
               </label>
@@ -173,9 +173,9 @@ export function ContactForm({ endpoint, turnstileSiteKey }: ContactFormProps) {
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="bg-mint-300 text-ink min-h-[34px] px-6 text-base font-semibold uppercase transition-colors hover:bg-mint-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600 focus-visible:outline-none disabled:opacity-70"
+          className="bg-mint-300 text-ink min-h-11 w-full px-6 sm:min-h-[34px] sm:w-auto text-base font-semibold uppercase transition-colors hover:bg-mint-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-600 focus-visible:outline-none disabled:opacity-70"
         >
-          {status === 'sending' ? 'Sending…' : 'Submit'}
+          {status === 'sending' ? 'Sending…' : 'Send message'}
         </button>
         <p aria-live="polite" className="text-sm text-white">
           {status === 'sent' ? "Thanks — we'll be in touch soon." : null}

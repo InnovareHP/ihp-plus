@@ -2,6 +2,7 @@
 
 import { Anchor, Badge, Button, Group, Menu, SegmentedControl, Stack, Text } from '@mantine/core'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
+import { EmailText } from '@/components/email-text'
 import { EmptyState } from '@/components/empty-state'
 import { RowActionsMenu } from '@/components/row-actions-menu'
 import { SearchField } from '@/components/search-field'
@@ -32,14 +33,16 @@ export function OrganizationAccessTable() {
       rowHeader: true,
       sortable: true,
       render: (row) => (
-        <Text size="sm" fw={500}>
-          {row.email}
+        // A long email breaks before the @ first, so the name and the domain each stay whole.
+        <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
+          <EmailText email={row.email} />
         </Text>
       ),
     },
     {
       key: 'clientName',
       header: 'Client folder',
+      hideOnPhone: true,
       render: (row) => (
         <Group gap="xs" wrap="nowrap">
           {row.folderUrl ? (
@@ -58,14 +61,38 @@ export function OrganizationAccessTable() {
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Stack gap={2}>
+          <Text size="sm">
+            {row.folderUrl ? (
+              <Anchor href={row.folderUrl} target="_blank" rel="noreferrer" inherit>
+                {row.clientName}
+              </Anchor>
+            ) : (
+              row.clientName
+            )}
+            {row.groupId ? ' · Group' : ''}
+          </Text>
+          <Text size="sm" c="dimmed">
+            Shared {stamp.format(new Date(row.invitedAt))}
+          </Text>
+        </Stack>
+      ),
+    },
+    {
       key: 'invitedAt',
       header: 'Shared',
       sortable: true,
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{stamp.format(new Date(row.invitedAt))}</Text>,
     },
     {
       key: 'status',
       header: 'Status',
+      phoneBadge: true,
       render: (row) =>
         row.revokedAt ? (
           <Badge color="gray" variant="light">

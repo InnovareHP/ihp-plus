@@ -1,17 +1,19 @@
 'use client'
 
-import { Anchor, Group, Stack, Text } from '@mantine/core'
+import { Anchor, Box, Text } from '@mantine/core'
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { describeMoment } from '@/lib/relative-time'
 import { postingRoute } from '@/lib/routes'
 import type { ApplicationSummary } from '../schema'
+import classes from './applicant-contact.module.css'
 
 export function ApplicantContact({ application }: { application: ApplicationSummary }) {
   const rows = [
     {
       label: 'Email',
       value: (
-        <Anchor href={`mailto:${application.email}`} size="sm">
+        <Anchor href={`mailto:${application.email}`} inherit>
           {application.email}
         </Anchor>
       ),
@@ -19,11 +21,11 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
     {
       label: 'Phone',
       value: application.phone ? (
-        <Anchor href={`tel:${application.phone}`} size="sm">
+        <Anchor href={`tel:${application.phone}`} inherit>
           {application.phone}
         </Anchor>
       ) : (
-        <Text size="sm" c="dimmed">
+        <Text component="span" fz="inherit" c="dimmed">
           Not given
         </Text>
       ),
@@ -31,26 +33,28 @@ export function ApplicantContact({ application }: { application: ApplicationSumm
     {
       label: 'Applied for',
       value: (
-        <Anchor component={Link} href={postingRoute(application.postingId)} size="sm">
+        <Anchor component={Link} href={postingRoute(application.postingId)} inherit>
           {application.postingTitle}
         </Anchor>
       ),
     },
-    { label: 'Applied', value: <Text size="sm">{describeMoment(application.createdAt)}</Text> },
+    { label: 'Applied', value: describeMoment(application.createdAt) },
   ]
 
   return (
-    <Stack component="dl" gap="sm" m={0}>
+    // A label column and a value column, so a long value wraps beside its label, not under it.
+    <Box component="dl" className={classes.rows}>
       {rows.map((row) => (
-        <Group key={row.label} gap="md" align="baseline" wrap="wrap">
-          <Text component="dt" size="sm" c="dimmed" miw={120}>
+        <Fragment key={row.label}>
+          <Text component="dt" size="sm" c="dimmed">
             {row.label}
           </Text>
-          <Text component="dd" size="sm" m={0}>
+          {/* The value is what a phone came for, so it reads at body size there. */}
+          <Text component="dd" fz={{ base: 'md', sm: 'sm' }}>
             {row.value}
           </Text>
-        </Group>
+        </Fragment>
       ))}
-    </Stack>
+    </Box>
   )
 }

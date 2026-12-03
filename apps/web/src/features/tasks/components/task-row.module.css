@@ -1,0 +1,5 @@
+/* A picked row says so with its edge as well as the selection bar's count, since a phone hides the box. */
+.row[data-selected] {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+}

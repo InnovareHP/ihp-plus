@@ -104,7 +104,7 @@ describe('AnalyticsView', () => {
     expect(screen.getByRole('heading', { name: 'Palm Grove' })).toBeInTheDocument()
     expect(screen.getByText(/Oct 27 – Nov 25, 2026 \(30 days\)/)).toBeInTheDocument()
     expect(screen.getByText(/compared with Sep 27 – Oct 26, 2026/)).toBeInTheDocument()
-    expect(screen.getByText(/Google Analytics/, { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText(/Google Analytics/, { selector: 'span' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -146,7 +146,7 @@ describe('AnalyticsView', () => {
 
     expect(screen.getByText('1m 32s')).toBeInTheDocument()
     expect(screen.getByText('32.3%')).toBeInTheDocument()
-    expect(screen.getAllByText('+140% vs previous')).toHaveLength(1)
+    expect(screen.getAllByText('+140%')).toHaveLength(1)
     expect(screen.getByText('Calls & emails')).toBeInTheDocument()
     expect(screen.getAllByText('No earlier data').length).toBeGreaterThan(0)
     expect(screen.getByRole('table', { name: 'Top landing pages' })).toBeInTheDocument()

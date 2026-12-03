@@ -60,9 +60,19 @@ describe('BillingStatementsPanel', () => {
     render(<BillingStatementsPanel />)
 
     expect(await screen.findByText('INV-20260930')).toBeInTheDocument()
-    expect(screen.getByText('September 1, 2026 – September 30, 2026')).toBeInTheDocument()
-    expect(screen.getByText('$7,275.00')).toBeInTheDocument()
+    expect(
+      screen.getByRole('cell', { name: 'September 1, 2026 – September 30, 2026' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '$7,275.00' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '160.00' })).toBeInTheDocument()
+  })
+
+  it('sums a statement up for the phone card as one short line', async () => {
+    render(<BillingStatementsPanel />)
+
+    expect(
+      await screen.findByRole('cell', { name: /^Sep 1\s–\s30, 2026 · 160 hours$/ }),
+    ).toBeInTheDocument()
   })
 
   it('says how to fill an empty list', async () => {

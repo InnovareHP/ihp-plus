@@ -28,7 +28,7 @@ export function OrganizationPanel() {
 
   return (
     <Stack gap="md">
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+      <SimpleGrid cols={{ base: 2, lg: 4 }} spacing={{ base: 'xs', sm: 'md' }}>
         <StatCard label="People" value={summary.data.memberCount} hint="Members of this company" />
         <StatCard
           label="Departments"

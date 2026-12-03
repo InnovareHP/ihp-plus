@@ -36,13 +36,13 @@ export function FormAnswers({
           </Text>
           <Text
             component="dd"
-            size="sm"
+            fz={{ base: 'md', sm: 'sm' }}
             m={0}
             miw={0}
             style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
           >
             {field.type === 'file' && fileHref && values[field.id] ? (
-              <Anchor href={fileHref(field.id)} target="_blank" rel="noopener" size="sm">
+              <Anchor href={fileHref(field.id)} target="_blank" rel="noopener" inherit>
                 {String(values[field.id])}
               </Anchor>
             ) : (

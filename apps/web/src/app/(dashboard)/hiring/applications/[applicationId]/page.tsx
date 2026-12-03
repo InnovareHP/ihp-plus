@@ -29,6 +29,7 @@ export default async function ApplicationPage({
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={summary.fullName}
         description={`Applied for ${summary.postingTitle}.`}
         breadcrumbs={[

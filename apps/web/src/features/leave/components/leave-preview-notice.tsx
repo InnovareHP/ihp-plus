@@ -49,9 +49,9 @@ export function LeavePreviewNotice({ preview, whose }: LeavePreviewNoticeProps) 
       title={over ? 'Over the allowance' : undefined}
       role="status"
     >
-      <Text size="sm">{daysCopy(preview.workingDays)}</Text>
+      <Text fz={{ base: 'md', sm: 'sm' }}>{daysCopy(preview.workingDays)}</Text>
       {balance ? (
-        <Text size="sm" mt={4}>
+        <Text fz={{ base: 'md', sm: 'sm' }} mt={4}>
           {balance.text}
         </Text>
       ) : null}

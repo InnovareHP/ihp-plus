@@ -23,7 +23,7 @@ export function EmployeeSummariesPanel() {
             <Title order={2} size="h5" id="summaries-heading">
               Employee summaries
             </Title>
-            <Text size="xs" c="dimmed">
+            <Text size="xs" c="dimmed" visibleFrom="sm">
               Days and hours come from the timesheet and cannot be changed here.
             </Text>
           </Stack>
@@ -52,7 +52,9 @@ export function EmployeeSummariesPanel() {
         <Alert color="red" title="Could not load the summaries" role="alert">
           <Stack gap="sm" align="flex-start">
             <Text size="sm">{summaries.error.message}</Text>
-            <Button onClick={() => void summaries.refetch()}>Try again</Button>
+            <Button onClick={() => void summaries.refetch()} mih={{ base: 44, sm: 0 }}>
+              Try again
+            </Button>
           </Stack>
         </Alert>
       ) : shown.length === 0 ? (
@@ -66,7 +68,11 @@ export function EmployeeSummariesPanel() {
             }
             action={
               range.userId ? (
-                <Button variant="default" onClick={() => range.setRange({ userId: '' })}>
+                <Button
+                  variant="default"
+                  mih={{ base: 44, sm: 0 }}
+                  onClick={() => range.setRange({ userId: '' })}
+                >
                   Clear filter
                 </Button>
               ) : undefined

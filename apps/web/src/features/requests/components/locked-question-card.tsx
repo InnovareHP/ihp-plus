@@ -11,16 +11,16 @@ export interface LockedQuestionCardProps {
 export function LockedQuestionCard({ index, label, help }: LockedQuestionCardProps) {
   return (
     <Card
-      padding="md"
+      p={{ base: 'sm', sm: 'md' }}
       bd="1px solid var(--mantine-color-default-border)"
       bg="var(--mantine-color-default-hover)"
     >
       <Group justify="space-between" align="flex-start">
-        <Stack gap={2}>
+        <Stack gap={2} miw={0} flex="1 1 12rem">
           <Text size="sm" fw={600}>
             Question {index + 1}: {label}
           </Text>
-          <Text size="xs" c="dimmed">
+          <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
             {help || 'A date.'} Part of every time off form, so it cannot be changed or removed.
           </Text>
         </Stack>

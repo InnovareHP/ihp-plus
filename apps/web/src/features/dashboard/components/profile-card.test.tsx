@@ -33,6 +33,19 @@ describe('ProfileCard', () => {
     expect(screen.getByText('Verified')).toBeInTheDocument()
   })
 
+  it('marks rows meant for bigger screens only', () => {
+    render(
+      <ProfileCard
+        rows={[...ROWS, { label: 'Session expires', value: 'Dec 4, 2026', hideOnPhone: true }]}
+      />,
+    )
+
+    const session = screen.getByText('Session expires').parentElement
+    const role = screen.getByText('Role').parentElement
+    expect(session?.className).toMatch(/visible-from-sm/)
+    expect(role?.className).not.toMatch(/visible-from-sm/)
+  })
+
   it('has no axe violations', async () => {
     const { container } = render(<ProfileCard rows={ROWS} note="Check your inbox." />)
     expect(await axe(container)).toHaveNoViolations()

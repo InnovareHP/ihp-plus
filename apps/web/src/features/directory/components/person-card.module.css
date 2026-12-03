@@ -1,4 +1,54 @@
+/* One bordered group of rows split by hairlines, like a phone's own contact card. */
+.contacts {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-height: 44px;
+  padding: 6px var(--mantine-spacing-sm);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-anchor);
+  text-decoration: none;
+
+  & + & {
+    border-top: 1px solid var(--mantine-color-default-border);
+  }
+
+  &:where(a) {
+    @mixin hover {
+      background-color: var(--mantine-color-default-hover);
+    }
+  }
+
+  /* An inset ring, because the group clips anything drawn outside a row. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--mantine-color-brand-light);
+  color: var(--mantine-color-brand-light-color);
+}
+
+.contact[data-empty] .icon {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-dimmed);
+}
+
 /* An email has no spaces to wrap at, so it breaks anywhere rather than hiding behind an ellipsis. */
 .email {
+  min-width: 0;
   word-break: break-all;
 }

@@ -1,0 +1,24 @@
+/* A long task name is the dialog's heading, not a headline: body size, wrapping over few lines. */
+.title {
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* The four tabs share the row on a phone, and only a very narrow screen falls back to swiping. */
+@media (max-width: $mantine-breakpoint-sm) {
+  /* Tripled to outrank the shared tab list rule whatever order the two load in. */
+  .tabs.tabs.tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: none;
+    padding-inline-end: 0;
+  }
+
+  .tabs.tabs.tabs > * {
+    flex: 1 0 auto;
+    padding-inline: var(--mantine-spacing-xs);
+  }
+}

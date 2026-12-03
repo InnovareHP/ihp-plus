@@ -27,6 +27,7 @@ export default async function DashboardPage() {
   return (
     <PageShell>
       <PageHeader
+        descriptionOnPhone
         title={`Welcome back, ${greetingName}`}
         description={`${profile.jobTitle} · ${membership.team?.name ?? 'No department'}`}
       />
@@ -47,11 +48,14 @@ export default async function DashboardPage() {
         </Title>
         <ProfileCard
           rows={[
-            { label: 'Role', value: profile.jobTitle },
+            // The welcome line already names the role and department on a phone.
+            { label: 'Role', value: profile.jobTitle, hideOnPhone: true },
             {
               label: 'Department',
-              value: `${membership.team?.name ?? 'No department'} · ${profile.employmentType}`,
+              value: membership.team?.name ?? 'No department',
+              hideOnPhone: true,
             },
+            { label: 'Type', value: profile.employmentType },
             ...(profile.employmentStatus
               ? [{ label: 'Status', value: profile.employmentStatus }]
               : []),
@@ -59,7 +63,11 @@ export default async function DashboardPage() {
               ? [{ label: 'Started', value: dateOnly.format(profile.startDate) }]
               : []),
             { label: 'Email', value: user.email },
-            { label: 'Email status', value: <VerifiedBadge verified={user.emailVerified} /> },
+            {
+              label: 'Email status',
+              value: <VerifiedBadge verified={user.emailVerified} />,
+              hideOnPhone: user.emailVerified,
+            },
             {
               label: 'IHP company ID',
               value: (
@@ -68,7 +76,11 @@ export default async function DashboardPage() {
                 </Text>
               ),
             },
-            { label: 'Session expires', value: dateTime.format(new Date(session.expiresAt)) },
+            {
+              label: 'Session expires',
+              value: dateTime.format(new Date(session.expiresAt)),
+              hideOnPhone: true,
+            },
           ]}
           note={
             user.emailVerified

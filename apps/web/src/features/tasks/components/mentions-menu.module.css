@@ -1,0 +1,46 @@
+/* An unread mention carries a brand dot; a read one keeps the space so every row lines up. */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 50%;
+
+  &[data-unread] {
+    background: var(--mantine-primary-color-filled);
+  }
+}
+
+.item {
+  min-height: 56px;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+
+  &[data-unread] {
+    background: var(--mantine-primary-color-light);
+  }
+}
+
+/* The phone panel's rows are plain links, so they get the hover and focus a menu item has. */
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-md);
+
+  &:hover {
+    background: var(--mantine-color-default-hover);
+  }
+
+  &[data-unread]:hover {
+    background: var(--mantine-primary-color-light-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -2px;
+  }
+}
+
+.heading {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) 4px;
+}

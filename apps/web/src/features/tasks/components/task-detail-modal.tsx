@@ -1,18 +1,14 @@
 'use client'
 
-import { Badge, Group, Modal, Tabs, Text } from '@mantine/core'
+import { Badge, Box, Modal, Tabs, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import {
-  TASK_PRIORITY_COLORS,
-  TASK_PRIORITY_LABELS,
-  type TaskAssigneeRef,
-  type TaskRow,
-  type TaskTab,
-} from '../schema'
+import { type TaskAssigneeRef, type TaskRow, type TaskTab } from '../schema'
 import { formatDuration } from '../utils/duration'
 import { TaskAboutPanel } from './task-about-panel'
 import { TaskCommentsPanel } from './task-comments-panel'
 import { TaskHistoryPanel } from './task-history-panel'
+import { TaskProperties, type TaskPropertiesEditing } from './task-properties'
+import classes from './task-detail-modal.module.css'
 import { TaskTimePanel } from './task-time-panel'
 
 export interface TaskDetailModalProps {
@@ -24,6 +20,8 @@ export interface TaskDetailModalProps {
   onOpenTask: (taskId: string) => void
   viewer: TaskAssigneeRef
   colleagues: readonly TaskAssigneeRef[]
+  /** Lets the status, priority, assignee and due lines be changed in place. */
+  editing?: TaskPropertiesEditing
   onClose: () => void
 }
 
@@ -33,6 +31,7 @@ export function TaskDetailModal({
   onTabChange,
   viewer,
   colleagues,
+  editing,
   onClose,
   onOpenTask,
 }: TaskDetailModalProps) {
@@ -46,7 +45,19 @@ export function TaskDetailModal({
       size="xl"
       centered
       fullScreen={narrow}
-      title={task ? `#${task.taskNumber} ${task.name}` : 'Task'}
+      title={
+        task ? (
+          <>
+            <Text span c="dimmed" inherit fw={500}>
+              #{task.taskNumber}
+            </Text>{' '}
+            {task.name}
+          </>
+        ) : (
+          'Task'
+        )
+      }
+      classNames={{ title: classes.title }}
       closeButtonProps={{ 'aria-label': 'Close this task' }}
       // The conversation grows without end; the dialog scrolls rather than the page behind it.
       styles={{ content: { maxHeight: '85vh' } }}
@@ -59,25 +70,11 @@ export function TaskDetailModal({
           keepMounted
         >
           {/* Above the tabs, because where a task stands is why the dialog was opened. */}
-          <Group gap="xs" wrap="wrap" mb="md">
-            <Badge color={task.status.color ? undefined : 'gray'} variant="light">
-              {task.status.name}
-            </Badge>
-            <Badge color={TASK_PRIORITY_COLORS[task.priority]} variant="light">
-              {TASK_PRIORITY_LABELS[task.priority]}
-            </Badge>
-            {task.assignees.length > 0 ? (
-              <Text size="sm" c="dimmed">
-                {task.assignees.map((one) => one.name).join(', ')}
-              </Text>
-            ) : (
-              <Text size="sm" c="dimmed">
-                Unassigned
-              </Text>
-            )}
-          </Group>
+          <Box mb="lg">
+            <TaskProperties task={task} editing={editing} />
+          </Box>
 
-          <Tabs.List aria-label={`Task #${task.taskNumber}`} mb="md">
+          <Tabs.List aria-label={`Task #${task.taskNumber}`} mb="md" className={classes.tabs}>
             <Tabs.Tab value="task">Task</Tabs.Tab>
             <Tabs.Tab
               value="comments"

@@ -48,7 +48,7 @@ export function TeamTimesheetPanel({ timeZone }: TeamTimesheetPanelProps) {
               <Title order={2} size="h5" id="team-timesheet-heading">
                 Timesheets
               </Title>
-              <Text size="xs" c="dimmed">
+              <Text size="xs" c="dimmed" visibleFrom="sm">
                 Times are shown in the company zone, {timeZone}.
               </Text>
             </Stack>

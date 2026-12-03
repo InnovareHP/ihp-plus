@@ -1,0 +1,18 @@
+.open {
+  border-radius: var(--mantine-radius-sm);
+  text-align: left;
+
+  @mixin hover {
+    text-decoration: underline;
+  }
+}
+
+/* The card is one big target on a phone; the row's menu sits above the stretched area. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mantine-radius-md);
+  }
+}

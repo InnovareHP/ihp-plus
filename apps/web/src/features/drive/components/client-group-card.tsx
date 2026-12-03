@@ -1,6 +1,7 @@
 'use client'
 
-import { Anchor, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { ActionIcon, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { IconExternalLink, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ClientGroupRow, GroupableClient } from '../schema'
 import { AddMemberForm } from './add-member-form'
@@ -32,11 +33,17 @@ export function ClientGroupCard({
   const grants = `${group.activeGrants} ${people.select(group.activeGrants) === 'one' ? 'person' : 'people'}`
 
   return (
-    <Card withBorder padding="lg" radius="md" component="section" aria-labelledby={headingId}>
+    <Card
+      withBorder
+      p={{ base: 'md', sm: 'lg' }}
+      radius="md"
+      component="section"
+      aria-labelledby={headingId}
+    >
       <Stack gap="md">
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
           <Stack gap={2} style={{ minWidth: 0 }}>
-            <Title order={3} id={headingId}>
+            <Title order={3} size="h4" id={headingId}>
               {group.name}
             </Title>
             <Text size="sm" c="dimmed">
@@ -45,15 +52,23 @@ export function ClientGroupCard({
                 : `${grants} can open every company below with one link.`}
             </Text>
           </Stack>
-          <Group gap="xs">
-            {group.webUrl ? (
-              <Anchor href={group.webUrl} target="_blank" rel="noreferrer" size="sm">
-                Open in SharePoint
-              </Anchor>
-            ) : null}
+          {/* Two equal buttons on a phone, so neither one is a small link squeezed beside the other. */}
+          <Group gap="xs" grow wrap="nowrap" w={{ base: '100%', sm: 'auto' }}>
             <Button variant="light" onClick={onShare}>
               Share folder
             </Button>
+            {group.webUrl ? (
+              <Button
+                component="a"
+                href={group.webUrl}
+                target="_blank"
+                rel="noreferrer"
+                variant="default"
+                rightSection={<IconExternalLink size={16} aria-hidden />}
+              >
+                SharePoint
+              </Button>
+            ) : null}
           </Group>
         </Group>
 
@@ -66,19 +81,21 @@ export function ClientGroupCard({
             {group.members.map((member, index) => (
               <li key={member.id}>
                 {index > 0 ? <Divider mb={4} /> : null}
-                <Group justify="space-between" wrap="nowrap" gap="sm">
-                  <Text size="sm" truncate>
+                <Group justify="space-between" wrap="nowrap" gap="sm" mih={44}>
+                  <Text fz={{ base: 'md', sm: 'sm' }} lineClamp={2} miw={0}>
                     {member.name}
                   </Text>
-                  <Button
+                  {/* A cross keeps every name its full width; the label still says what it removes. */}
+                  <ActionIcon
                     variant="subtle"
                     color="red"
-                    size="compact-sm"
+                    size={44}
+                    flex="none"
                     aria-label={`Remove ${member.name} from ${group.name}`}
                     onClick={() => onRemove(member)}
                   >
-                    Remove
-                  </Button>
+                    <IconX size={18} aria-hidden />
+                  </ActionIcon>
                 </Group>
               </li>
             ))}

@@ -32,6 +32,7 @@ export function OutlookButton({ callbackPath, onFailure }: OutlookButtonProps) {
       type="button"
       variant="default"
       fullWidth
+      mih={{ base: 44, sm: 0 }}
       loading={redirecting}
       onClick={handleClick}
       leftSection={<OutlookMark />}

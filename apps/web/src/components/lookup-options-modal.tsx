@@ -16,6 +16,7 @@ import {
 import { IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { DialogActions } from './dialog-actions'
 import {
   LOOKUP_KIND_LABELS,
   parseOptionList,
@@ -158,7 +159,7 @@ export function LookupOptionsModal({
           </Alert>
         ) : null}
 
-        <Group justify="flex-end">
+        <DialogActions>
           <Button variant="default" onClick={onClose}>
             Done
           </Button>
@@ -167,7 +168,7 @@ export function LookupOptionsModal({
               ? 'Adding…'
               : `Add ${fresh.length || ''} value${fresh.length === 1 ? '' : 's'}`}
           </Button>
-        </Group>
+        </DialogActions>
       </Stack>
     </Modal>
   )

@@ -1,0 +1,35 @@
+/* Whatever headings the editor typed, the description keeps to the page's own type scale. */
+.body {
+  overflow-wrap: anywhere;
+
+  & :is(h1, h2, h3) {
+    font-size: var(--mantine-h3-font-size);
+    line-height: var(--mantine-h3-line-height);
+  }
+
+  & :is(h4, h5, h6) {
+    font-size: var(--mantine-font-size-md);
+    line-height: var(--mantine-line-height-md);
+  }
+
+  & :is(p, li) {
+    font-size: var(--mantine-font-size-md);
+  }
+}
+
+/* A phone keeps list text wide: a shallow indent and nested bullets close under their item. */
+@media (max-width: $mantine-breakpoint-sm) {
+  /* Doubled to outrank Typography's list rule, which adds a :not() to its selector. */
+  .body.body :is(ul, ol) {
+    padding-inline-start: 20px;
+  }
+
+  .body li + li {
+    margin-top: 4px;
+  }
+
+  .body li > :is(ul, ol) {
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+}

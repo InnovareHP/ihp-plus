@@ -6,6 +6,7 @@ import { IconFileText } from '@tabler/icons-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import actionRow from '@/components/action-row.module.css'
 import { FormError } from '@/components/form-error'
 import { describeMoment } from '@/lib/relative-time'
 import { useAnswerOffer } from '../hooks/use-offers'
@@ -122,17 +123,17 @@ export function OfferResponse({ offer, applicationId, signature, letterHref }: O
                     error={formState.errors.reason?.message}
                     errorProps={{ role: 'alert' }}
                   />
-                  <Group>
+                  <div className={actionRow.row}>
                     <Button type="submit" color="red" loading={formState.isSubmitting}>
                       {formState.isSubmitting ? 'Sending…' : 'Decline offer'}
                     </Button>
                     <Button variant="default" disabled={formState.isSubmitting} onClick={keepOffer}>
                       Keep the offer
                     </Button>
-                  </Group>
+                  </div>
                 </>
               ) : (
-                <Group>
+                <div className={actionRow.row}>
                   <Button loading={formState.isSubmitting} onClick={accept}>
                     {formState.isSubmitting ? 'Accepting…' : 'Accept offer'}
                   </Button>
@@ -143,7 +144,7 @@ export function OfferResponse({ offer, applicationId, signature, letterHref }: O
                   >
                     Decline offer
                   </Button>
-                </Group>
+                </div>
               )}
             </Stack>
           </form>

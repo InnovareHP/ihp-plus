@@ -202,7 +202,13 @@ export function ApplicationForm({ posting, organizationName }: ApplicationFormPr
         />
 
         <Stack gap={4}>
-          <Button type="submit" loading={isSubmitting} w="fit-content">
+          <Button
+            type="submit"
+            size="md"
+            h={44}
+            loading={isSubmitting}
+            w={{ base: '100%', sm: 'fit-content' }}
+          >
             {isSubmitting ? 'Sending…' : 'Send application'}
           </Button>
           <Text size="xs" c="dimmed">

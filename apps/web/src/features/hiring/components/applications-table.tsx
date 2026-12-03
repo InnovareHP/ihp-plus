@@ -21,6 +21,7 @@ import {
 } from '../schema'
 import { ApplicationActionsMenu } from './application-actions-menu'
 import { DecisionModals } from './decision-modals'
+import classes from './applications-table.module.css'
 
 const dateOnly = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -45,7 +46,14 @@ export function ApplicationsTable({
   const decisions = useApplicationDecisions()
 
   const filters: FilterControl[] = [
-    { kind: 'select', key: 'status', label: 'Status', options: APPLICATION_STATUS_FILTER_OPTIONS },
+    {
+      kind: 'select',
+      key: 'status',
+      label: 'Status',
+      options: APPLICATION_STATUS_FILTER_OPTIONS,
+      // The default view is not a filter the user chose, so it shows no chip to clear.
+      none: 'active',
+    },
     posting
       ? {
           kind: 'select',
@@ -63,10 +71,18 @@ export function ApplicationsTable({
       rowHeader: true,
       render: (row) => (
         <Stack gap={0}>
-          <Anchor component={Link} href={applicationRoute(row.id)} size="sm" fw={600}>
-            {row.fullName}
-          </Anchor>
-          <Text size="xs" c="dimmed">
+          {/* A sized Text lets the phone card lift the name above the lines under it. */}
+          <Text size="sm" fw={600}>
+            <Anchor
+              component={Link}
+              href={applicationRoute(row.id)}
+              inherit
+              className={classes.name}
+            >
+              {row.fullName}
+            </Anchor>
+          </Text>
+          <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
             {row.email}
           </Text>
         </Stack>
@@ -78,6 +94,7 @@ export function ApplicationsTable({
           {
             key: 'posting',
             header: 'Job',
+            hideOnPhone: true,
             render: (row: ApplicationSummary) => (
               <Anchor component={Link} href={postingRoute(row.postingId)} size="sm">
                 {row.postingTitle}
@@ -89,9 +106,12 @@ export function ApplicationsTable({
       key: 'stage',
       header: 'Where they are',
       width: 200,
+      phoneBadge: true,
       render: (row) =>
         row.status === 'active' ? (
-          <Text size="sm">{row.stageName}</Text>
+          <Badge color="gray" variant="light">
+            {row.stageName}
+          </Badge>
         ) : (
           <Badge color={APPLICATION_STATUS_COLORS[row.status]} variant="light">
             {APPLICATION_STATUS_LABELS[row.status]}
@@ -99,9 +119,22 @@ export function ApplicationsTable({
         ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Text size="sm">
+          {[posting ? '' : row.postingTitle, `Applied ${relativeTo(row.createdAt)}`]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+      ),
+    },
+    {
       key: 'applied',
       header: 'Applied',
       width: 170,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={0}>
           <Text size="sm">{dateOnly.format(new Date(row.createdAt))}</Text>

@@ -1,8 +1,19 @@
 'use client'
 
-import { Alert, Badge, Box, Button, Grid, Group, Menu, Stack, Text } from '@mantine/core'
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Grid,
+  Group,
+  Menu,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconArrowBackUp, IconChevronDown, IconMail } from '@tabler/icons-react'
+import { IconArrowBackUp, IconChevronDown, IconDots, IconMail } from '@tabler/icons-react'
 import actionRow from '@/components/action-row.module.css'
 import { ActivityTimeline } from '@/components/activity-timeline'
 import { FormAnswers } from '@/components/form-answers'
@@ -79,7 +90,9 @@ export function ApplicationDetailView({
           <Badge color={APPLICATION_STATUS_COLORS[summary.status]} variant="light" size="lg">
             {APPLICATION_STATUS_LABELS[summary.status]}
           </Badge>
-          {summary.status === 'active' ? <Text size="sm">Stage: {summary.stageName}</Text> : null}
+          {summary.status === 'active' ? (
+            <Text fz={{ base: 'md', sm: 'sm' }}>Stage: {summary.stageName}</Text>
+          ) : null}
         </Group>
 
         <Box className={actionRow.row} w={{ base: '100%', sm: 'auto' }}>
@@ -109,9 +122,35 @@ export function ApplicationDetailView({
             </Menu>
           ) : null}
           {summary.status === 'active' ? (
-            <Button variant="subtle" color="red" onClick={() => decisions.requestReject(summary)}>
+            <Button
+              variant="subtle"
+              color="red"
+              visibleFrom="sm"
+              onClick={() => decisions.requestReject(summary)}
+            >
               Not moving forward
             </Button>
+          ) : null}
+          {/* A phone tucks the rarer decision into a menu, so Hire and Move share one row. */}
+          {summary.status === 'active' ? (
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <ActionIcon
+                  variant="default"
+                  size={44}
+                  flex="none"
+                  hiddenFrom="sm"
+                  aria-label="More decisions"
+                >
+                  <IconDots size={18} aria-hidden />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item color="red" onClick={() => decisions.requestReject(summary)}>
+                  Not moving forward
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
           ) : null}
           {summary.status === 'rejected' ? (
             <Button
@@ -142,7 +181,9 @@ export function ApplicationDetailView({
 
       {summary.status === 'rejected' && application.rejectionReason ? (
         <Alert color="gray" variant="light" title="Why the team passed">
-          <Text size="sm">{application.rejectionReason}</Text>
+          <Text fz={{ base: 'md', sm: 'sm' }} style={{ overflowWrap: 'anywhere' }}>
+            {application.rejectionReason}
+          </Text>
         </Alert>
       ) : null}
 
@@ -162,26 +203,34 @@ export function ApplicationDetailView({
               timeZone={timeZone}
               calendarConnected={calendarConnected}
             />
-            <ApplicationScorecards scorecards={application.scorecards} />
+            {/* An empty section only explains itself, which a phone can skip. */}
+            <Box visibleFrom={application.scorecards.length === 0 ? 'sm' : undefined}>
+              <ApplicationScorecards scorecards={application.scorecards} />
+            </Box>
             <PageSection title="Contact">
               <ApplicantContact application={summary} />
             </PageSection>
             <PageSection title="Files">
               <ApplicationFiles files={application.files} fields={application.fields} />
             </PageSection>
-            <PageSection title="Answers" description="As they were asked when this person applied.">
-              {application.fields.length === 0 ? (
-                <Text size="sm" c="dimmed">
-                  This posting asked no extra questions.
-                </Text>
-              ) : (
-                <FormAnswers
-                  fields={application.fields}
-                  values={application.values}
-                  fileHref={fileHref}
-                />
-              )}
-            </PageSection>
+            <Box visibleFrom={application.fields.length === 0 ? 'sm' : undefined}>
+              <PageSection
+                title="Answers"
+                description="As they were asked when this person applied."
+              >
+                {application.fields.length === 0 ? (
+                  <Text size="sm" c="dimmed">
+                    This posting asked no extra questions.
+                  </Text>
+                ) : (
+                  <FormAnswers
+                    fields={application.fields}
+                    values={application.values}
+                    fileHref={fileHref}
+                  />
+                )}
+              </PageSection>
+            </Box>
           </Stack>
         </Grid.Col>
 

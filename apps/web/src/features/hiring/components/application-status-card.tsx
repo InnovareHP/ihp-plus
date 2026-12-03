@@ -16,6 +16,7 @@ import { useDisclosure } from '@mantine/hooks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { DialogActions } from '@/components/dialog-actions'
+import touch from '@/components/touch-target.module.css'
 import { careersPostingRoute, routes } from '@/lib/routes'
 import { useWithdrawApplication } from '../hooks/use-apply'
 import {
@@ -60,13 +61,13 @@ export function ApplicationStatusCard({ application, signature }: ApplicationSta
           <Text size="sm" c="dimmed">
             {application.organizationName}
           </Text>
-          <Title order={1} size="h3">
+          <Title order={1} size="h2" style={{ overflowWrap: 'anywhere' }}>
             Your application for {application.postingTitle}
           </Title>
         </Stack>
 
         <Group gap="xs">
-          <Badge color={APPLICATION_STATUS_COLORS[application.status]} variant="light">
+          <Badge color={APPLICATION_STATUS_COLORS[application.status]} variant="light" size="lg">
             {APPLICATION_STATUS_LABELS[application.status]}
           </Badge>
           {application.status === 'active' ? (
@@ -83,17 +84,22 @@ export function ApplicationStatusCard({ application, signature }: ApplicationSta
         </Text>
 
         <Group gap="md">
-          <Anchor component={Link} href={careersPostingRoute(application.postingSlug)} size="sm">
+          <Anchor
+            component={Link}
+            href={careersPostingRoute(application.postingSlug)}
+            size="sm"
+            className={touch.target}
+          >
             Read the job posting again
           </Anchor>
-          <Anchor component={Link} href={routes.careers} size="sm">
+          <Anchor component={Link} href={routes.careers} size="sm" className={touch.target}>
             See other openings
           </Anchor>
         </Group>
 
         {application.status === 'active' ? (
           <Group>
-            <Button variant="subtle" color="red" onClick={confirm.open}>
+            <Button variant="subtle" color="red" className={touch.target} onClick={confirm.open}>
               Withdraw application
             </Button>
           </Group>

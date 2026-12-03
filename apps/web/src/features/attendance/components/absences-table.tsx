@@ -44,7 +44,7 @@ export function AbsencesTable({
       header: 'Day',
       rowHeader: true,
       render: (row) => (
-        <Text size="sm" fw={500}>
+        <Text size="sm" fw={600}>
           {dayLabel(row.workDate)}
         </Text>
       ),
@@ -52,8 +52,15 @@ export function AbsencesTable({
     ...(showPerson
       ? [
           {
+            key: 'summary',
+            header: 'Summary',
+            phoneOnly: true,
+            render: (row: AttendanceAbsenceRow) => <Text size="sm">{row.userName}</Text>,
+          },
+          {
             key: 'person',
             header: 'Employee',
+            hideOnPhone: true,
             render: (row: AttendanceAbsenceRow) => <Text size="sm">{row.userName}</Text>,
           },
         ]
@@ -61,6 +68,7 @@ export function AbsencesTable({
     {
       key: 'kind',
       header: 'Reason',
+      phoneBadge: true,
       render: (row) =>
         row.kind === 'leave' ? (
           <Badge color="cyan" variant="light">

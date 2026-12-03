@@ -1,6 +1,6 @@
 'use client'
 
-import { Divider, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import {
   useCompleteSubtask,
   useCreateSubtask,
@@ -26,18 +26,21 @@ export function TaskAboutPanel({ task, onOpenTask }: TaskAboutPanelProps) {
   const promote = usePromoteSubtask()
 
   return (
-    <Stack gap="md">
-      {task.description ? (
-        <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-          {task.description}
+    <Stack gap="lg">
+      <Stack gap={6} component="section" aria-labelledby={`task-${task.id}-about`}>
+        <Text id={`task-${task.id}-about`} size="xs" fw={700} tt="uppercase" c="dimmed">
+          Description
         </Text>
-      ) : (
-        <Text size="sm" c="dimmed">
-          No description. Edit the task to say what it involves.
-        </Text>
-      )}
-
-      <Divider label="Subtasks" labelPosition="left" />
+        {task.description ? (
+          <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+            {task.description}
+          </Text>
+        ) : (
+          <Text size="sm" c="dimmed">
+            No description yet.
+          </Text>
+        )}
+      </Stack>
 
       <SubtaskList
         subtasks={task.subtasks}

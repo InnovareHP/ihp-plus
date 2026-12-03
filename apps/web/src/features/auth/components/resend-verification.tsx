@@ -28,7 +28,13 @@ export function ResendVerification({ email, next }: ResendVerificationProps) {
     <Stack gap="xs" align="flex-start">
       <FormError message={resend.error?.message} title="Could not send another link" />
 
-      <Button variant="default" loading={resend.isPending} onClick={() => resend.mutate()}>
+      <Button
+        variant="default"
+        w={{ base: '100%', sm: 'auto' }}
+        mih={{ base: 44, sm: 0 }}
+        loading={resend.isPending}
+        onClick={() => resend.mutate()}
+      >
         {resend.isPending ? 'Sending…' : 'Send the link again'}
       </Button>
 

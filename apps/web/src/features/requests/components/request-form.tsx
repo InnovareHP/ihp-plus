@@ -101,7 +101,7 @@ export function RequestForm({ form }: { form: FormRow }) {
             <RequestLeavePreview formId={form.id} firstDay={firstDay} lastDay={lastDay} />
           ) : null}
 
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" visibleFrom="sm">
             It goes to the approvers for your department, who decide it from their queue.
             {form.timeOff ? ' Once approved, these days show as leave on your time clock.' : ''}
           </Text>

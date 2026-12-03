@@ -89,7 +89,7 @@ export const bulletin: ServiceImpl<typeof BulletinService> = {
   listAcknowledgements: async (request) =>
     acknowledgementsToProto(await loadAcknowledgements(request.postId)),
 
-  getUnreadCount: async () => ({ count: await loadUnreadCount() }),
+  getUnreadCount: async () => loadUnreadCount(),
 
   markSeen: async () => ({ previousSeenAt: await markSeen() }),
 

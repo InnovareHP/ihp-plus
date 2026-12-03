@@ -15,12 +15,13 @@ import {
 } from '../actions'
 import { websiteEvents } from '../events'
 import { websiteKeys } from '../query-keys'
-import type {
-  CheckRound,
-  Checklist,
-  EditCheckTimeValues,
-  RecordCheckValues,
-  SaveShiftCheckValues,
+import {
+  CHECK_ROUNDS,
+  type CheckRound,
+  type Checklist,
+  type EditCheckTimesValues,
+  type RecordCheckValues,
+  type SaveShiftCheckValues,
 } from '../schema'
 import { shiftInstant } from '../utils/work-day'
 
@@ -134,7 +135,7 @@ export function useEditCheckTime(date: string, timeZone: string) {
   const key = websiteKeys.checklist(date)
 
   return useMutation({
-    mutationFn: async (values: EditCheckTimeValues) => {
+    mutationFn: async (values: EditCheckTimesValues) => {
       const result = await editCheckTime(values)
       if (!result.ok) throw new Error(result.message)
       return result.data
@@ -143,18 +144,25 @@ export function useEditCheckTime(date: string, timeZone: string) {
       // An in-flight refetch would land on top of the optimistic time.
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<Checklist>(key)
-      const checkedAt = shiftInstant(values.date, values.time, timeZone)?.toISOString()
+      const times = CHECK_ROUNDS.flatMap((round) => {
+        const time = values[round]
+        const checkedAt = time
+          ? shiftInstant(values.date, time, timeZone)?.toISOString()
+          : undefined
+        return checkedAt ? [{ round, checkedAt }] : []
+      })
       queryClient.setQueryData<Checklist>(key, (list) =>
-        list && checkedAt
+        list
           ? {
               ...list,
               websites: list.websites.map((site) => {
-                const before = site.checks[values.round]
-                if (!before || (values.websiteId && site.id !== values.websiteId)) return site
-                return {
-                  ...site,
-                  checks: { ...site.checks, [values.round]: { ...before, checkedAt } },
+                if (values.websiteId && site.id !== values.websiteId) return site
+                const checks = { ...site.checks }
+                for (const { round, checkedAt } of times) {
+                  const before = checks[round]
+                  if (before) checks[round] = { ...before, checkedAt }
                 }
+                return { ...site, checks }
               }),
             }
           : list,
@@ -162,11 +170,17 @@ export function useEditCheckTime(date: string, timeZone: string) {
       return { previous }
     },
     onSuccess: (_row, values) => {
-      track(websiteEvents.checkTimeEdited, { round: values.round, all: !values.websiteId })
+      track(websiteEvents.checkTimeEdited, {
+        rounds: CHECK_ROUNDS.filter((round) => values[round]).join(','),
+        all: !values.websiteId,
+      })
     },
     onError: (error: Error, values, context) => {
       queryClient.setQueryData(key, context?.previous)
-      track(websiteEvents.checkTimeEditFailed, { round: values.round, reason: error.message })
+      track(websiteEvents.checkTimeEditFailed, {
+        rounds: CHECK_ROUNDS.filter((round) => values[round]).join(','),
+        reason: error.message,
+      })
       announceFailure(error.message)
     },
     onSettled: () => {

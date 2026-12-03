@@ -3,12 +3,20 @@
 import { ActionIcon, Button, Group, Text } from '@mantine/core'
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 import { shiftDateKey } from '@ihp/clock'
+import touch from '@/components/touch-target.module.css'
 
 const dayTitle = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',
   month: 'short',
   day: 'numeric',
   year: 'numeric',
+  timeZone: 'UTC',
+})
+
+const shortDayTitle = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
   timeZone: 'UTC',
 })
 
@@ -28,6 +36,7 @@ export function DayNav({ date, today, onChange }: DayNavProps) {
   return (
     <Group gap="xs" wrap="nowrap">
       <ActionIcon
+        className={touch.target}
         variant="default"
         size="lg"
         aria-label="Previous day"
@@ -35,10 +44,15 @@ export function DayNav({ date, today, onChange }: DayNavProps) {
       >
         <IconChevronLeft size={18} aria-hidden />
       </ActionIcon>
-      <Text fw={600} miw={130} ta="center" aria-live="polite">
+      {/* A phone drops the year, which is rarely in doubt, so the day and its arrows share a line. */}
+      <Text fw={600} miw={130} ta="center" aria-live="polite" visibleFrom="sm">
         {formatDay(date)}
       </Text>
+      <Text fw={600} miw={96} ta="center" aria-live="polite" hiddenFrom="sm">
+        {shortDayTitle.format(new Date(`${date}T00:00:00Z`))}
+      </Text>
       <ActionIcon
+        className={touch.target}
         variant="default"
         size="lg"
         aria-label="Next day"
@@ -47,7 +61,14 @@ export function DayNav({ date, today, onChange }: DayNavProps) {
       >
         <IconChevronRight size={18} aria-hidden />
       </ActionIcon>
-      <Button variant="default" disabled={isToday} onClick={() => onChange('')}>
+      {/* On a phone "Today" lives in the checklist's "More" menu. */}
+      <Button
+        variant="default"
+        visibleFrom="sm"
+        className={touch.target}
+        disabled={isToday}
+        onClick={() => onChange('')}
+      >
         Today
       </Button>
     </Group>

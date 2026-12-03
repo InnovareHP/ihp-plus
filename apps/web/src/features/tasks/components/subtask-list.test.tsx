@@ -34,7 +34,9 @@ describe('SubtaskList', () => {
   it('invites the first subtask rather than showing an empty box', () => {
     renderList([])
 
-    expect(screen.getByText(/Break the work down/)).toBeInTheDocument()
+    // The field itself is the invitation; an empty list adds no count and no extra sentence.
+    expect(screen.getByRole('textbox', { name: 'Add a subtask' })).toBeInTheDocument()
+    expect(screen.queryByText(/of 0 done/)).not.toBeInTheDocument()
   })
 
   it('ticks a subtask off', async () => {

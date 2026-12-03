@@ -5,6 +5,7 @@ import { Link, RichTextEditor } from '@mantine/tiptap'
 import { useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useEffect, useId, type ReactNode } from 'react'
+import classes from './rich-text-field.module.css'
 
 // Tiptap keeps an empty paragraph after a trailing list so the caret can leave it; that is not content.
 function valueOf(editor: Editor) {
@@ -83,7 +84,11 @@ export function RichTextField({
       descriptionProps={{ id: descriptionId }}
       errorProps={{ id: errorId, role: 'alert' }}
     >
-      <RichTextEditor editor={editor} mt={4}>
+      <RichTextEditor
+        editor={editor}
+        mt={4}
+        classNames={{ toolbar: classes.toolbar, control: classes.control }}
+      >
         <RichTextEditor.Toolbar>
           <RichTextEditor.ControlsGroup>
             <RichTextEditor.Bold />

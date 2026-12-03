@@ -1,0 +1,9 @@
+/* On a phone the name's tap area stretches over the whole card, which opens the form. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mantine-radius-md);
+  }
+}

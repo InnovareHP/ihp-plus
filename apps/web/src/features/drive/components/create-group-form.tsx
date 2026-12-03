@@ -37,7 +37,7 @@ export function CreateGroupForm({ onCreate }: CreateGroupFormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Create a client group">
-      <Group align="flex-end" gap="sm" wrap="wrap">
+      <Group align="flex-end" gap="sm" wrap="nowrap">
         <TextInput
           {...register('name')}
           label="Group name"
@@ -47,10 +47,11 @@ export function CreateGroupForm({ onCreate }: CreateGroupFormProps) {
           required
           aria-required="true"
           error={errors.name?.message}
-          w={320}
-          maw="100%"
+          flex={1}
+          miw={0}
+          maw={{ base: 'none', sm: 320 }}
         />
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" loading={isSubmitting} flex="none">
           {isSubmitting ? 'Creating…' : 'Create group'}
         </Button>
       </Group>

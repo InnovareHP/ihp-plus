@@ -53,6 +53,7 @@ import {
 import { descriptionToHtml } from '../utils/description-html'
 import { RichTextField } from './rich-text-field'
 import { StageListEditor } from './stage-list-editor'
+import classes from './posting-editor.module.css'
 
 const EMPLOYMENT_OPTIONS = EMPLOYMENT_TYPES.map((value) => ({
   value,
@@ -454,7 +455,11 @@ export function PostingEditor({ posting, defaultStages }: PostingEditorProps) {
           </Alert>
         ) : null}
 
-        <div className={actionRow.row}>
+        {/* With unsaved edits a phone pins these to the bottom, so Save is never a long scroll away. */}
+        <div
+          className={`${actionRow.row} ${classes.actions}`}
+          data-dirty={isDirty || !posting || undefined}
+        >
           <Button type="submit" loading={isSubmitting} disabled={!isDirty && Boolean(posting)}>
             {isSubmitting ? 'Saving…' : status === 'draft' ? 'Save draft' : 'Save changes'}
           </Button>

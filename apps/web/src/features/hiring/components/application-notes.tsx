@@ -14,7 +14,8 @@ export interface ApplicationNotesProps {
 export function ApplicationNotes({ notes, onDelete }: ApplicationNotesProps) {
   if (notes.length === 0) {
     return (
-      <Text size="sm" c="dimmed">
+      // The composer under it already says what to do, so a phone skips this line.
+      <Text size="sm" c="dimmed" visibleFrom="sm">
         No notes yet. What the team thinks after a call or an interview goes here.
       </Text>
     )
@@ -37,7 +38,10 @@ export function ApplicationNotes({ notes, onDelete }: ApplicationNotesProps) {
                 <Text size="xs" c="dimmed">
                   {note.authorName} · {describeMoment(note.createdAt)}
                 </Text>
-                <Text size="sm" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                <Text
+                  fz={{ base: 'md', sm: 'sm' }}
+                  style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+                >
                   {note.body}
                 </Text>
               </Stack>

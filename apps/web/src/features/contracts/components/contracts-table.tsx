@@ -23,6 +23,7 @@ import {
 import { useContracts } from '../use-contracts'
 import { ContractDrawer } from './contract-drawer'
 import { ContractFormModal } from './contract-form-modal'
+import classes from './contracts-table.module.css'
 
 const created = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
@@ -61,6 +62,7 @@ export function ContractsTable({
       sortable: true,
       render: (row) => (
         <UnstyledButton
+          className={classes.open}
           onClick={() => setOpenContractId(row.id)}
           aria-label={`Open ${row.reference}, ${row.title}`}
         >
@@ -76,9 +78,20 @@ export function ContractsTable({
       ),
     },
     {
+      key: 'summary',
+      header: 'Summary',
+      phoneOnly: true,
+      render: (row) => (
+        <Text size="sm">
+          {row.clientName} · {formatCents(row.subtotalCents)}{' '}
+          {BILLING_CYCLE_LABELS[row.billingCycle].toLowerCase()}
+        </Text>
+      ),
+    },
+    {
       key: 'client',
       header: 'Client',
-      stackOnPhone: true,
+      hideOnPhone: true,
       render: (row) => <Text size="sm">{row.clientName}</Text>,
     },
     {
@@ -86,6 +99,7 @@ export function ContractsTable({
       header: 'Status',
       width: 130,
       sortable: true,
+      phoneBadge: true,
       render: (row) => (
         <Badge color={CONTRACT_STATUS_COLORS[row.status]} variant="light">
           {CONTRACT_STATUS_LABELS[row.status]}
@@ -98,6 +112,7 @@ export function ContractsTable({
       width: 160,
       align: 'right',
       sortable: true,
+      hideOnPhone: true,
       render: (row) => (
         <Stack gap={0} align="flex-end">
           <Text size="sm" fw={500}>
