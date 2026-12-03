@@ -1,0 +1,35 @@
+/* On a phone the tile is the tap target, so its link stretches over the card and its words step aside. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .linked {
+    position: relative;
+  }
+
+  .action {
+    height: 0;
+  }
+
+  .action a {
+    position: static;
+    font-size: 0;
+    outline: none;
+  }
+
+  .action a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .action a:focus-visible::after {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: -2px;
+  }
+
+  .chevron {
+    position: absolute;
+    top: var(--mantine-spacing-sm);
+    right: var(--mantine-spacing-sm);
+    color: var(--mantine-color-dimmed);
+  }
+}

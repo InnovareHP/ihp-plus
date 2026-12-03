@@ -33,13 +33,13 @@ export function OrgChart({ chart }: { chart: OrgChartData }) {
             <Card
               key={department.teamId}
               component="section"
-              padding="lg"
+              p={{ base: 'md', sm: 'lg' }}
               aria-labelledby={headingId}
             >
               <Title order={2} size="h5" id={headingId}>
                 {department.name}
               </Title>
-              <Text size="xs" c="dimmed" mb="sm">
+              <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed" mb="sm">
                 {size} {size === 1 ? 'person' : 'people'}
               </Text>
 

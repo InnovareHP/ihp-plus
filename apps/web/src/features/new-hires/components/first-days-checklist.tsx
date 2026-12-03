@@ -54,7 +54,7 @@ export function FirstDaysChecklist({ initial }: { initial: NewHireChecklistView 
   const done = doneCountOf(view)
 
   return (
-    <Card padding="lg" component="section" aria-labelledby="first-days-heading">
+    <Card p={{ base: 'md', sm: 'lg' }} component="section" aria-labelledby="first-days-heading">
       <Stack gap="lg">
         <Stack gap="xs">
           <Group justify="space-between" wrap="wrap">
@@ -79,7 +79,11 @@ export function FirstDaysChecklist({ initial }: { initial: NewHireChecklistView 
             detail={profileDetail(view)}
           >
             {view.profile.done ? null : (
-              <LinkButton href={routes.settings} variant="light" w="fit-content">
+              <LinkButton
+                href={routes.settings}
+                variant="light"
+                w={{ base: '100%', sm: 'fit-content' }}
+              >
                 Open settings
               </LinkButton>
             )}
@@ -95,7 +99,11 @@ export function FirstDaysChecklist({ initial }: { initial: NewHireChecklistView 
               <RequiredReadingList documents={view.reading.documents} />
             ) : null}
             {view.reading.done ? null : (
-              <LinkButton href={routes.bluebook} variant="light" w="fit-content">
+              <LinkButton
+                href={routes.bluebook}
+                variant="light"
+                w={{ base: '100%', sm: 'fit-content' }}
+              >
                 Open the bluebook
               </LinkButton>
             )}

@@ -36,7 +36,7 @@ describe('AttentionGrid', () => {
       'href',
       '/clients?tab=contracts&status=sent',
     )
-    expect(screen.getByText('Open invoices Stripe could not collect.')).toBeInTheDocument()
+    expect(screen.getByText('Stripe could not collect.')).toBeInTheDocument()
     expect(screen.queryByText('Nothing is waiting on you right now.')).not.toBeInTheDocument()
   })
 
@@ -53,7 +53,7 @@ describe('AttentionGrid', () => {
     )
 
     expect(screen.getByText('Nothing is waiting on you right now.')).toBeInTheDocument()
-    expect(screen.getByText('Your approvals queue is clear.')).toBeInTheDocument()
+    expect(screen.getByText('Your queue is clear.')).toBeInTheDocument()
   })
 
   it('offers no card for work the person cannot do', () => {
@@ -68,8 +68,8 @@ describe('AttentionGrid', () => {
       />,
     )
 
-    expect(screen.getByText('Your open requests')).toBeInTheDocument()
-    expect(screen.queryByText('Waiting for your decision')).not.toBeInTheDocument()
+    expect(screen.getByText('Open requests')).toBeInTheDocument()
+    expect(screen.queryByText('To approve')).not.toBeInTheDocument()
     expect(screen.queryByText('Failed payments')).not.toBeInTheDocument()
   })
 

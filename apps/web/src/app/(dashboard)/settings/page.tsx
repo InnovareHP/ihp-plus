@@ -31,9 +31,10 @@ export default async function SettingsPage() {
         description="Keep how colleagues reach you up to date. Your legal name, role and department come from People & Culture."
       />
 
-      <Card padding="lg">
+      <Card p={{ base: 'md', sm: 'lg' }}>
         <Group gap="lg" align="center" wrap="nowrap">
-          <Avatar src={photoUrl} alt="" size={72} radius="md" color="brand">
+          {/* A phone shows the photo once, in the form below where it is changed. */}
+          <Avatar src={photoUrl} alt="" size={72} radius="md" color="brand" visibleFrom="sm">
             {initials(user.name)}
           </Avatar>
           <Stack gap={2}>
@@ -43,7 +44,7 @@ export default async function SettingsPage() {
             <Text size="xl" ff="monospace" fw={600}>
               {profile.ihpId ?? 'Not issued'}
             </Text>
-            <Text size="xs" c="dimmed">
+            <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
               This photo and ID are what your company ID card is printed from.
             </Text>
           </Stack>
@@ -51,7 +52,7 @@ export default async function SettingsPage() {
       </Card>
 
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md">
-        <Card component="section" padding="lg" aria-labelledby="contact-heading">
+        <Card component="section" p={{ base: 'md', sm: 'lg' }} aria-labelledby="contact-heading">
           <Title order={2} size="h5" mb="sm" id="contact-heading">
             Contact details
           </Title>
@@ -67,7 +68,7 @@ export default async function SettingsPage() {
         </Card>
 
         <Stack gap="md">
-          <Card component="section" padding="lg">
+          <Card component="section" p={{ base: 'md', sm: 'lg' }}>
             <Title order={2} size="h5" mb="sm">
               About you
             </Title>
@@ -78,7 +79,7 @@ export default async function SettingsPage() {
             </Stack>
           </Card>
 
-          <Card component="section" padding="lg">
+          <Card component="section" p={{ base: 'md', sm: 'lg' }}>
             <Title order={2} size="h5" mb="sm">
               Your role
             </Title>
@@ -89,7 +90,7 @@ export default async function SettingsPage() {
               <Row label="Employment status" value={text(profile.employmentStatus)} />
               <Row label="Start date" value={date(profile.startDate)} />
             </Stack>
-            <Text size="xs" c="dimmed" mt="sm">
+            <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed" mt="sm">
               Email People &amp; Culture to correct anything in this section.
             </Text>
           </Card>
@@ -110,12 +111,21 @@ function initials(name: string) {
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <Group gap="xs" align="baseline" wrap="wrap">
-      <Text component="dt" size="sm" c="dimmed" miw={150}>
+    // Label left, value right, the same as the dashboard's profile card.
+    <Group justify="space-between" align="baseline" wrap="nowrap" gap="md">
+      <Text component="dt" size="sm" c="dimmed" style={{ flexShrink: 0 }}>
         {label}
       </Text>
       {/* An email or a department name has no break point, so it may break anywhere at 320px. */}
-      <Text component="dd" size="sm" m={0} style={{ overflowWrap: 'anywhere' }} miw={0}>
+      <Text
+        component="dd"
+        fz={{ base: 'md', sm: 'sm' }}
+        fw={500}
+        ta="right"
+        m={0}
+        style={{ overflowWrap: 'anywhere' }}
+        miw={0}
+      >
         {value}
       </Text>
     </Group>
