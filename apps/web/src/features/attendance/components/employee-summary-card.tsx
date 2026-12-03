@@ -23,8 +23,13 @@ export function EmployeeSummaryCard({ summary, onOutput }: EmployeeSummaryCardPr
     <Card p={{ base: 'md', sm: 'lg' }} component="article" aria-labelledby={headingId}>
       <Stack gap="md">
         <Group justify="space-between" align="flex-start" wrap="wrap">
-          <Stack gap={0}>
-            <Title order={3} size="h5" id={headingId}>
+          <Stack gap={0} miw={0}>
+            <Title
+              order={3}
+              id={headingId}
+              fz={{ base: 'h4', sm: 'h5' }}
+              lh={{ base: 'h4', sm: 'h5' }}
+            >
               {summary.userName}
             </Title>
             {summary.jobTitle ? (
@@ -40,7 +45,7 @@ export function EmployeeSummaryCard({ summary, onOutput }: EmployeeSummaryCardPr
 
         <WorkedTime daysWorked={summary.daysWorked} hoursWorked={summary.hoursWorked} />
         {summary.paidDaysOff > 0 ? (
-          <Text size="xs" c="dimmed">
+          <Text fz={{ base: 'sm', sm: 'xs' }} c="dimmed">
             Days worked includes {summary.paidDaysOff} paid{' '}
             {summary.paidDaysOff === 1 ? 'day' : 'days'} off.
           </Text>

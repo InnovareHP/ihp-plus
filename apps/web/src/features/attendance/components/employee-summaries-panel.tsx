@@ -52,7 +52,9 @@ export function EmployeeSummariesPanel() {
         <Alert color="red" title="Could not load the summaries" role="alert">
           <Stack gap="sm" align="flex-start">
             <Text size="sm">{summaries.error.message}</Text>
-            <Button onClick={() => void summaries.refetch()}>Try again</Button>
+            <Button onClick={() => void summaries.refetch()} mih={{ base: 44, sm: 0 }}>
+              Try again
+            </Button>
           </Stack>
         </Alert>
       ) : shown.length === 0 ? (
@@ -66,7 +68,11 @@ export function EmployeeSummariesPanel() {
             }
             action={
               range.userId ? (
-                <Button variant="default" onClick={() => range.setRange({ userId: '' })}>
+                <Button
+                  variant="default"
+                  mih={{ base: 44, sm: 0 }}
+                  onClick={() => range.setRange({ userId: '' })}
+                >
                   Clear filter
                 </Button>
               ) : undefined
