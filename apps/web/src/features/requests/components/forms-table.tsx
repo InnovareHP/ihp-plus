@@ -35,6 +35,11 @@ import classes from './forms-table.module.css'
 
 const updated = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })
 
+function questionsLine(form: FormRow) {
+  const count = `${form.fields.length} ${form.fields.length === 1 ? 'question' : 'questions'}`
+  return `${count} · Updated ${updated.format(new Date(form.updatedAt))}`
+}
+
 const parseFormQuery = searchParamsParser(formQuerySchema, ['teamIds'])
 
 const STATUS_COLORS: Record<FormRow['status'], string> = {
@@ -43,15 +48,28 @@ const STATUS_COLORS: Record<FormRow['status'], string> = {
   archived: 'yellow',
 }
 
-const departmentsColumn: DataTableColumn<FormRow> = {
+/** Every department reads as one phrase, not a wall of badges. */
+function departmentsSummary(form: FormRow, teamCount: number) {
+  if (form.teams.length === 0) return 'No department yet'
+  if (teamCount > 1 && form.teams.length >= teamCount) return 'All departments'
+  const names = form.teams.map((team) => team.name)
+  if (names.length <= 2) return names.join(', ')
+  return `${names.slice(0, 2).join(', ')} +${names.length - 2} more`
+}
+
+const departmentsColumn = (teamCount: number): DataTableColumn<FormRow> => ({
   key: 'departments',
   header: 'Departments',
-  stackOnPhone: true,
+  hideOnPhone: true,
   render: (form) =>
     form.teams.length === 0 ? (
       <Text size="sm" c="dimmed">
         None yet
       </Text>
+    ) : teamCount > 1 && form.teams.length >= teamCount ? (
+      <Badge variant="light" size="sm">
+        All departments
+      </Badge>
     ) : (
       <Group gap={4} wrap="wrap">
         {form.teams.map((team) => (
@@ -61,7 +79,7 @@ const departmentsColumn: DataTableColumn<FormRow> = {
         ))}
       </Group>
     ),
-}
+})
 
 interface KindCopy {
   newRoute: string
@@ -152,6 +170,8 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
         },
       ]
 
+  const teamCount = teams.data?.length ?? 0
+
   const isFiltered =
     query.search.length > 0 ||
     Boolean(query.status) ||
@@ -171,14 +191,14 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
               {form.name}
             </Link>
           </Text>
-          <Text size="xs" c="dimmed">
-            {form.fields.length} {form.fields.length === 1 ? 'question' : 'questions'} · updated{' '}
-            {updated.format(new Date(form.updatedAt))}
+          {/* A phone repeats this in the summary, clear of the badge and menu beside the name. */}
+          <Text size="xs" c="dimmed" visibleFrom="sm">
+            {questionsLine(form)}
           </Text>
         </Stack>
       ),
     },
-    ...(isRequest ? [departmentsColumn] : []),
+    ...(isRequest ? [departmentsColumn(teamCount)] : []),
     {
       key: 'status',
       header: 'Status',
@@ -194,13 +214,20 @@ export function FormsTable({ kind = 'request' }: FormsTableProps) {
       key: 'usage',
       header: copy.usage,
       phoneOnly: true,
-      render: (form) => (
-        <Text size="sm">
-          {form.submissionCount === 0
+      render: (form) => {
+        const usage =
+          form.submissionCount === 0
             ? `No ${copy.usage.toLowerCase()} yet`
-            : `${form.submissionCount} ${form.submissionCount === 1 ? copy.usageOne : copy.usage.toLowerCase()}`}
-        </Text>
-      ),
+            : `${form.submissionCount} ${form.submissionCount === 1 ? copy.usageOne : copy.usage.toLowerCase()}`
+        return (
+          <Stack gap={2}>
+            <Text size="sm">{questionsLine(form)}</Text>
+            <Text size="sm" c="dimmed">
+              {isRequest ? `${departmentsSummary(form, teamCount)} · ${usage}` : usage}
+            </Text>
+          </Stack>
+        )
+      },
     },
     {
       key: 'submissions',

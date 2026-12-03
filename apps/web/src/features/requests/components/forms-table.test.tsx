@@ -75,4 +75,35 @@ describe('FormsTable', () => {
     ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('names the departments a request form reaches in one line, not a badge each', async () => {
+    const teams = ['Care Management', 'Finance', 'Executive', 'Member Services'].map(
+      (name, index) => ({ id: `team-${index}`, name, memberCount: 3, createdAt: '2026-01-01' }),
+    )
+    organization.listTeams.mockResolvedValue({ ok: true, data: teams })
+    const request = { ...FORM, kind: 'request' as const, fields: [], submissionCount: 0 }
+    rpc.listForms.mockResolvedValue(
+      pageOf([
+        { ...request, name: 'Equipment request', teams },
+        { ...request, id: 'form-2', name: 'Expense reimbursement', teams: teams.slice(0, 3) },
+        { ...request, id: 'form-3', name: 'Badge request', teams: [] },
+      ]),
+    )
+    render(<FormsTable kind="request" />)
+
+    const equipment = await screen.findByRole('row', { name: /Equipment request/ })
+    expect(
+      await within(equipment).findByText('All departments · No requests yet'),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Expense reimbursement/ })).getByText(
+        'Care Management, Finance +1 more · No requests yet',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('row', { name: /Badge request/ })).getByText(
+        'No department yet · No requests yet',
+      ),
+    ).toBeInTheDocument()
+  })
 })

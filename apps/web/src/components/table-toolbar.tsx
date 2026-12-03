@@ -127,15 +127,18 @@ export function TableToolbar<TQuery extends Record<string, unknown>>({
               {chip.label}
             </Button>
           ))}
-          <Button
-            variant="subtle"
-            size="compact-sm"
-            flex="none"
-            className={touch.target}
-            onClick={clearFilters}
-          >
-            Clear all
-          </Button>
+          {/* One chip already clears itself, so a second way to do the same is clutter. */}
+          {chips.length > 1 ? (
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              flex="none"
+              className={touch.target}
+              onClick={clearFilters}
+            >
+              Clear all
+            </Button>
+          ) : null}
         </Box>
       ) : null}
 

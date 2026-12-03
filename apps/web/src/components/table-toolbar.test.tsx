@@ -184,9 +184,16 @@ describe('TableToolbar', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
   })
 
+  it('leaves a single chip to clear itself', () => {
+    renderToolbar({ ...EMPTY, status: 'active' })
+
+    expect(screen.getByRole('button', { name: /Remove the .* filter/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
+  })
+
   it('clears everything at once', async () => {
     const person = user()
-    renderToolbar({ ...EMPTY, status: 'active' })
+    renderToolbar({ ...EMPTY, status: 'active', teamIds: ['team-1'] })
 
     await person.click(screen.getByRole('button', { name: 'Clear all' }))
 
