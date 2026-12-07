@@ -174,6 +174,13 @@ describe('loadContractsPage', () => {
 
     expect(await codeOf(() => listContracts({}))).toBe(Code.FailedPrecondition)
   })
+
+  it('refuses an ordinary member, since contracts sit on the admin-only clients page', async () => {
+    signedInAs({ organizationRole: 'member', portalRole: 'user' })
+
+    expect(await codeOf(() => listContracts({}))).toBe(Code.PermissionDenied)
+    expect(prisma.contract.findMany).not.toHaveBeenCalled()
+  })
 })
 
 describe('createContract', () => {

@@ -34,9 +34,9 @@ function hrefsIn(access: typeof NOBODY, sectionId: string) {
 
 describe('navigation', () => {
   it('offers the calendar to everyone under the time clock', () => {
-    expect(
-      itemIn(NOBODY, 'workspace', 'Time clock')?.children?.map((child) => child.href),
-    ).toContain(routes.attendanceCalendar)
+    expect(itemIn(NOBODY, 'work', 'Time clock')?.children?.map((child) => child.href)).toContain(
+      routes.attendanceCalendar,
+    )
   })
 
   it('hides the admin section from someone who cannot manage the organization', () => {
@@ -48,31 +48,51 @@ describe('navigation', () => {
     ])
   })
 
-  it('keeps the everyday pages one click away', () => {
+  it('gives an ordinary member eight rows across two sections', () => {
     expect(hrefsIn(NOBODY, 'workspace')).toEqual([
       routes.dashboard,
       routes.bulletin,
       routes.directory,
-      routes.clients,
+      routes.bluebook,
+    ])
+    expect(hrefsIn(NOBODY, 'work')).toEqual([
       routes.tasks,
       routes.attendance,
-      routes.bluebook,
-      routes.letterhead,
-      routes.library,
+      routes.requests,
+      routes.evaluations,
     ])
   })
 
-  it('shows website checks to the IT department and admins, and to nobody else', () => {
-    expect(hrefsIn(NOBODY, 'workspace')).not.toContain(routes.websites)
-    expect(hrefsIn(HR, 'workspace')).not.toContain(routes.websites)
-    expect(hrefsIn(IT, 'workspace')).toContain(routes.websites)
-    expect(hrefsIn(ADMIN, 'workspace')).toContain(routes.websites)
+  it('files the bluebook, the library and the letterhead under one Documents row', () => {
+    expect(itemIn(NOBODY, 'workspace', 'Documents')?.children?.map((child) => child.href)).toEqual([
+      routes.bluebook,
+      routes.library,
+      routes.letterhead,
+    ])
   })
 
-  it('shows security emails to the IT department and admins, and to nobody else', () => {
-    expect(hrefsIn(HR, 'workspace')).not.toContain(routes.securityDigest)
-    expect(hrefsIn(IT, 'workspace')).toContain(routes.securityDigest)
-    expect(hrefsIn(ADMIN, 'workspace')).toContain(routes.securityDigest)
+  it('shows the IT group to the IT department and admins, and to nobody else', () => {
+    expect(itemIn(NOBODY, 'workspace', 'IT')).toBeUndefined()
+    expect(itemIn(HR, 'workspace', 'IT')).toBeUndefined()
+    for (const access of [IT, ADMIN]) {
+      expect(itemIn(access, 'workspace', 'IT')?.children?.map((child) => child.href)).toEqual([
+        routes.websites,
+        routes.securityDigest,
+      ])
+    }
+  })
+
+  it('keeps clients and the shop away from everyone but admins', () => {
+    const everyHref = (access: typeof NOBODY) =>
+      visibleSections(access).flatMap((section) =>
+        section.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)]),
+      )
+
+    for (const access of [NOBODY, APPROVER, HR, IT]) {
+      expect(everyHref(access)).not.toContain(routes.clients)
+      expect(everyHref(access)).not.toContain(routes.shop)
+    }
+    expect(everyHref(ADMIN)).toEqual(expect.arrayContaining([routes.clients, routes.shop]))
   })
 
   it('shows hiring under Admin to owners, admins and HR, and to nobody else', () => {
@@ -91,6 +111,7 @@ describe('navigation', () => {
     expect(hrefsIn(HR, 'admin')).toEqual([routes.hiring])
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
       routes.hiring,
+      routes.clients,
       routes.organization,
       routes.drafts,
       routes.shop,
@@ -125,11 +146,12 @@ describe('navigation', () => {
     ])
   })
 
-  it('shows a manager hiring, the organization page, contracts, the shop and folder access', () => {
+  it('shows a manager hiring, clients, the organization page, contracts, the shop and folder access', () => {
     // Overview, members, departments, invitations and approvers are tabs on one page, so they
     // are one link; folder access is a page of its own and earns the second.
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
       routes.hiring,
+      routes.clients,
       routes.organization,
       routes.drafts,
       routes.shop,
@@ -168,10 +190,15 @@ describe('navigation', () => {
       { label: 'Evaluations', href: routes.evaluations },
       { label: 'Assigned' },
     ])
+    expect(breadcrumbsFor(routes.letterhead)).toEqual([
+      { label: 'Documents', href: routes.bluebook },
+      { label: 'Letterhead' },
+    ])
   })
 
   it('leaves landing pages and ungrouped pages without breadcrumbs', () => {
     expect(breadcrumbsFor(routes.dashboard)).toEqual([])
+    expect(breadcrumbsFor(routes.bluebook)).toEqual([])
     expect(breadcrumbsFor(routes.clients)).toEqual([])
     expect(breadcrumbsFor(routes.organization)).toEqual([])
     expect(breadcrumbsFor(routes.requests)).toEqual([])

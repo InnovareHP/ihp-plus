@@ -30,7 +30,7 @@ describe('pageEntries', () => {
   })
 
   it('lists the tabs of a page the person can open', () => {
-    const contracts = entriesFor(MEMBER).find((entry) => entry.label === 'Contracts')
+    const contracts = entriesFor(ADMIN).find((entry) => entry.label === 'Contracts')
 
     expect(contracts).toMatchObject({ area: 'Clients', href: `${routes.clients}?tab=contracts` })
   })
@@ -42,6 +42,7 @@ describe('pageEntries', () => {
     expect(hrefs).not.toContain(`${routes.organization}?tab=members`)
     expect(hrefs).not.toContain(`${routes.attendanceTeam}?tab=shifts`)
     expect(hrefs).not.toContain(routes.hiring)
+    expect(hrefs).not.toContain(`${routes.clients}?tab=contracts`)
   })
 
   it('offers the admin pages to an admin', () => {

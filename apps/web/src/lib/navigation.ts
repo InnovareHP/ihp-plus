@@ -2,21 +2,18 @@ import {
   IconAddressBook,
   IconClipboardCheck,
   IconUsers,
-  IconBook2,
   IconBriefcase,
   IconBuilding,
   IconClipboardList,
   IconClockHour4,
-  IconFileCertificate,
+  IconDeviceDesktop,
   IconFileText,
   IconFolderOpen,
   IconFolders,
   IconLayoutDashboard,
   IconListCheck,
   IconSpeakerphone,
-  IconShieldLock,
   IconShoppingBag,
-  IconWorldCheck,
   type Icon,
 } from '@tabler/icons-react'
 import { routes } from './routes'
@@ -87,11 +84,55 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         icon: IconUsers,
       },
       {
-        href: routes.clients,
-        label: 'Clients',
-        description: 'Accounts and follow-ups',
-        icon: IconAddressBook,
+        href: routes.bluebook,
+        label: 'Documents',
+        description: 'Policies, the SharePoint library and the letterhead',
+        icon: IconFolderOpen,
+        children: [
+          {
+            href: routes.bluebook,
+            label: 'Bluebook',
+            description: 'Policies and forms',
+          },
+          {
+            href: routes.library,
+            label: 'Internal library',
+            description: 'Every document the company keeps in SharePoint',
+          },
+          {
+            href: routes.letterhead,
+            label: 'Letterhead',
+            description: 'Put the letterhead on a PDF or Word file',
+          },
+        ],
       },
+      {
+        href: routes.websites,
+        label: 'IT',
+        description: 'Client website checks and the weekly security emails',
+        icon: IconDeviceDesktop,
+        itOnly: true,
+        children: [
+          {
+            href: routes.websites,
+            label: 'Websites',
+            description: 'Daily checks of client websites, and their traffic for admins',
+            itOnly: true,
+          },
+          {
+            href: routes.securityDigest,
+            label: 'Security emails',
+            description: 'Weekly AI-written security tips, reviewed by IT',
+            itOnly: true,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'work',
+    label: 'My work',
+    items: [
       {
         href: routes.tasks,
         label: 'Tasks',
@@ -127,44 +168,6 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           },
         ],
       },
-      {
-        href: routes.bluebook,
-        label: 'Bluebook',
-        description: 'Policies and forms',
-        icon: IconBook2,
-      },
-      {
-        href: routes.letterhead,
-        label: 'Letterhead',
-        description: 'Put the letterhead on a PDF or Word file',
-        icon: IconFileCertificate,
-      },
-      {
-        href: routes.library,
-        label: 'Internal library',
-        description: 'Every document the company keeps in SharePoint',
-        icon: IconFolderOpen,
-      },
-      {
-        href: routes.websites,
-        label: 'Websites',
-        description: 'Daily checks of client websites, and their traffic for admins',
-        icon: IconWorldCheck,
-        itOnly: true,
-      },
-      {
-        href: routes.securityDigest,
-        label: 'Security emails',
-        description: 'Weekly AI-written security tips, reviewed by IT',
-        icon: IconShieldLock,
-        itOnly: true,
-      },
-    ],
-  },
-  {
-    id: 'work',
-    label: 'Work',
-    items: [
       {
         href: routes.requests,
         label: 'Requests',
@@ -267,6 +270,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
             hiringOnly: true,
           },
         ],
+      },
+      {
+        href: routes.clients,
+        label: 'Clients',
+        description: 'Accounts and follow-ups',
+        icon: IconAddressBook,
+        manageOnly: true,
       },
       {
         href: routes.organization,

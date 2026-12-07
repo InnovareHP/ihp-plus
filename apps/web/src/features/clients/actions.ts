@@ -3,7 +3,7 @@
 import { db } from '@ihp/db'
 import type { Client, Prisma } from '@ihp/db'
 import { listManyFor } from '@/features/lookups/service'
-import { membershipOf, requireOnboarded } from '@/lib/auth-guard'
+import { canManageOrganization, membershipOf, requireOnboarded } from '@/lib/auth-guard'
 import { pageInfoOf, skipTake, type SortDirection } from '@/lib/pagination'
 import { notifyOwnerAssigned } from './notifications'
 import {
@@ -29,15 +29,17 @@ export type ClientsResult = ({ ok: true } & ClientsPage) | { ok: false; message:
 const NO_ORGANIZATION = 'Your account is not part of an organization yet.'
 const INVALID = 'Check the highlighted fields and try again.'
 const GONE = 'That client no longer exists.'
+const NOT_MANAGER = 'Only admins can open clients.'
 
-// Clients belong to the organization, so every onboarded member reads and edits them; the
-// organization roles gate the company screens, not this one.
+// Clients are an admin screen, so the actions refuse anyone the page itself would hide from.
 async function requireOrganization() {
   const { user, profile } = await requireOnboarded()
+  const membership = membershipOf(profile)
+  if (!canManageOrganization(membership)) throw new Error(NOT_MANAGER)
   return {
     userId: user.id,
     userName: profile.preferredName ?? user.name,
-    organizationId: membershipOf(profile).organizationId,
+    organizationId: membership.organizationId,
   }
 }
 
