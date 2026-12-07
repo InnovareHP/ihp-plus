@@ -1,7 +1,6 @@
 'use client'
 
-import { Tabs } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
+import { Tabs, Text } from '@mantine/core'
 import { useState } from 'react'
 import { areaFor, type NavSection } from '@/lib/navigation'
 import { NavPanel } from './nav-panel'
@@ -10,6 +9,9 @@ import { NavRail, type NavRailUser } from './nav-rail'
 import classes from './primary-nav.module.css'
 
 export interface PrimaryNavProps {
+  /** The phone drawer lists every area at once instead of showing the rail. */
+  isPhone: boolean
+  organizationName: string
   sections: readonly NavSection[]
   pathname: string
   user: NavRailUser
@@ -20,6 +22,8 @@ export interface PrimaryNavProps {
 }
 
 export function PrimaryNav({
+  isPhone,
+  organizationName,
   sections,
   pathname,
   user,
@@ -30,8 +34,6 @@ export function PrimaryNav({
   // The panel follows the page; an area picked on the rail holds only until the page changes.
   const [picked, setPicked] = useState<{ pathname: string; area: string } | null>(null)
   const area = picked?.pathname === pathname ? picked.area : areaFor(pathname, sections)
-  // Just under Mantine's sm breakpoint, so the list takes over exactly where the drawer does.
-  const isPhone = useMediaQuery('(max-width: 47.99em)')
 
   if (isPhone) {
     return (
@@ -57,19 +59,22 @@ export function PrimaryNav({
         tab: classes.tab,
         tabSection: classes.tabSection,
         tabLabel: classes.tabLabel,
-        panel: classes.panel,
+        panel: classes.panelBody,
       }}
     >
       <NavRail sections={sections} pathname={pathname} user={user} onNavigate={onNavigate} />
-      {sections.map((section) => (
-        <Tabs.Panel
-          key={section.id}
-          value={section.id}
-          data-collapsed={panelShown ? undefined : true}
-        >
-          <NavPanel section={section} pathname={pathname} onNavigate={onNavigate} />
-        </Tabs.Panel>
-      ))}
+      <div className={classes.panel} data-collapsed={panelShown ? undefined : true}>
+        <div className={classes.panelHeader}>
+          <Text size="sm" fw={700} truncate>
+            {organizationName}
+          </Text>
+        </div>
+        {sections.map((section) => (
+          <Tabs.Panel key={section.id} value={section.id}>
+            <NavPanel section={section} pathname={pathname} onNavigate={onNavigate} />
+          </Tabs.Panel>
+        ))}
+      </div>
     </Tabs>
   )
 }

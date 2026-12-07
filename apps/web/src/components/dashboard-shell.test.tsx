@@ -174,7 +174,7 @@ describe('DashboardShell sidebar controls', () => {
       'aria-expanded',
       'false',
     )
-    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).not.toBeNull()
     expect(screen.getByRole('tab', { name: 'Home' })).toBeInTheDocument()
   })
 
@@ -186,7 +186,7 @@ describe('DashboardShell sidebar controls', () => {
     await user.click(screen.getByRole('tab', { name: 'My work' }))
 
     expect(screen.getByRole('button', { name: 'Hide navigation' })).toBeInTheDocument()
-    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('data-collapsed')
+    expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).toBeNull()
   })
 })
 

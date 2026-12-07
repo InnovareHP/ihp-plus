@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { render, screen, userEvent, within } from '@/test/render'
 import { visibleSections, type NavAccess } from '@/lib/navigation'
@@ -18,10 +18,14 @@ const ADMIN: NavAccess = {
   canViewWebsites: true,
 }
 
-function renderNav(options: { access?: NavAccess; pathname?: string; panelShown?: boolean } = {}) {
+function renderNav(
+  options: { access?: NavAccess; pathname?: string; panelShown?: boolean; isPhone?: boolean } = {},
+) {
   const onShowPanel = vi.fn()
   const result = render(
     <PrimaryNav
+      isPhone={options.isPhone ?? false}
+      organizationName="IHP+ Global"
       sections={visibleSections(options.access ?? ADMIN)}
       pathname={options.pathname ?? routes.dashboard}
       user={{ name: 'Dana Reyes' }}
@@ -109,7 +113,23 @@ describe('PrimaryNav rail', () => {
   it('marks the panel folded so a wide screen shows the rail alone', () => {
     renderNav({ panelShown: false })
 
-    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).not.toBeNull()
+  })
+
+  it('puts the logo on the rail and the organization atop the panel', () => {
+    renderNav()
+
+    expect(screen.getByRole('link', { name: 'IHP+' })).toHaveAttribute('href', routes.dashboard)
+    expect(screen.getByText('IHP+ Global')).toBeInTheDocument()
+  })
+
+  it('tints the calendar shortcut on its page without a second pill', () => {
+    renderNav({ pathname: routes.attendanceCalendar })
+
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Shortcuts' }))
+    const calendar = shortcuts.getByRole('link', { name: 'Calendar' })
+    expect(calendar).toHaveAttribute('data-current', 'true')
+    expect(calendar).not.toHaveAttribute('data-active')
   })
 
   it('has no axe violations', async () => {
@@ -120,23 +140,8 @@ describe('PrimaryNav rail', () => {
 })
 
 describe('PrimaryNav on a phone', () => {
-  const matchMedia = vi.mocked(window.matchMedia)
-  const original = matchMedia.getMockImplementation()
-
-  afterEach(() => {
-    if (original) matchMedia.mockImplementation(original)
-  })
-
-  function onPhone() {
-    matchMedia.mockImplementation((query: string) => ({
-      ...(original?.(query) as MediaQueryList),
-      matches: query.includes('47.99em'),
-    }))
-  }
-
   it('lists every area at once instead of a rail', () => {
-    onPhone()
-    renderNav({ access: MEMBER, pathname: routes.tasks })
+    renderNav({ isPhone: true, access: MEMBER, pathname: routes.tasks })
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Workspace' })).toBeInTheDocument()
@@ -147,8 +152,7 @@ describe('PrimaryNav on a phone', () => {
   })
 
   it('leads with the profile and the calendar', () => {
-    onPhone()
-    renderNav({ access: MEMBER })
+    renderNav({ isPhone: true, access: MEMBER })
 
     expect(screen.getByRole('link', { name: /Dana Reyes/ })).toHaveAttribute(
       'href',
@@ -161,8 +165,7 @@ describe('PrimaryNav on a phone', () => {
   })
 
   it('has no axe violations', async () => {
-    onPhone()
-    const { container } = renderNav()
+    const { container } = renderNav({ isPhone: true })
 
     expect(await axe(container)).toHaveNoViolations()
   })

@@ -1,7 +1,7 @@
 'use client'
 
-import { ActionIcon, AppShell, Box, Burger, Divider, Group, Menu, Stack, Text } from '@mantine/core'
-import { useDisclosure, useHotkeys } from '@mantine/hooks'
+import { ActionIcon, AppShell, Box, Burger, Group, Menu, Stack, Text } from '@mantine/core'
+import { useDisclosure, useHotkeys, useMediaQuery } from '@mantine/hooks'
 import { IconLogout, IconSettings } from '@tabler/icons-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -51,6 +51,8 @@ export function DashboardShell({
   const [navOpened, { toggle: toggleNav, close: closeNav }] = useDisclosure(false)
   // Wide screens fold the panel away and keep the rail, so areas stay one click off.
   const [sidebarShown, { toggle: toggleSidebar, open: showSidebar }] = useDisclosure(true)
+  // Just under Mantine's sm breakpoint, so the phone layout takes over exactly where the drawer does.
+  const isPhone = useMediaQuery('(max-width: 47.99em)')
   const pathname = usePathname()
   const signOut = useSignOut()
   const stopImpersonating = useStopImpersonating()
@@ -66,6 +68,9 @@ export function DashboardShell({
   return (
     <AppShell
       padding={0}
+      // Beside the page the sidebar runs full height with the header over the content only;
+      // a phone keeps the header on top so the drawer's close button stays reachable.
+      layout={isPhone ? 'default' : 'alt'}
       header={{ height: 60 }}
       navbar={{
         // Rail plus panel; at 768 px a 300 px sidebar took 40% of the screen.
@@ -95,11 +100,8 @@ export function DashboardShell({
               aria-expanded={sidebarShown}
               aria-controls="primary-navigation"
             />
-            <AppLogo height={28} />
-            <Divider orientation="vertical" my="sm" visibleFrom="md" />
-            <Text size="sm" c="dimmed" truncate visibleFrom="md">
-              {organization.name}
-            </Text>
+            {/* Wider screens carry the logo on the rail and the organization atop the panel. */}
+            {isPhone ? <AppLogo height={28} /> : null}
           </Group>
 
           <Group gap="xs" wrap="nowrap">
@@ -172,6 +174,8 @@ export function DashboardShell({
 
       <AppShell.Navbar id="primary-navigation" aria-label="Primary">
         <PrimaryNav
+          isPhone={isPhone}
+          organizationName={organization.name}
           sections={sections}
           pathname={pathname}
           user={user}

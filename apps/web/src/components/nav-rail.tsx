@@ -5,6 +5,7 @@ import { IconCalendar } from '@tabler/icons-react'
 import Link from 'next/link'
 import { isNavItemActive, type NavSection } from '@/lib/navigation'
 import { routes } from '@/lib/routes'
+import { AppLogo } from './app-logo'
 import classes from './primary-nav.module.css'
 import { UserAvatar } from './user-avatar'
 
@@ -26,25 +27,31 @@ export function NavRail({ sections, pathname, user, onNavigate }: NavRailProps) 
 
   return (
     <div className={classes.rail}>
-      <Tabs.List aria-label="Areas">
-        {sections.map((section) => (
-          <Tabs.Tab
-            key={section.id}
-            value={section.id}
-            title={section.label}
-            leftSection={<section.icon size={20} stroke={1.6} aria-hidden />}
-          >
-            {section.railLabel}
-          </Tabs.Tab>
-        ))}
-      </Tabs.List>
+      <div>
+        <Link href={routes.dashboard} className={classes.brand} onClick={onNavigate}>
+          <AppLogo height={28} />
+        </Link>
+        <Tabs.List aria-label="Areas">
+          {sections.map((section) => (
+            <Tabs.Tab
+              key={section.id}
+              value={section.id}
+              title={section.label}
+              leftSection={<section.icon size={20} stroke={1.6} aria-hidden />}
+            >
+              {section.railLabel}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+      </div>
 
       <nav aria-label="Shortcuts" className={classes.shortcuts}>
         <UnstyledButton
           component={Link}
           href={routes.attendanceCalendar}
           className={classes.tab}
-          data-active={onCalendar || undefined}
+          // Not data-active: the area tab already holds the pill, so a shortcut only tints its icon.
+          data-current={onCalendar || undefined}
           aria-current={onCalendar ? 'page' : undefined}
           onClick={onNavigate}
         >
