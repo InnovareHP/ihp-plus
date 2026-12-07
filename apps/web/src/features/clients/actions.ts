@@ -5,6 +5,7 @@ import type { Client, Prisma } from '@ihp/db'
 import { listManyFor } from '@/features/lookups/service'
 import { canManageOrganization, membershipOf, requireOnboarded } from '@/lib/auth-guard'
 import { pageInfoOf, skipTake, type SortDirection } from '@/lib/pagination'
+import { PORTAL_ADMIN_ROLES } from '@/lib/portal-access'
 import { notifyOwnerAssigned } from './notifications'
 import {
   CLIENT_LOOKUP_KINDS,
@@ -30,6 +31,7 @@ const NO_ORGANIZATION = 'Your account is not part of an organization yet.'
 const INVALID = 'Check the highlighted fields and try again.'
 const GONE = 'That client no longer exists.'
 const NOT_MANAGER = 'Only admins can open clients.'
+const OWNER_NOT_ADMIN = 'Only an admin can own a client.'
 
 // Clients are an admin screen, so the actions refuse anyone the page itself would hide from.
 async function requireOrganization() {
@@ -41,6 +43,18 @@ async function requireOrganization() {
     userName: profile.preferredName ?? user.name,
     organizationId: membership.organizationId,
   }
+}
+
+// The members who can open clients, mirroring canManageOrganization, so an owner can reach theirs.
+function adminMembersOf(organizationId: string): Prisma.MemberWhereInput {
+  return {
+    organizationId,
+    OR: [{ role: { in: ['owner', 'admin'] } }, { user: { role: { in: [...PORTAL_ADMIN_ROLES] } } }],
+  }
+}
+
+async function isAdminMember(organizationId: string, userId: string) {
+  return (await db.member.count({ where: { ...adminMembersOf(organizationId), userId } })) > 0
 }
 
 const SEARCH_FIELDS = ['name', 'contactName', 'email', 'phone', 'city'] as const
@@ -185,7 +199,7 @@ export async function listClientFilterOptions(): Promise<Result<ClientFilterOpti
 
   const [members, lookups] = await Promise.all([
     db.member.findMany({
-      where: { organizationId },
+      where: adminMembersOf(organizationId),
       orderBy: { user: { name: 'asc' } },
       select: { user: { select: { id: true, name: true } } },
     }),
@@ -204,6 +218,11 @@ export async function createClient(input: unknown): Promise<Result<ClientRow>> {
 
   const parsed = createClientSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: INVALID }
+
+  const ownerId = nullable(parsed.data.ownerId)
+  if (ownerId && !(await isAdminMember(organizationId, ownerId))) {
+    return { ok: false, message: OWNER_NOT_ADMIN }
+  }
 
   const client = await db.client.create({
     data: { ...dataOf(parsed.data), organizationId, createdById: userId },
@@ -237,6 +256,11 @@ export async function updateClient(input: unknown): Promise<Result<ClientRow>> {
     where: { id, organizationId },
     select: { ownerId: true },
   })
+  // An owner kept from before this rule stays; only a new owner has to be an admin.
+  const ownerId = nullable(values.ownerId)
+  if (ownerId && ownerId !== before?.ownerId && !(await isAdminMember(organizationId, ownerId))) {
+    return { ok: false, message: OWNER_NOT_ADMIN }
+  }
   const changed = await db.client.updateMany({
     where: { id, organizationId },
     data: dataOf(values),
