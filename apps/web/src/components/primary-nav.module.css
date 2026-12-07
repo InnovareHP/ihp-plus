@@ -1,0 +1,128 @@
+.root {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The rail scrolls on its own so a short landscape phone still reaches the shortcuts. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  flex-shrink: 0;
+  width: 64px;
+  padding: var(--mantine-spacing-xs) 6px;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--app-shell-border-color);
+}
+
+@media (min-width: $mantine-breakpoint-lg) {
+  .rail {
+    width: 72px;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shortcuts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Icon over label, so every area is named on screen rather than only on hover. */
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 2px;
+  border-radius: var(--mantine-radius-md);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+  cursor: pointer;
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.tabSection {
+  margin: 0;
+}
+
+.tabLabel {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* The same tinted pill as the page rows, so the current area never rests on colour alone. */
+.tab[data-active] {
+  color: var(--mantine-color-brand-7);
+  background-color: color-mix(in srgb, var(--mantine-color-brand-6) 14%, var(--mantine-color-body));
+
+  @mixin dark {
+    color: var(--mantine-color-brand-2);
+    background-color: color-mix(
+      in srgb,
+      var(--mantine-color-brand-4) 20%,
+      var(--mantine-color-body)
+    );
+  }
+
+  & .tabLabel {
+    font-weight: 700;
+  }
+}
+
+.profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* A gap in the body colour, then the brand ring, matching the header photo. */
+.avatar {
+  box-shadow:
+    0 0 0 2px var(--mantine-color-body),
+    0 0 0 4px var(--mantine-primary-color-filled);
+}
+
+.panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--mantine-spacing-sm);
+}
+
+/* Folding only applies beside the page; the phone drawer always shows the panel. */
+@media (min-width: $mantine-breakpoint-sm) {
+  .panel[data-collapsed] {
+    display: none;
+  }
+}

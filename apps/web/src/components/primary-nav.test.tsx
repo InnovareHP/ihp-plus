@@ -1,0 +1,120 @@
+import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { render, screen, userEvent, within } from '@/test/render'
+import { visibleSections, type NavAccess } from '@/lib/navigation'
+import { routes } from '@/lib/routes'
+import { PrimaryNav } from './primary-nav'
+
+const MEMBER: NavAccess = {
+  canManageOrganization: false,
+  canApproveRequests: false,
+  canManageHiring: false,
+  canViewWebsites: false,
+}
+const ADMIN: NavAccess = {
+  canManageOrganization: true,
+  canApproveRequests: true,
+  canManageHiring: true,
+  canViewWebsites: true,
+}
+
+function renderNav(options: { access?: NavAccess; pathname?: string; panelShown?: boolean } = {}) {
+  const onShowPanel = vi.fn()
+  const result = render(
+    <PrimaryNav
+      sections={visibleSections(options.access ?? ADMIN)}
+      pathname={options.pathname ?? routes.dashboard}
+      user={{ name: 'Dana Reyes' }}
+      panelShown={options.panelShown ?? true}
+      onShowPanel={onShowPanel}
+      onNavigate={vi.fn()}
+    />,
+  )
+  return { ...result, onShowPanel }
+}
+
+function railAreas() {
+  return within(screen.getByRole('tablist', { name: 'Areas' }))
+    .getAllByRole('tab')
+    .map((tab) => tab.textContent)
+}
+
+describe('PrimaryNav rail', () => {
+  it('shows a member only the areas they have pages in', () => {
+    renderNav({ access: MEMBER })
+
+    expect(railAreas()).toEqual(['Home', 'My work'])
+  })
+
+  it('gives HR the Admin area, holding hiring alone', async () => {
+    const user = userEvent.setup()
+    renderNav({ access: { ...MEMBER, canManageHiring: true } })
+
+    expect(railAreas()).toEqual(['Home', 'My work', 'Admin'])
+    await user.click(screen.getByRole('tab', { name: 'Admin' }))
+    expect(screen.getByRole('button', { name: /^Hiring/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Organization' })).not.toBeInTheDocument()
+  })
+
+  it('shows an admin every area', () => {
+    renderNav()
+
+    expect(railAreas()).toEqual(['Home', 'My work', 'IT', 'Admin'])
+  })
+
+  it('opens on the area holding the current page', () => {
+    renderNav({ pathname: routes.securityDigest })
+
+    expect(screen.getByRole('tab', { name: 'IT' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('link', { name: 'Security emails' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('switches the panel to a picked area without leaving the page', async () => {
+    const user = userEvent.setup()
+    const { onShowPanel } = renderNav()
+
+    await user.click(screen.getByRole('tab', { name: 'My work' }))
+
+    expect(screen.getByRole('link', { name: 'Tasks' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
+    expect(onShowPanel).toHaveBeenCalled()
+  })
+
+  it('moves between areas with the arrow keys', async () => {
+    const user = userEvent.setup()
+    renderNav()
+
+    screen.getByRole('tab', { name: 'Home' }).focus()
+    await user.keyboard('{ArrowDown}')
+
+    expect(screen.getByRole('tab', { name: 'My work' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('keeps the calendar and the profile one tap away for everyone', () => {
+    renderNav({ access: MEMBER, pathname: routes.attendanceCalendar })
+
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Shortcuts' }))
+    expect(shortcuts.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(
+      shortcuts.getByRole('link', { name: 'Profile and settings for Dana Reyes' }),
+    ).toHaveAttribute('href', routes.settings)
+  })
+
+  it('marks the panel folded so a wide screen shows the rail alone', () => {
+    renderNav({ panelShown: false })
+
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-collapsed', 'true')
+  })
+
+  it('has no axe violations', async () => {
+    const { container } = renderNav()
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
