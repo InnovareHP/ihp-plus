@@ -45,6 +45,18 @@ describe('navigation', () => {
     )
   })
 
+  it('keeps the calendar as a rail shortcut, so the time clock group neither lists nor opens for it', () => {
+    const timeClock = itemIn(NOBODY, 'work', 'Time clock')
+    const calendar = timeClock?.children?.find((child) => child.href === routes.attendanceCalendar)
+
+    expect(calendar?.shortcut).toBe(true)
+    expect(timeClock && isGroupOpen(routes.attendanceCalendar, timeClock)).toBe(false)
+    expect(breadcrumbsFor(routes.attendanceCalendar)).toEqual([
+      { label: 'Time clock', href: routes.attendance },
+      { label: 'Calendar' },
+    ])
+  })
+
   it('hides the admin section from someone who cannot manage the organization', () => {
     expect(visibleSections(NOBODY).map((section) => section.id)).toEqual(['workspace', 'work'])
     expect(visibleSections(ADMIN).map((section) => section.id)).toEqual([
@@ -106,7 +118,7 @@ describe('navigation', () => {
     expect(everyHref(ADMIN)).toEqual(expect.arrayContaining([routes.clients, routes.shop]))
   })
 
-  it('shows hiring under Admin to owners, admins and HR, and to nobody else', () => {
+  it('shows hiring under Manage to owners, admins and HR, and to nobody else', () => {
     expect(itemIn(NOBODY, 'admin', 'Hiring')).toBeUndefined()
     expect(itemIn(APPROVER, 'admin', 'Hiring')).toBeUndefined()
     expect(itemIn(ADMIN, 'admin', 'Hiring')).toBeDefined()
@@ -118,15 +130,15 @@ describe('navigation', () => {
       routes.hiringReports,
       routes.hiringSettings,
     ])
-    // HR gets an Admin section holding Hiring alone: the organization pages stay admin-only.
+    // HR gets a Manage section holding Hiring alone: the organization pages stay admin-only.
     expect(hrefsIn(HR, 'admin')).toEqual([routes.hiring])
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
-      routes.hiring,
       routes.clients,
-      routes.organization,
       routes.drafts,
-      routes.shop,
       routes.folderAccess,
+      routes.organization,
+      routes.hiring,
+      routes.shop,
     ])
   })
 
@@ -157,16 +169,14 @@ describe('navigation', () => {
     ])
   })
 
-  it('shows a manager hiring, clients, the organization page, contracts, the shop and folder access', () => {
-    // Overview, members, departments, invitations and approvers are tabs on one page, so they
-    // are one link; folder access is a page of its own and earns the second.
+  it('orders Manage by daily client work, then people, with the shop last', () => {
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
-      routes.hiring,
       routes.clients,
-      routes.organization,
       routes.drafts,
-      routes.shop,
       routes.folderAccess,
+      routes.organization,
+      routes.hiring,
+      routes.shop,
     ])
   })
 

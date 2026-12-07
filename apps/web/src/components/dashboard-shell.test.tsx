@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 describe('DashboardShell navigation', () => {
-  // Requests and Evaluations live in the My work panel, so these start on a page inside it.
+  // Requests and Evaluations live in the Work panel, so these start on a page inside it.
   beforeEach(() => {
     nav.pathname = routes.tasks
   })
@@ -118,7 +118,7 @@ describe('DashboardShell navigation', () => {
     // No Next runtime in jsdom, so the href is the route as written, without the basePath.
     expect(screen.getByRole('link', { name: 'Requests' })).toHaveAttribute('href', routes.requests)
     expect(screen.queryByRole('button', { name: /^Requests/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Manage' })).not.toBeInTheDocument()
   })
 
   it('has no axe violations', async () => {
@@ -183,7 +183,7 @@ describe('DashboardShell sidebar controls', () => {
     renderShell()
 
     await user.click(screen.getByRole('button', { name: 'Hide navigation' }))
-    await user.click(screen.getByRole('tab', { name: 'My work' }))
+    await user.click(screen.getByRole('tab', { name: 'Work' }))
 
     expect(screen.getByRole('button', { name: 'Hide navigation' })).toBeInTheDocument()
     expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).toBeNull()

@@ -19,7 +19,7 @@ export function NavGroup({ item, pathname, onNavigate }: NavGroupProps) {
   // on, so walking into another area opens that one instead of honouring a stale click.
   const [override, setOverride] = useState<{ pathname: string; opened: boolean } | null>(null)
   const opened = override?.pathname === pathname ? override.opened : isGroupOpen(pathname, item)
-  const children = item.children ?? []
+  const children = (item.children ?? []).filter((child) => !child.shortcut)
 
   return (
     <>

@@ -10,14 +10,18 @@ export interface NavPanelProps {
   section: NavSection
   pathname: string
   onNavigate: () => void
+  /** The wide panel names its area in its own header, so it drops this one. */
+  showHeading?: boolean
 }
 
-export function NavPanel({ section, pathname, onNavigate }: NavPanelProps) {
+export function NavPanel({ section, pathname, onNavigate, showHeading = true }: NavPanelProps) {
   return (
     <Stack gap={4} component="nav" aria-label={section.label}>
-      <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="xs" pb={4} lts="0.04em">
-        {section.label}
-      </Text>
+      {showHeading ? (
+        <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="xs" pb={4} lts="0.04em">
+          {section.label}
+        </Text>
+      ) : null}
       {section.items.map((item) =>
         item.children ? (
           <NavGroup key={item.label} item={item} pathname={pathname} onNavigate={onNavigate} />

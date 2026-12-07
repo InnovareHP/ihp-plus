@@ -19,13 +19,19 @@ const ADMIN: NavAccess = {
 }
 
 function renderNav(
-  options: { access?: NavAccess; pathname?: string; panelShown?: boolean; isPhone?: boolean } = {},
+  options: {
+    access?: NavAccess
+    pathname?: string
+    panelShown?: boolean
+    isPhone?: boolean
+    organizationName?: string
+  } = {},
 ) {
   const onShowPanel = vi.fn()
   const result = render(
     <PrimaryNav
       isPhone={options.isPhone ?? false}
-      organizationName="IHP+ Global"
+      organizationName={options.organizationName ?? 'IHP+ Global'}
       sections={visibleSections(options.access ?? ADMIN)}
       pathname={options.pathname ?? routes.dashboard}
       user={{ name: 'Dana Reyes' }}
@@ -47,15 +53,15 @@ describe('PrimaryNav rail', () => {
   it('shows a member only the areas they have pages in', () => {
     renderNav({ access: MEMBER })
 
-    expect(railAreas()).toEqual(['Home', 'My work'])
+    expect(railAreas()).toEqual(['Home', 'Work'])
   })
 
-  it('gives HR the Admin area, holding hiring alone', async () => {
+  it('gives HR the Manage area, holding hiring alone', async () => {
     const user = userEvent.setup()
     renderNav({ access: { ...MEMBER, canManageHiring: true } })
 
-    expect(railAreas()).toEqual(['Home', 'My work', 'Admin'])
-    await user.click(screen.getByRole('tab', { name: 'Admin' }))
+    expect(railAreas()).toEqual(['Home', 'Work', 'Manage'])
+    await user.click(screen.getByRole('tab', { name: 'Manage' }))
     expect(screen.getByRole('button', { name: /^Hiring/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Organization' })).not.toBeInTheDocument()
   })
@@ -63,7 +69,7 @@ describe('PrimaryNav rail', () => {
   it('shows an admin every area', () => {
     renderNav()
 
-    expect(railAreas()).toEqual(['Home', 'My work', 'IT', 'Admin'])
+    expect(railAreas()).toEqual(['Home', 'Work', 'IT', 'Manage'])
   })
 
   it('opens on the area holding the current page', () => {
@@ -80,11 +86,29 @@ describe('PrimaryNav rail', () => {
     const user = userEvent.setup()
     const { onShowPanel } = renderNav()
 
-    await user.click(screen.getByRole('tab', { name: 'My work' }))
+    await user.click(screen.getByRole('tab', { name: 'Work' }))
 
     expect(screen.getByRole('link', { name: 'Tasks' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument()
     expect(onShowPanel).toHaveBeenCalled()
+  })
+
+  it('keeps the area of the open page marked while another area is browsed', async () => {
+    const user = userEvent.setup()
+    renderNav({ pathname: routes.tasks })
+
+    await user.click(screen.getByRole('tab', { name: 'Home' }))
+
+    expect(screen.getByRole('tab', { name: 'Home' })).not.toHaveAttribute('data-current')
+    expect(screen.getByRole('tab', { name: 'Work' })).toHaveAttribute('aria-current', 'location')
+  })
+
+  it('marks no area for a page outside the sidebar', () => {
+    renderNav({ pathname: routes.settings })
+
+    expect(
+      screen.getAllByRole('tab').filter((tab) => tab.hasAttribute('data-current')),
+    ).toHaveLength(0)
   })
 
   it('moves between areas with the arrow keys', async () => {
@@ -94,7 +118,7 @@ describe('PrimaryNav rail', () => {
     screen.getByRole('tab', { name: 'Home' }).focus()
     await user.keyboard('{ArrowDown}')
 
-    expect(screen.getByRole('tab', { name: 'My work' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Work' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('keeps the calendar and the profile one tap away for everyone', () => {
@@ -123,6 +147,22 @@ describe('PrimaryNav rail', () => {
     expect(screen.getByText('IHP+ Global')).toBeInTheDocument()
   })
 
+  it('titles the panel with the open area instead of a second logo', async () => {
+    const user = userEvent.setup()
+    renderNav()
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Home' })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Manage' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Manage' })).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: 'IHP+' })).toHaveLength(1)
+  })
+
+  it('skips the organization line when the logo already names it', () => {
+    renderNav({ organizationName: ' ihp+ ' })
+
+    expect(screen.queryByText('ihp+', { exact: false })).not.toBeInTheDocument()
+  })
+
   it('tints the calendar shortcut on its page without a second pill', () => {
     renderNav({ pathname: routes.attendanceCalendar })
 
@@ -145,10 +185,10 @@ describe('PrimaryNav on a phone', () => {
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Workspace' })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'My work' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Work' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Tasks' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.queryByRole('navigation', { name: 'Admin' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Manage' })).not.toBeInTheDocument()
   })
 
   it('leads with the profile and the calendar', () => {

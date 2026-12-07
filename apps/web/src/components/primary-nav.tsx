@@ -1,9 +1,8 @@
 'use client'
 
-import { Group, Tabs, Text } from '@mantine/core'
+import { Stack, Tabs, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { areaFor, type NavSection } from '@/lib/navigation'
-import { AppLogo } from './app-logo'
 import { NavPanel } from './nav-panel'
 import { NavPhoneList } from './nav-phone-list'
 import { NavRail, type NavRailUser } from './nav-rail'
@@ -22,6 +21,11 @@ export interface PrimaryNavProps {
   onNavigate: () => void
 }
 
+// The rail's mark already says IHP+, so the organization only gets a line when it is someone else.
+function namesAnotherOrganization(name: string) {
+  return name.trim().toLowerCase() !== 'ihp+'
+}
+
 export function PrimaryNav({
   isPhone,
   organizationName,
@@ -35,6 +39,7 @@ export function PrimaryNav({
   // The panel follows the page; an area picked on the rail holds only until the page changes.
   const [picked, setPicked] = useState<{ pathname: string; area: string } | null>(null)
   const area = picked?.pathname === pathname ? picked.area : areaFor(pathname, sections)
+  const areaTitle = sections.find((section) => section.id === area)?.railLabel
 
   if (isPhone) {
     return (
@@ -65,15 +70,24 @@ export function PrimaryNav({
     >
       <NavRail sections={sections} pathname={pathname} user={user} onNavigate={onNavigate} />
       <div className={classes.panel} data-collapsed={panelShown ? undefined : true}>
-        <Group gap="sm" wrap="nowrap" className={classes.panelHeader}>
-          <AppLogo height={30} />
-          <Text size="sm" fw={600} c="dimmed" truncate>
-            {organizationName}
-          </Text>
-        </Group>
+        <Stack gap={2} justify="center" className={classes.panelHeader}>
+          <Title order={2} fz="lg" fw={700} lh={1.2}>
+            {areaTitle}
+          </Title>
+          {namesAnotherOrganization(organizationName) ? (
+            <Text size="xs" fw={600} c="dimmed" truncate>
+              {organizationName}
+            </Text>
+          ) : null}
+        </Stack>
         {sections.map((section) => (
           <Tabs.Panel key={section.id} value={section.id}>
-            <NavPanel section={section} pathname={pathname} onNavigate={onNavigate} />
+            <NavPanel
+              section={section}
+              pathname={pathname}
+              onNavigate={onNavigate}
+              showHeading={false}
+            />
           </Tabs.Panel>
         ))}
       </div>

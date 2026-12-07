@@ -76,8 +76,17 @@
   text-decoration: none;
   cursor: pointer;
 
+  /* Icons sit a step back so the current area's mint icon leads; labels stay solid white. */
+  & svg {
+    color: color-mix(in srgb, var(--mantine-color-white) 75%, transparent);
+  }
+
   @mixin hover {
     background-color: color-mix(in srgb, var(--mantine-color-white) 10%, transparent);
+
+    & svg {
+      color: var(--mantine-color-white);
+    }
   }
 
   /* The theme's blue focus ring vanishes on the blue rail, so it turns mint here. */
@@ -111,7 +120,7 @@
     0 4px 14px color-mix(in srgb, var(--mantine-color-black) 22%, transparent);
   backdrop-filter: blur(8px);
 
-  & .tabSection {
+  & svg {
     color: var(--mantine-color-mint-3);
   }
 
@@ -120,7 +129,7 @@
   }
 }
 
-/* A shortcut to the open page only tints its icon, so two pills never light at once. */
+/* Where you are: the open page's area or shortcut tints its icon, so two pills never light. */
 .tab[data-current] {
   & svg {
     color: var(--mantine-color-mint-3);
@@ -192,7 +201,9 @@
 
 .panelHeader {
   flex-shrink: 0;
-  height: var(--app-shell-header-height, 60px);
+  /* Level with the header, growing only when a second organization line needs the room. */
+  min-height: var(--app-shell-header-height, 60px);
+  padding-block: var(--mantine-spacing-xs);
   padding-inline: var(--mantine-spacing-md);
   border-bottom: 1px solid var(--app-shell-border-color);
 }
@@ -202,10 +213,4 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--mantine-spacing-md) var(--mantine-spacing-sm);
-}
-
-/* A faint light edge keeps the blue app tile distinct from the navy behind it. */
-.mark {
-  border-radius: 22%;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mantine-color-white) 25%, transparent);
 }
