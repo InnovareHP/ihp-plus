@@ -5,15 +5,12 @@ import {
   AppShell,
   Avatar,
   Box,
-  Badge,
   Burger,
   Divider,
   Group,
   Menu,
-  ScrollArea,
   Stack,
   Text,
-  UnstyledButton,
 } from '@mantine/core'
 import { useDisclosure, useHotkeys } from '@mantine/hooks'
 import { IconLogout, IconSettings } from '@tabler/icons-react'
@@ -22,11 +19,11 @@ import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { useStopImpersonating } from '@/features/auth/hooks/use-impersonation'
 import { useSignOut } from '@/features/auth/hooks/use-sign-out'
-import { BulletinUnreadBadge } from '@/features/bulletin/components/bulletin-unread-badge'
+import { initialsOf } from '@/features/directory/schema'
 import { SearchLauncher } from '@/features/search/components/search-launcher'
 import { recentKey } from '@/features/search/utils/recent-searches'
 import { MentionsMenu } from '@/features/tasks/components/mentions-menu'
-import { isNavItemActive, visibleSections } from '@/lib/navigation'
+import { visibleSections } from '@/lib/navigation'
 import { routes } from '@/lib/routes'
 import { ActivityButton } from './activity-button'
 import { AppLogo } from './app-logo'
@@ -34,8 +31,7 @@ import { ColorSchemeMenuItem } from './color-scheme-menu-item'
 import classes from './dashboard-shell.module.css'
 import touch from './touch-target.module.css'
 import { ImpersonationBanner } from './impersonation-banner'
-import { NavGroup } from './nav-group'
-import { NavItemLink } from './nav-item-link'
+import { PrimaryNav } from './primary-nav'
 
 export interface DashboardShellProps {
   user: { id: string; name: string; email: string; jobTitle?: string | null; photoUrl?: string }
@@ -53,15 +49,6 @@ function capitalize(word: string) {
   return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('')
-}
-
 export function DashboardShell({
   user,
   organization,
@@ -73,9 +60,8 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [navOpened, { toggle: toggleNav, close: closeNav }] = useDisclosure(false)
-  // Wide screens get their own state: the sidebar is permanent there, so without this there
-  // is no way to put it away at all.
-  const [sidebarShown, { toggle: toggleSidebar }] = useDisclosure(true)
+  // Wide screens fold the panel away and keep the rail, so areas stay one click off.
+  const [sidebarShown, { toggle: toggleSidebar, open: showSidebar }] = useDisclosure(true)
   const pathname = usePathname()
   const signOut = useSignOut()
   const stopImpersonating = useStopImpersonating()
@@ -93,10 +79,10 @@ export function DashboardShell({
       padding={0}
       header={{ height: 60 }}
       navbar={{
-        // At 768 px a 300 px sidebar took 40% of the screen.
-        width: { sm: 260, lg: 300 },
+        // Rail plus panel; at 768 px a 300 px sidebar took 40% of the screen.
+        width: sidebarShown ? { sm: 260, lg: 300 } : { sm: 64, lg: 72 },
         breakpoint: 'sm',
-        collapsed: { mobile: !navOpened, desktop: !sidebarShown },
+        collapsed: { mobile: !navOpened },
       }}
     >
       <AppShell.Header className={classes.header}>
@@ -160,7 +146,7 @@ export function DashboardShell({
                     size={26}
                     className={classes.avatar}
                   >
-                    {initials(user.name)}
+                    {initialsOf(user.name)}
                   </Avatar>
                 </ActionIcon>
               </Menu.Target>
@@ -204,78 +190,15 @@ export function DashboardShell({
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar id="primary-navigation" p="sm" aria-label="Primary">
-        <AppShell.Section grow component={ScrollArea} type="scroll">
-          <Stack gap="md">
-            {sections.map((section) => (
-              <Stack key={section.id} gap={4} component="nav" aria-label={section.label}>
-                <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="xs" lts="0.04em">
-                  {section.label}
-                </Text>
-                {section.items.map((item) =>
-                  item.children ? (
-                    <NavGroup
-                      key={item.label}
-                      item={item}
-                      pathname={pathname}
-                      onNavigate={closeNav}
-                    />
-                  ) : (
-                    <NavItemLink
-                      key={item.href}
-                      href={item.href}
-                      label={item.label}
-                      description={item.description}
-                      icon={item.icon}
-                      badge={item.badge === 'bulletinUnread' ? <BulletinUnreadBadge /> : undefined}
-                      active={isNavItemActive(pathname, item.href)}
-                      onNavigate={closeNav}
-                    />
-                  ),
-                )}
-              </Stack>
-            ))}
-          </Stack>
-        </AppShell.Section>
-
-        <AppShell.Section pt="sm">
-          <Divider mb="sm" />
-          <UnstyledButton
-            component={Link}
-            href={routes.settings}
-            w="100%"
-            p="xs"
-            className={classes.profile}
-            onClick={closeNav}
-          >
-            <Group gap="sm" wrap="nowrap">
-              <Avatar
-                src={user.photoUrl}
-                alt=""
-                color="brand"
-                radius="xl"
-                size={32}
-                className={classes.avatar}
-              >
-                {initials(user.name)}
-              </Avatar>
-              <Stack gap={0} miw={0} style={{ flex: 1 }}>
-                <Text size="sm" fw={500} truncate>
-                  {user.name}
-                </Text>
-                <Text size="xs" c="dimmed" truncate>
-                  {user.jobTitle ?? user.email}
-                </Text>
-              </Stack>
-              {/* Outline, because the light brand badge's text fell short of AA on the dark body. */}
-              {organization.role ? (
-                <Badge size="xs" variant="outline" tt="capitalize">
-                  {organization.role}
-                </Badge>
-              ) : null}
-            </Group>
-          </UnstyledButton>
-        </AppShell.Section>
+      <AppShell.Navbar id="primary-navigation" aria-label="Primary">
+        <PrimaryNav
+          sections={sections}
+          pathname={pathname}
+          user={user}
+          panelShown={sidebarShown}
+          onShowPanel={showSidebar}
+          onNavigate={closeNav}
+        />
       </AppShell.Navbar>
 
       <AppShell.Main id="main">
