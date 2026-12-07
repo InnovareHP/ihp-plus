@@ -106,11 +106,25 @@
   }
 }
 
-/* A gap in the body colour, then the brand ring, matching the header photo. */
-.avatar {
-  box-shadow:
-    0 0 0 2px var(--mantine-color-body),
-    0 0 0 4px var(--mantine-primary-color-filled);
+/* The phone drawer's single list scrolls as one column under the header. */
+.phone {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm) var(--mantine-spacing-xl);
+}
+
+.profileRow {
+  min-height: 52px;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .panel {

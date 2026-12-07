@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { render, screen, userEvent, within } from '@/test/render'
 import { visibleSections, type NavAccess } from '@/lib/navigation'
@@ -113,6 +113,55 @@ describe('PrimaryNav rail', () => {
   })
 
   it('has no axe violations', async () => {
+    const { container } = renderNav()
+
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('PrimaryNav on a phone', () => {
+  const matchMedia = vi.mocked(window.matchMedia)
+  const original = matchMedia.getMockImplementation()
+
+  afterEach(() => {
+    if (original) matchMedia.mockImplementation(original)
+  })
+
+  function onPhone() {
+    matchMedia.mockImplementation((query: string) => ({
+      ...(original?.(query) as MediaQueryList),
+      matches: query.includes('47.99em'),
+    }))
+  }
+
+  it('lists every area at once instead of a rail', () => {
+    onPhone()
+    renderNav({ access: MEMBER, pathname: routes.tasks })
+
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Workspace' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'My work' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Tasks' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('navigation', { name: 'Admin' })).not.toBeInTheDocument()
+  })
+
+  it('leads with the profile and the calendar', () => {
+    onPhone()
+    renderNav({ access: MEMBER })
+
+    expect(screen.getByRole('link', { name: /Dana Reyes/ })).toHaveAttribute(
+      'href',
+      routes.settings,
+    )
+    expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
+      'href',
+      routes.attendanceCalendar,
+    )
+  })
+
+  it('has no axe violations', async () => {
+    onPhone()
     const { container } = renderNav()
 
     expect(await axe(container)).toHaveNoViolations()

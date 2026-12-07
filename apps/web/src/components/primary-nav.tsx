@@ -1,9 +1,11 @@
 'use client'
 
 import { Tabs } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
 import { areaFor, type NavSection } from '@/lib/navigation'
 import { NavPanel } from './nav-panel'
+import { NavPhoneList } from './nav-phone-list'
 import { NavRail, type NavRailUser } from './nav-rail'
 import classes from './primary-nav.module.css'
 
@@ -28,6 +30,14 @@ export function PrimaryNav({
   // The panel follows the page; an area picked on the rail holds only until the page changes.
   const [picked, setPicked] = useState<{ pathname: string; area: string } | null>(null)
   const area = picked?.pathname === pathname ? picked.area : areaFor(pathname, sections)
+  // Just under Mantine's sm breakpoint, so the list takes over exactly where the drawer does.
+  const isPhone = useMediaQuery('(max-width: 47.99em)')
+
+  if (isPhone) {
+    return (
+      <NavPhoneList sections={sections} pathname={pathname} user={user} onNavigate={onNavigate} />
+    )
+  }
 
   return (
     <Tabs
