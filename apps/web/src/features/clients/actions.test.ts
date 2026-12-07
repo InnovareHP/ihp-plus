@@ -18,6 +18,7 @@ const prisma = vi.hoisted(() => ({
 const guard = vi.hoisted(() => ({
   requireOnboarded: vi.fn(),
   membershipOf: vi.fn((): { organizationId: string | undefined } => ({ organizationId: 'org-1' })),
+  canManageOrganization: vi.fn(() => true),
 }))
 
 const notifications = vi.hoisted(() => ({ notifyOwnerAssigned: vi.fn() }))
@@ -94,6 +95,13 @@ describe('listClients', () => {
     guard.membershipOf.mockReturnValue({ organizationId: undefined })
 
     expect(await listClients({})).toMatchObject({ ok: false })
+    expect(prisma.client.findMany).not.toHaveBeenCalled()
+  })
+
+  it('refuses an ordinary member, since clients are an admin screen', async () => {
+    guard.canManageOrganization.mockReturnValueOnce(false)
+
+    await expect(listClients({})).rejects.toThrow('Only admins can open clients.')
     expect(prisma.client.findMany).not.toHaveBeenCalled()
   })
 

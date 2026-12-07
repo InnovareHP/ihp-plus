@@ -41,10 +41,15 @@ beforeEach(() => {
 })
 
 describe('DashboardShell navigation', () => {
+  // Requests and Evaluations live in the Work panel, so these start on a page inside it.
+  beforeEach(() => {
+    nav.pathname = routes.tasks
+  })
+
   it('keeps areas folded away until they are asked for', () => {
     renderShell()
 
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Tasks' })).toBeInTheDocument()
     expect(group('Requests')).toHaveAttribute('aria-expanded', 'false')
     expect(group('Evaluations')).toHaveAttribute('aria-expanded', 'false')
   })
@@ -113,7 +118,7 @@ describe('DashboardShell navigation', () => {
     // No Next runtime in jsdom, so the href is the route as written, without the basePath.
     expect(screen.getByRole('link', { name: 'Requests' })).toHaveAttribute('href', routes.requests)
     expect(screen.queryByRole('button', { name: /^Requests/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Admin' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Manage' })).not.toBeInTheDocument()
   })
 
   it('has no axe violations', async () => {
@@ -157,7 +162,7 @@ describe('DashboardShell sidebar controls', () => {
     )
   })
 
-  it('folds the permanent sidebar away on a wide screen', async () => {
+  it('folds the panel away on a wide screen and keeps the rail', async () => {
     const user = userEvent.setup()
     renderShell()
 
@@ -169,6 +174,19 @@ describe('DashboardShell sidebar controls', () => {
       'aria-expanded',
       'false',
     )
+    expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).not.toBeNull()
+    expect(screen.getByRole('tab', { name: 'Home' })).toBeInTheDocument()
+  })
+
+  it('opens the folded panel again when an area is picked on the rail', async () => {
+    const user = userEvent.setup()
+    renderShell()
+
+    await user.click(screen.getByRole('button', { name: 'Hide navigation' }))
+    await user.click(screen.getByRole('tab', { name: 'Work' }))
+
+    expect(screen.getByRole('button', { name: 'Hide navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('tabpanel').closest('[data-collapsed]')).toBeNull()
   })
 })
 
@@ -227,7 +245,7 @@ describe('DashboardShell account menu', () => {
     expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument()
   })
 
-  it('keeps a profile link at the foot of the sidebar', () => {
+  it('keeps a profile link at the foot of the rail', () => {
     renderShell()
 
     expect(screen.getByRole('link', { name: /Dana Reyes/ })).toHaveAttribute(

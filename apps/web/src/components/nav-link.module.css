@@ -14,19 +14,43 @@
   }
 }
 
-/* The page you are on is a tinted pill with bold text, so it never rests on colour alone. */
+/*
+ * The page you are on: one accent per theme, a tinted pill, bold label, accent icon and a short bar.
+ * Light leads with brand blue; dark leads with mint, the same accent as the rail's current area.
+ */
 .root[data-active] {
-  /* Text measured 8.27:1 on the light pill and 7.53:1 on the dark one. */
+  position: relative;
+  /* Text measured 8.27:1 on the light pill. */
   color: var(--mantine-color-brand-7);
   background-color: color-mix(in srgb, var(--mantine-color-brand-6) 14%, var(--mantine-color-body));
 
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 3px;
+    width: 3px;
+    border-radius: 3px;
+    background-color: var(--mantine-color-brand-6);
+  }
+
+  & :global(.mantine-NavLink-section[data-position='left']) {
+    color: var(--mantine-color-brand-6);
+  }
+
   @mixin dark {
-    color: var(--mantine-color-brand-2);
-    background-color: color-mix(
-      in srgb,
-      var(--mantine-color-brand-4) 20%,
-      var(--mantine-color-body)
-    );
+    color: var(--mantine-color-white);
+    /* A faint frosted tint with a top highlight, echoing the rail's glass. */
+    background-color: color-mix(in srgb, var(--mantine-color-white) 8%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mantine-color-white) 6%, transparent);
+
+    &::before {
+      background-color: var(--mantine-color-mint-3);
+    }
+
+    & :global(.mantine-NavLink-section[data-position='left']) {
+      color: var(--mantine-color-mint-3);
+    }
   }
 
   & .label {

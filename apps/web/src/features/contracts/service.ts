@@ -42,9 +42,8 @@ import {
   type ContractTemplateValues,
 } from './schema'
 
-// Contracts are company money, so reading them is open to every onboarded member the way
-// clients are, but writing one is a manager's job.
-async function caller() {
+// Contracts live on the admin-only clients page, so reading one is a manager's job as well.
+async function requireManager() {
   const { user, profile } = await requireOnboarded()
   const membership = membershipOf(profile)
 
@@ -54,22 +53,16 @@ async function caller() {
       Code.FailedPrecondition,
     )
   }
+  if (!canManageOrganization(membership)) {
+    throw new ConnectError('You do not have permission to manage contracts.', Code.PermissionDenied)
+  }
 
   return {
     userId: user.id,
     // The name history shows, snapshotted per entry so a later rename does not rewrite it.
     userName: profile.preferredName ?? user.name,
     organizationId: membership.organizationId,
-    canManage: canManageOrganization(membership),
   }
-}
-
-async function requireManager() {
-  const context = await caller()
-  if (!context.canManage) {
-    throw new ConnectError('You do not have permission to manage contracts.', Code.PermissionDenied)
-  }
-  return context
 }
 
 // ---- Catalog ----
@@ -103,8 +96,7 @@ function catalogRowOf(row: Prisma.CatalogItemGetPayload<{ select: typeof CATALOG
 }
 
 export async function loadCatalog(includeArchived = false): Promise<CatalogItemRow[]> {
-  const who = includeArchived ? await requireManager() : await caller()
-  const { organizationId } = who
+  const { organizationId } = await requireManager()
 
   const rows = await db.catalogItem.findMany({
     where: { organizationId, ...(includeArchived ? {} : { archivedAt: null }) },
@@ -252,7 +244,7 @@ export async function setCatalogItemArchived(
  * strings stand in rather than the caller having to handle a missing template.
  */
 export async function loadContractTemplate(): Promise<ContractTemplateValues> {
-  const { organizationId } = await caller()
+  const { organizationId } = await requireManager()
 
   const template = await db.contractTemplate.findUnique({
     where: { organizationId },
@@ -345,7 +337,7 @@ const ORDER_BY: Record<
 }
 
 export async function loadContractsPage(query: ContractQuery): Promise<ContractsPage> {
-  const { organizationId } = await caller()
+  const { organizationId } = await requireManager()
 
   const where: Prisma.ContractWhereInput = {
     organizationId,
@@ -383,7 +375,7 @@ export async function loadContractsPage(query: ContractQuery): Promise<Contracts
 }
 
 export async function loadContract(contractId: string): Promise<ContractDetail> {
-  const { organizationId } = await caller()
+  const { organizationId } = await requireManager()
 
   const contract = await db.contract.findFirst({
     where: { id: contractId, organizationId },
@@ -435,7 +427,7 @@ export async function loadContract(contractId: string): Promise<ContractDetail> 
 
 /** What Stripe billed for one contract, newest first, as the webhook recorded it. */
 export async function loadContractInvoices(contractId: string): Promise<ContractInvoiceRow[]> {
-  const { organizationId } = await caller()
+  const { organizationId } = await requireManager()
 
   // Checked first: an invoice row carries no organization, so the contract is what scopes it.
   const contract = await db.contract.findFirst({
@@ -508,7 +500,7 @@ function statusActionOf(from: ContractStatus, to: ContractStatus): ActivityActio
 
 /** A contract's history, oldest first, for its drawer. */
 export async function loadContractActivity(contractId: string): Promise<ActivityItem[]> {
-  const { organizationId } = await caller()
+  const { organizationId } = await requireManager()
 
   // Checked first: history rows carry no contract relation, so the contract is what scopes them.
   const contract = await db.contract.findFirst({

@@ -2,20 +2,21 @@ import {
   IconAddressBook,
   IconClipboardCheck,
   IconUsers,
-  IconBook2,
   IconBriefcase,
   IconBuilding,
   IconClipboardList,
   IconClockHour4,
-  IconFileCertificate,
+  IconDeviceDesktop,
   IconFileText,
   IconFolderOpen,
   IconFolders,
+  IconHome,
   IconLayoutDashboard,
   IconListCheck,
-  IconSpeakerphone,
   IconShieldLock,
+  IconSpeakerphone,
   IconShoppingBag,
+  IconUserShield,
   IconWorldCheck,
   type Icon,
 } from '@tabler/icons-react'
@@ -34,6 +35,8 @@ export interface NavLink {
   hiringOnly?: boolean
   /** Only rendered for the IT department, or an admin who picks which department that is. */
   itOnly?: boolean
+  /** Reached from the rail's shortcuts, so the list skips it; search and breadcrumbs keep it. */
+  shortcut?: boolean
   /** A live count beside the label; the shell decides what renders it. */
   badge?: 'bulletinUnread'
 }
@@ -50,6 +53,9 @@ export interface NavItem extends NavLink {
 export interface NavSection {
   id: string
   label: string
+  /** The rail shows each section as an area: this icon over a short label. */
+  icon: Icon
+  railLabel: string
   items: readonly NavItem[]
   /** Only rendered for someone who can manage the organization. */
   manageOnly?: boolean
@@ -66,6 +72,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     id: 'workspace',
     label: 'Workspace',
+    icon: IconHome,
+    railLabel: 'Home',
     items: [
       {
         href: routes.dashboard,
@@ -87,11 +95,37 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         icon: IconUsers,
       },
       {
-        href: routes.clients,
-        label: 'Clients',
-        description: 'Accounts and follow-ups',
-        icon: IconAddressBook,
+        href: routes.bluebook,
+        label: 'Documents',
+        description: 'Policies, the SharePoint library and the letterhead',
+        icon: IconFolderOpen,
+        children: [
+          {
+            href: routes.bluebook,
+            label: 'Bluebook',
+            description: 'Policies and forms',
+          },
+          {
+            href: routes.library,
+            label: 'Internal library',
+            description: 'Every document the company keeps in SharePoint',
+          },
+          {
+            href: routes.letterhead,
+            label: 'Letterhead',
+            description: 'Put the letterhead on a PDF or Word file',
+          },
+        ],
       },
+    ],
+  },
+  {
+    // Not "My work": admins also manage the team's attendance, forms and evaluations here.
+    id: 'work',
+    label: 'Work',
+    icon: IconListCheck,
+    railLabel: 'Work',
+    items: [
       {
         href: routes.tasks,
         label: 'Tasks',
@@ -113,6 +147,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
             href: routes.attendanceCalendar,
             label: 'Calendar',
             description: 'Holidays, leave and your days by month',
+            shortcut: true,
           },
           {
             href: routes.attendanceLeave,
@@ -127,44 +162,6 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           },
         ],
       },
-      {
-        href: routes.bluebook,
-        label: 'Bluebook',
-        description: 'Policies and forms',
-        icon: IconBook2,
-      },
-      {
-        href: routes.letterhead,
-        label: 'Letterhead',
-        description: 'Put the letterhead on a PDF or Word file',
-        icon: IconFileCertificate,
-      },
-      {
-        href: routes.library,
-        label: 'Internal library',
-        description: 'Every document the company keeps in SharePoint',
-        icon: IconFolderOpen,
-      },
-      {
-        href: routes.websites,
-        label: 'Websites',
-        description: 'Daily checks of client websites, and their traffic for admins',
-        icon: IconWorldCheck,
-        itOnly: true,
-      },
-      {
-        href: routes.securityDigest,
-        label: 'Security emails',
-        description: 'Weekly AI-written security tips, reviewed by IT',
-        icon: IconShieldLock,
-        itOnly: true,
-      },
-    ],
-  },
-  {
-    id: 'work',
-    label: 'Work',
-    items: [
       {
         href: routes.requests,
         label: 'Requests',
@@ -218,11 +215,64 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     ],
   },
   {
+    id: 'it',
+    label: 'IT',
+    icon: IconDeviceDesktop,
+    railLabel: 'IT',
+    items: [
+      {
+        href: routes.websites,
+        label: 'Websites',
+        description: 'Daily checks of client websites, and their traffic for admins',
+        icon: IconWorldCheck,
+        itOnly: true,
+      },
+      {
+        href: routes.securityDigest,
+        label: 'Security emails',
+        description: 'Weekly AI-written security tips, reviewed by IT',
+        icon: IconShieldLock,
+        itOnly: true,
+      },
+    ],
+  },
+  {
     // Not manageOnly as a whole: HR runs hiring without being admins, so they see this section
     // with Hiring alone in it, while the rest stays admin-only item by item.
     id: 'admin',
-    label: 'Admin',
+    // Not "Admin": HR runs hiring here without being admins.
+    label: 'Manage',
+    icon: IconUserShield,
+    railLabel: 'Manage',
     items: [
+      {
+        href: routes.clients,
+        label: 'Clients',
+        description: 'Accounts and follow-ups',
+        icon: IconAddressBook,
+        manageOnly: true,
+      },
+      {
+        href: routes.drafts,
+        label: 'Contract drafts',
+        description: 'Turn a proposal into a contract with the AI',
+        icon: IconFileText,
+        manageOnly: true,
+      },
+      {
+        href: routes.folderAccess,
+        label: 'Folder access',
+        description: 'Who outside the company can open a client folder',
+        icon: IconFolders,
+        manageOnly: true,
+      },
+      {
+        href: routes.organization,
+        label: 'Organization',
+        description: 'People, departments and invites',
+        icon: IconBuilding,
+        manageOnly: true,
+      },
       {
         href: routes.hiring,
         label: 'Hiring',
@@ -269,31 +319,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ],
       },
       {
-        href: routes.organization,
-        label: 'Organization',
-        description: 'People, departments and invites',
-        icon: IconBuilding,
-        manageOnly: true,
-      },
-      {
-        href: routes.drafts,
-        label: 'Contract drafts',
-        description: 'Turn a proposal into a contract with the AI',
-        icon: IconFileText,
-        manageOnly: true,
-      },
-      {
         href: routes.shop,
         label: 'Shop',
         description: 'Print products and their prices in the online shop',
         icon: IconShoppingBag,
-        manageOnly: true,
-      },
-      {
-        href: routes.folderAccess,
-        label: 'Folder access',
-        description: 'Who outside the company can open a client folder',
-        icon: IconFolders,
         manageOnly: true,
       },
     ],
@@ -336,6 +365,24 @@ function canSee(item: NavLink, access: NavAccess) {
   return true
 }
 
+/** The section holding the page, so the panel opens on the area the user is already in. */
+/** The area holding this page, or nothing for a page outside the sidebar such as settings. */
+export function pageAreaFor(pathname: string, sections: readonly NavSection[]) {
+  const hrefs = (section: NavSection) =>
+    section.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])
+  const exact = sections.find((section) => hrefs(section).includes(pathname))
+  // A detail page such as one task sits under its list, so the longest matching prefix wins.
+  const nested = sections
+    .flatMap((section) => hrefs(section).map((href) => ({ id: section.id, href })))
+    .filter(({ href }) => href !== '/' && pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  return exact?.id ?? nested?.id
+}
+
+export function areaFor(pathname: string, sections: readonly NavSection[]) {
+  return pageAreaFor(pathname, sections) ?? sections[0]?.id
+}
+
 // Sections list their routes flat, so a parent must not light up for its child's page.
 export function isNavItemActive(pathname: string, href: string) {
   return pathname === href
@@ -343,7 +390,7 @@ export function isNavItemActive(pathname: string, href: string) {
 
 /** A group opens itself for the page the user is on; closing it again is their business. */
 export function isGroupOpen(pathname: string, item: NavItem) {
-  return Boolean(item.children?.some((child) => child.href === pathname))
+  return Boolean(item.children?.some((child) => !child.shortcut && child.href === pathname))
 }
 
 export interface Crumb {

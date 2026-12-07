@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   // Astro owns "/", Next is mounted under "/app" by the nginx proxy.
   basePath: '/app',
 
+  // Bottom-left is where the sidebar rail keeps the profile photo, which the dev badge covered.
+  devIndicators: { position: 'bottom-right' },
+
   // All ship raw TS — Prisma's generated client, buf's messages, the shared helpers — so Next
   // has to compile them rather than consume a build output.
   transpilePackages: ['@ihp/db', '@ihp/rpc', '@ihp/graph', '@ihp/email', '@ihp/clock'],

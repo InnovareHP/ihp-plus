@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { breadcrumbsFor, isGroupOpen, isNavItemActive, visibleSections } from './navigation'
+import {
+  areaFor,
+  breadcrumbsFor,
+  isGroupOpen,
+  isNavItemActive,
+  visibleSections,
+} from './navigation'
 import { routes } from './routes'
 
 const NOBODY = {
@@ -34,9 +40,21 @@ function hrefsIn(access: typeof NOBODY, sectionId: string) {
 
 describe('navigation', () => {
   it('offers the calendar to everyone under the time clock', () => {
-    expect(
-      itemIn(NOBODY, 'workspace', 'Time clock')?.children?.map((child) => child.href),
-    ).toContain(routes.attendanceCalendar)
+    expect(itemIn(NOBODY, 'work', 'Time clock')?.children?.map((child) => child.href)).toContain(
+      routes.attendanceCalendar,
+    )
+  })
+
+  it('keeps the calendar as a rail shortcut, so the time clock group neither lists nor opens for it', () => {
+    const timeClock = itemIn(NOBODY, 'work', 'Time clock')
+    const calendar = timeClock?.children?.find((child) => child.href === routes.attendanceCalendar)
+
+    expect(calendar?.shortcut).toBe(true)
+    expect(timeClock && isGroupOpen(routes.attendanceCalendar, timeClock)).toBe(false)
+    expect(breadcrumbsFor(routes.attendanceCalendar)).toEqual([
+      { label: 'Time clock', href: routes.attendance },
+      { label: 'Calendar' },
+    ])
   })
 
   it('hides the admin section from someone who cannot manage the organization', () => {
@@ -44,38 +62,63 @@ describe('navigation', () => {
     expect(visibleSections(ADMIN).map((section) => section.id)).toEqual([
       'workspace',
       'work',
+      'it',
       'admin',
     ])
   })
 
-  it('keeps the everyday pages one click away', () => {
+  it('gives an ordinary member eight rows across two sections', () => {
     expect(hrefsIn(NOBODY, 'workspace')).toEqual([
       routes.dashboard,
       routes.bulletin,
       routes.directory,
-      routes.clients,
+      routes.bluebook,
+    ])
+    expect(hrefsIn(NOBODY, 'work')).toEqual([
       routes.tasks,
       routes.attendance,
-      routes.bluebook,
-      routes.letterhead,
-      routes.library,
+      routes.requests,
+      routes.evaluations,
     ])
   })
 
-  it('shows website checks to the IT department and admins, and to nobody else', () => {
-    expect(hrefsIn(NOBODY, 'workspace')).not.toContain(routes.websites)
-    expect(hrefsIn(HR, 'workspace')).not.toContain(routes.websites)
-    expect(hrefsIn(IT, 'workspace')).toContain(routes.websites)
-    expect(hrefsIn(ADMIN, 'workspace')).toContain(routes.websites)
+  it('files the bluebook, the library and the letterhead under one Documents row', () => {
+    expect(itemIn(NOBODY, 'workspace', 'Documents')?.children?.map((child) => child.href)).toEqual([
+      routes.bluebook,
+      routes.library,
+      routes.letterhead,
+    ])
   })
 
-  it('shows security emails to the IT department and admins, and to nobody else', () => {
-    expect(hrefsIn(HR, 'workspace')).not.toContain(routes.securityDigest)
-    expect(hrefsIn(IT, 'workspace')).toContain(routes.securityDigest)
-    expect(hrefsIn(ADMIN, 'workspace')).toContain(routes.securityDigest)
+  it('shows the IT area to the IT department and admins, and to nobody else', () => {
+    expect(hrefsIn(NOBODY, 'it')).toEqual([])
+    expect(hrefsIn(HR, 'it')).toEqual([])
+    for (const access of [IT, ADMIN]) {
+      expect(hrefsIn(access, 'it')).toEqual([routes.websites, routes.securityDigest])
+    }
   })
 
-  it('shows hiring under Admin to owners, admins and HR, and to nobody else', () => {
+  it('gives every area an icon and a short rail label', () => {
+    for (const section of visibleSections(ADMIN)) {
+      expect(section.icon).toBeDefined()
+      expect(section.railLabel.length).toBeLessThanOrEqual(8)
+    }
+  })
+
+  it('keeps clients and the shop away from everyone but admins', () => {
+    const everyHref = (access: typeof NOBODY) =>
+      visibleSections(access).flatMap((section) =>
+        section.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)]),
+      )
+
+    for (const access of [NOBODY, APPROVER, HR, IT]) {
+      expect(everyHref(access)).not.toContain(routes.clients)
+      expect(everyHref(access)).not.toContain(routes.shop)
+    }
+    expect(everyHref(ADMIN)).toEqual(expect.arrayContaining([routes.clients, routes.shop]))
+  })
+
+  it('shows hiring under Manage to owners, admins and HR, and to nobody else', () => {
     expect(itemIn(NOBODY, 'admin', 'Hiring')).toBeUndefined()
     expect(itemIn(APPROVER, 'admin', 'Hiring')).toBeUndefined()
     expect(itemIn(ADMIN, 'admin', 'Hiring')).toBeDefined()
@@ -87,14 +130,15 @@ describe('navigation', () => {
       routes.hiringReports,
       routes.hiringSettings,
     ])
-    // HR gets an Admin section holding Hiring alone: the organization pages stay admin-only.
+    // HR gets a Manage section holding Hiring alone: the organization pages stay admin-only.
     expect(hrefsIn(HR, 'admin')).toEqual([routes.hiring])
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
-      routes.hiring,
-      routes.organization,
+      routes.clients,
       routes.drafts,
-      routes.shop,
       routes.folderAccess,
+      routes.organization,
+      routes.hiring,
+      routes.shop,
     ])
   })
 
@@ -125,15 +169,14 @@ describe('navigation', () => {
     ])
   })
 
-  it('shows a manager hiring, the organization page, contracts, the shop and folder access', () => {
-    // Overview, members, departments, invitations and approvers are tabs on one page, so they
-    // are one link; folder access is a page of its own and earns the second.
+  it('orders Manage by daily client work, then people, with the shop last', () => {
     expect(hrefsIn(ADMIN, 'admin')).toEqual([
-      routes.hiring,
-      routes.organization,
+      routes.clients,
       routes.drafts,
-      routes.shop,
       routes.folderAccess,
+      routes.organization,
+      routes.hiring,
+      routes.shop,
     ])
   })
 
@@ -168,10 +211,30 @@ describe('navigation', () => {
       { label: 'Evaluations', href: routes.evaluations },
       { label: 'Assigned' },
     ])
+    expect(breadcrumbsFor(routes.letterhead)).toEqual([
+      { label: 'Documents', href: routes.bluebook },
+      { label: 'Letterhead' },
+    ])
+  })
+
+  it('finds the area holding the current page, including a page nested under it', () => {
+    const sections = visibleSections(ADMIN)
+
+    expect(areaFor(routes.dashboard, sections)).toBe('workspace')
+    expect(areaFor(routes.letterhead, sections)).toBe('workspace')
+    expect(areaFor(routes.requestForms, sections)).toBe('work')
+    expect(areaFor(`${routes.tasks}/task-1`, sections)).toBe('work')
+    expect(areaFor(routes.securityDigest, sections)).toBe('it')
+    expect(areaFor(routes.hiringReports, sections)).toBe('admin')
+  })
+
+  it('falls back to the first area for a page outside the sidebar', () => {
+    expect(areaFor(routes.settings, visibleSections(NOBODY))).toBe('workspace')
   })
 
   it('leaves landing pages and ungrouped pages without breadcrumbs', () => {
     expect(breadcrumbsFor(routes.dashboard)).toEqual([])
+    expect(breadcrumbsFor(routes.bluebook)).toEqual([])
     expect(breadcrumbsFor(routes.clients)).toEqual([])
     expect(breadcrumbsFor(routes.organization)).toEqual([])
     expect(breadcrumbsFor(routes.requests)).toEqual([])
