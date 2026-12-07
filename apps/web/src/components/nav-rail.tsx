@@ -1,11 +1,10 @@
 'use client'
 
-import { Tabs, UnstyledButton } from '@mantine/core'
+import { Image, Tabs, UnstyledButton } from '@mantine/core'
 import { IconCalendar } from '@tabler/icons-react'
 import Link from 'next/link'
 import { isNavItemActive, type NavSection } from '@/lib/navigation'
-import { routes } from '@/lib/routes'
-import { AppLogo } from './app-logo'
+import { routes, withBasePath } from '@/lib/routes'
 import classes from './primary-nav.module.css'
 import { UserAvatar } from './user-avatar'
 
@@ -29,7 +28,14 @@ export function NavRail({ sections, pathname, user, onNavigate }: NavRailProps) 
     <div className={classes.rail}>
       <div>
         <Link href={routes.dashboard} className={classes.brand} onClick={onNavigate}>
-          <AppLogo height={28} />
+          {/* The compact app icon, as Refidly's rail carries its mark; the full logo tops the panel. */}
+          <Image
+            src={withBasePath('/icon-192.png')}
+            alt="IHP+"
+            w={40}
+            h={40}
+            className={classes.mark}
+          />
         </Link>
         <Tabs.List aria-label="Areas">
           {sections.map((section) => (
