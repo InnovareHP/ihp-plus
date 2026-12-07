@@ -1,12 +1,12 @@
 'use client'
 
-import { Avatar, Tabs, UnstyledButton } from '@mantine/core'
+import { Tabs, UnstyledButton } from '@mantine/core'
 import { IconCalendar } from '@tabler/icons-react'
 import Link from 'next/link'
-import { initialsOf } from '@/features/directory/schema'
 import { isNavItemActive, type NavSection } from '@/lib/navigation'
 import { routes } from '@/lib/routes'
 import classes from './primary-nav.module.css'
+import { UserAvatar } from './user-avatar'
 
 export interface NavRailUser {
   name: string
@@ -59,16 +59,7 @@ export function NavRail({ sections, pathname, user, onNavigate }: NavRailProps) 
           title="Profile and settings"
           onClick={onNavigate}
         >
-          <Avatar
-            src={user.photoUrl}
-            alt=""
-            color="brand"
-            radius="xl"
-            size={32}
-            className={classes.avatar}
-          >
-            {initialsOf(user.name)}
-          </Avatar>
+          <UserAvatar name={user.name} photoUrl={user.photoUrl} size={32} />
         </UnstyledButton>
       </nav>
     </div>

@@ -1,17 +1,6 @@
 'use client'
 
-import {
-  ActionIcon,
-  AppShell,
-  Avatar,
-  Box,
-  Burger,
-  Divider,
-  Group,
-  Menu,
-  Stack,
-  Text,
-} from '@mantine/core'
+import { ActionIcon, AppShell, Box, Burger, Divider, Group, Menu, Stack, Text } from '@mantine/core'
 import { useDisclosure, useHotkeys } from '@mantine/hooks'
 import { IconLogout, IconSettings } from '@tabler/icons-react'
 import Link from 'next/link'
@@ -19,7 +8,6 @@ import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { useStopImpersonating } from '@/features/auth/hooks/use-impersonation'
 import { useSignOut } from '@/features/auth/hooks/use-sign-out'
-import { initialsOf } from '@/features/directory/schema'
 import { SearchLauncher } from '@/features/search/components/search-launcher'
 import { recentKey } from '@/features/search/utils/recent-searches'
 import { MentionsMenu } from '@/features/tasks/components/mentions-menu'
@@ -32,6 +20,7 @@ import classes from './dashboard-shell.module.css'
 import touch from './touch-target.module.css'
 import { ImpersonationBanner } from './impersonation-banner'
 import { PrimaryNav } from './primary-nav'
+import { UserAvatar } from './user-avatar'
 
 export interface DashboardShellProps {
   user: { id: string; name: string; email: string; jobTitle?: string | null; photoUrl?: string }
@@ -138,16 +127,7 @@ export function DashboardShell({
                   className={touch.target}
                   aria-label={`Account menu for ${user.name}`}
                 >
-                  <Avatar
-                    src={user.photoUrl}
-                    alt=""
-                    color="brand"
-                    radius="xl"
-                    size={26}
-                    className={classes.avatar}
-                  >
-                    {initialsOf(user.name)}
-                  </Avatar>
+                  <UserAvatar name={user.name} photoUrl={user.photoUrl} size={26} />
                 </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>

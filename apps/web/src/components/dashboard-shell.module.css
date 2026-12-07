@@ -6,13 +6,6 @@
   }
 }
 
-/* A gap in the body colour, then the brand ring (7.75:1 light, 5.5:1 dark), sized to the 34 px button. */
-.avatar {
-  box-shadow:
-    0 0 0 2px var(--mantine-color-body),
-    0 0 0 4px var(--mantine-primary-color-filled);
-}
-
 /* From laptop width the search field leads the right-hand group, as it did before. */
 @media (min-width: $mantine-breakpoint-md) {
   .search {
