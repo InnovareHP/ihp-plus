@@ -1,7 +1,7 @@
-/* A row of tabs scrolls sideways on a phone rather than wrapping into a second, ambiguous row. */
+/* A row of tabs scrolls sideways on a phone rather than wrapping; a vertical list, like the rail, is left alone. */
 @media (max-width: $mantine-breakpoint-sm) {
   /* Doubled to outrank Mantine's own list rule, which loads after this module. */
-  .list.list {
+  .list.list:not([data-orientation='vertical']) {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -14,7 +14,7 @@
     }
   }
 
-  .tab.tab {
+  .tab.tab:not([data-orientation='vertical']) {
     /* Few tabs stretch to fill the row; many keep their width and scroll. */
     flex: 1 0 auto;
     justify-content: center;
@@ -25,16 +25,16 @@
   }
 
   /* Three tabs or fewer always fit, so they share the width evenly and skip the scroll fade. */
-  .list.list:not(:has(> :nth-child(4))) {
+  .list.list:not([data-orientation='vertical']):not(:has(> :nth-child(4))) {
     mask-image: none;
     padding-inline-end: 0;
   }
 
-  .list:not(:has(> :nth-child(4))) .tab.tab {
+  .list:not([data-orientation='vertical']):not(:has(> :nth-child(4))) .tab.tab {
     flex: 1 1 0;
   }
 
-  .label.label {
+  .tab:not([data-orientation='vertical']) .label.label {
     flex: none;
   }
 }
