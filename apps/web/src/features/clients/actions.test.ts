@@ -12,7 +12,7 @@ const prisma = vi.hoisted(() => ({
   },
   lookupOption: { findMany: vi.fn(), findFirst: vi.fn(), createMany: vi.fn(), updateMany: vi.fn() },
   user: { findMany: vi.fn() },
-  member: { findMany: vi.fn() },
+  member: { findMany: vi.fn(), count: vi.fn() },
 }))
 
 const guard = vi.hoisted(() => ({
@@ -81,6 +81,7 @@ beforeEach(() => {
   prisma.client.updateMany.mockResolvedValue({ count: 1 })
   prisma.user.findMany.mockResolvedValue([{ id: 'user-2', name: 'Grace Hopper' }])
   prisma.member.findMany.mockResolvedValue([{ user: { id: 'user-2', name: 'Grace Hopper' } }])
+  prisma.member.count.mockResolvedValue(1)
   prisma.lookupOption.findMany.mockResolvedValue([
     { kind: 'clientType', value: 'Hospital' },
     { kind: 'clientTag', value: 'Medicare' },
@@ -219,6 +220,19 @@ describe('createClient', () => {
     expect(await createClient({ ...DRAFT, name: 'R' })).toMatchObject({ ok: false })
     expect(prisma.client.create).not.toHaveBeenCalled()
   })
+
+  it('refuses an owner who is not an admin of the organization', async () => {
+    prisma.member.count.mockResolvedValue(0)
+
+    expect(await createClient({ ...DRAFT, ownerId: 'user-9' })).toEqual({
+      ok: false,
+      message: 'Only an admin can own a client.',
+    })
+    expect(prisma.member.count.mock.calls[0]?.[0]).toMatchObject({
+      where: { organizationId: 'org-1', userId: 'user-9' },
+    })
+    expect(prisma.client.create).not.toHaveBeenCalled()
+  })
 })
 
 describe('updateClient', () => {
@@ -243,6 +257,25 @@ describe('updateClient', () => {
     })
   })
 
+  it('refuses handing a client to someone who is not an admin', async () => {
+    prisma.member.count.mockResolvedValue(0)
+
+    expect(await updateClient({ ...DRAFT, id: 'client-1', ownerId: 'user-9' })).toMatchObject({
+      ok: false,
+      message: 'Only an admin can own a client.',
+    })
+    expect(prisma.client.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('keeps an existing owner who is not an admin on an unrelated edit', async () => {
+    prisma.member.count.mockResolvedValue(0)
+
+    expect(await updateClient({ ...DRAFT, id: 'client-1', ownerId: 'user-2' })).toMatchObject({
+      ok: true,
+    })
+    expect(prisma.member.count).not.toHaveBeenCalled()
+  })
+
   it('stays quiet on an edit that leaves the owner alone', async () => {
     prisma.client.findFirst.mockResolvedValue({ ownerId: 'user-2' })
 
@@ -262,6 +295,17 @@ describe('updateClient', () => {
 })
 
 describe('listClientFilterOptions', () => {
+  it('offers only the admins of the organization as owners', async () => {
+    await listClientFilterOptions()
+
+    expect(prisma.member.findMany.mock.calls[0]?.[0]).toMatchObject({
+      where: {
+        organizationId: 'org-1',
+        OR: [{ role: { in: ['owner', 'admin'] } }, { user: { role: { in: expect.any(Array) } } }],
+      },
+    })
+  })
+
   it('reads the client dropdowns from the one lookup table, grouped by field', async () => {
     const result = await listClientFilterOptions()
 
