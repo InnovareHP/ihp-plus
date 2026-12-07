@@ -4,10 +4,7 @@
   min-height: 0;
 }
 
-/*
- * A brand surface, like the logo: navy into the logo's blue, the same in both themes.
- * It stops at brand-6, since white on the logo's lighter end falls short of AA.
- */
+/* The brand guide's primary blue, the same in both themes; white on it measures 7.75:1. */
 .rail {
   display: flex;
   flex-direction: column;
@@ -18,12 +15,7 @@
   padding: var(--mantine-spacing-xs) 6px;
   overflow-y: auto;
   color: var(--mantine-color-white);
-  background-image: linear-gradient(
-    180deg,
-    var(--mantine-color-brand-9) 0%,
-    var(--mantine-color-brand-7) 55%,
-    var(--mantine-color-brand-6) 100%
-  );
+  background-color: var(--mantine-color-brand-6);
 }
 
 @media (min-width: $mantine-breakpoint-lg) {
@@ -67,9 +59,9 @@
     background-color: color-mix(in srgb, var(--mantine-color-white) 10%, transparent);
   }
 
-  /* The theme's blue focus ring vanishes on the blue rail, so it turns white here. */
+  /* The theme's blue focus ring vanishes on the blue rail, so it turns mint here. */
   &:focus-visible {
-    outline: 2px solid var(--mantine-color-white);
+    outline: 2px solid var(--mantine-color-mint-3);
     outline-offset: -2px;
   }
 }
@@ -85,9 +77,10 @@
   text-align: center;
 }
 
-/* A lighter pill and bold label mark the current area; white on it measured 5.2:1 at brand-6. */
+/* The guide's mint marks the current area, with deep navy on it for a high-contrast label. */
 .tab[data-active] {
-  background-color: color-mix(in srgb, var(--mantine-color-white) 18%, transparent);
+  color: var(--mantine-color-brand-8);
+  background-color: var(--mantine-color-mint-3);
 
   & .tabLabel {
     font-weight: 700;
@@ -103,15 +96,15 @@
   border-radius: 50%;
 
   &:focus-visible {
-    outline: 2px solid var(--mantine-color-white);
+    outline: 2px solid var(--mantine-color-mint-3);
     outline-offset: -2px;
   }
 
-  /* The photo's brand ring would disappear on the rail, so it is white with a navy gap. */
+  /* The photo's brand ring would disappear on the rail, so it is mint with a blue gap. */
   & :global(.mantine-Avatar-root) {
     box-shadow:
-      0 0 0 2px var(--mantine-color-brand-7),
-      0 0 0 4px var(--mantine-color-white);
+      0 0 0 2px var(--mantine-color-brand-6),
+      0 0 0 4px var(--mantine-color-mint-3);
   }
 }
 
