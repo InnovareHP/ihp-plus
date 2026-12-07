@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { breadcrumbsFor, isGroupOpen, isNavItemActive, visibleSections } from './navigation'
+import {
+  areaFor,
+  breadcrumbsFor,
+  isGroupOpen,
+  isNavItemActive,
+  visibleSections,
+} from './navigation'
 import { routes } from './routes'
 
 const NOBODY = {
@@ -44,6 +50,7 @@ describe('navigation', () => {
     expect(visibleSections(ADMIN).map((section) => section.id)).toEqual([
       'workspace',
       'work',
+      'it',
       'admin',
     ])
   })
@@ -71,14 +78,18 @@ describe('navigation', () => {
     ])
   })
 
-  it('shows the IT group to the IT department and admins, and to nobody else', () => {
-    expect(itemIn(NOBODY, 'workspace', 'IT')).toBeUndefined()
-    expect(itemIn(HR, 'workspace', 'IT')).toBeUndefined()
+  it('shows the IT area to the IT department and admins, and to nobody else', () => {
+    expect(hrefsIn(NOBODY, 'it')).toEqual([])
+    expect(hrefsIn(HR, 'it')).toEqual([])
     for (const access of [IT, ADMIN]) {
-      expect(itemIn(access, 'workspace', 'IT')?.children?.map((child) => child.href)).toEqual([
-        routes.websites,
-        routes.securityDigest,
-      ])
+      expect(hrefsIn(access, 'it')).toEqual([routes.websites, routes.securityDigest])
+    }
+  })
+
+  it('gives every area an icon and a short rail label', () => {
+    for (const section of visibleSections(ADMIN)) {
+      expect(section.icon).toBeDefined()
+      expect(section.railLabel.length).toBeLessThanOrEqual(8)
     }
   })
 
@@ -194,6 +205,21 @@ describe('navigation', () => {
       { label: 'Documents', href: routes.bluebook },
       { label: 'Letterhead' },
     ])
+  })
+
+  it('finds the area holding the current page, including a page nested under it', () => {
+    const sections = visibleSections(ADMIN)
+
+    expect(areaFor(routes.dashboard, sections)).toBe('workspace')
+    expect(areaFor(routes.letterhead, sections)).toBe('workspace')
+    expect(areaFor(routes.requestForms, sections)).toBe('work')
+    expect(areaFor(`${routes.tasks}/task-1`, sections)).toBe('work')
+    expect(areaFor(routes.securityDigest, sections)).toBe('it')
+    expect(areaFor(routes.hiringReports, sections)).toBe('admin')
+  })
+
+  it('falls back to the first area for a page outside the sidebar', () => {
+    expect(areaFor(routes.settings, visibleSections(NOBODY))).toBe('workspace')
   })
 
   it('leaves landing pages and ungrouped pages without breadcrumbs', () => {

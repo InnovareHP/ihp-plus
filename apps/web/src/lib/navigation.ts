@@ -10,10 +10,14 @@ import {
   IconFileText,
   IconFolderOpen,
   IconFolders,
+  IconHome,
   IconLayoutDashboard,
   IconListCheck,
+  IconShieldLock,
   IconSpeakerphone,
   IconShoppingBag,
+  IconUserShield,
+  IconWorldCheck,
   type Icon,
 } from '@tabler/icons-react'
 import { routes } from './routes'
@@ -47,6 +51,9 @@ export interface NavItem extends NavLink {
 export interface NavSection {
   id: string
   label: string
+  /** The rail shows each section as an area: this icon over a short label. */
+  icon: Icon
+  railLabel: string
   items: readonly NavItem[]
   /** Only rendered for someone who can manage the organization. */
   manageOnly?: boolean
@@ -63,6 +70,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     id: 'workspace',
     label: 'Workspace',
+    icon: IconHome,
+    railLabel: 'Home',
     items: [
       {
         href: routes.dashboard,
@@ -106,32 +115,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           },
         ],
       },
-      {
-        href: routes.websites,
-        label: 'IT',
-        description: 'Client website checks and the weekly security emails',
-        icon: IconDeviceDesktop,
-        itOnly: true,
-        children: [
-          {
-            href: routes.websites,
-            label: 'Websites',
-            description: 'Daily checks of client websites, and their traffic for admins',
-            itOnly: true,
-          },
-          {
-            href: routes.securityDigest,
-            label: 'Security emails',
-            description: 'Weekly AI-written security tips, reviewed by IT',
-            itOnly: true,
-          },
-        ],
-      },
     ],
   },
   {
     id: 'work',
     label: 'My work',
+    icon: IconListCheck,
+    railLabel: 'My work',
     items: [
       {
         href: routes.tasks,
@@ -221,10 +211,34 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     ],
   },
   {
+    id: 'it',
+    label: 'IT',
+    icon: IconDeviceDesktop,
+    railLabel: 'IT',
+    items: [
+      {
+        href: routes.websites,
+        label: 'Websites',
+        description: 'Daily checks of client websites, and their traffic for admins',
+        icon: IconWorldCheck,
+        itOnly: true,
+      },
+      {
+        href: routes.securityDigest,
+        label: 'Security emails',
+        description: 'Weekly AI-written security tips, reviewed by IT',
+        icon: IconShieldLock,
+        itOnly: true,
+      },
+    ],
+  },
+  {
     // Not manageOnly as a whole: HR runs hiring without being admins, so they see this section
     // with Hiring alone in it, while the rest stays admin-only item by item.
     id: 'admin',
     label: 'Admin',
+    icon: IconUserShield,
+    railLabel: 'Admin',
     items: [
       {
         href: routes.hiring,
@@ -344,6 +358,19 @@ function canSee(item: NavLink, access: NavAccess) {
   if (item.hiringOnly && !access.canManageHiring) return false
   if (item.itOnly && !access.canViewWebsites) return false
   return true
+}
+
+/** The section holding the page, so the panel opens on the area the user is already in. */
+export function areaFor(pathname: string, sections: readonly NavSection[]) {
+  const hrefs = (section: NavSection) =>
+    section.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])
+  const exact = sections.find((section) => hrefs(section).includes(pathname))
+  // A detail page such as one task sits under its list, so the longest matching prefix wins.
+  const nested = sections
+    .flatMap((section) => hrefs(section).map((href) => ({ id: section.id, href })))
+    .filter(({ href }) => href !== '/' && pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  return exact?.id ?? nested?.id ?? sections[0]?.id
 }
 
 // Sections list their routes flat, so a parent must not light up for its child's page.
