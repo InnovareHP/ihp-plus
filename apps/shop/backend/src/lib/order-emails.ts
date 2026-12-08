@@ -153,7 +153,7 @@ export function orderDeliveredEmail(order: EmailOrder): ShopEmail {
 export function orderCanceledEmail(order: EmailOrder): ShopEmail {
   const url = orderUrl(order)
   const body =
-    'Your order has been canceled. Any payment taken will be refunded to the card you used.'
+    'Your order has been canceled. Any payment taken will be refunded the way you paid, and an unpaid invoice is void.'
   return {
     to: order.email,
     subject: `Order #${order.display_id} was canceled`,

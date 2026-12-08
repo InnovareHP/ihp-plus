@@ -123,7 +123,8 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
       </ol>
       {canceled ? (
         <Text className="txt-medium text-ui-fg-subtle">
-          Any payment taken has been refunded to the card you used.
+          Any payment taken has been refunded the way you paid, and an unpaid
+          invoice is void.
         </Text>
       ) : shipped.length === 0 ? (
         <Text className="txt-medium text-ui-fg-subtle">

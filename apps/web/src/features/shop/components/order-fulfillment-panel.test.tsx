@@ -21,6 +21,13 @@ const NEW_ORDER: OrderFulfillmentPanelProps['order'] = {
   fulfillments: [],
   capturablePaymentId: null,
   unfulfilledCount: 500,
+  proof: {
+    status: 'approved',
+    round: 1,
+    files: [{ url: 'https://shop-api.test/static/proof.pdf', name: 'proof.pdf' }],
+    sent_at: '2026-11-20T05:00:00Z',
+    approved_at: '2026-11-20T06:00:00Z',
+  },
 }
 
 const SHIPPED_ORDER: OrderFulfillmentPanelProps['order'] = {
@@ -99,6 +106,22 @@ describe('OrderFulfillmentPanel', () => {
     await waitFor(() =>
       expect(actions.markShopOrderDelivered).toHaveBeenCalledWith('order_1', 'ful_1'),
     )
+  })
+
+  it('holds shipping until the customer approves the proof, but still allows a cancel', () => {
+    const proof = { ...NEW_ORDER.proof!, status: 'sent' as const, approved_at: null }
+    render(<OrderFulfillmentPanel order={{ ...NEW_ORDER, proof }} />)
+
+    expect(screen.getByText('You can ship once the customer approves the proof.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Mark as shipped' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel order' })).toBeVisible()
+  })
+
+  it('holds shipping when no proof has been sent yet', () => {
+    render(<OrderFulfillmentPanel order={{ ...NEW_ORDER, proof: null }} />)
+
+    expect(screen.getByText('You can ship once the customer approves the proof.')).toBeVisible()
+    expect(screen.queryByLabelText('Tracking number')).not.toBeInTheDocument()
   })
 
   it('cancels only after the admin confirms in the dialog', async () => {

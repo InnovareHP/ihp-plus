@@ -509,6 +509,12 @@ async function fulfillServices(orderId: string, order: MedusaOrder) {
 export async function shipOrder(orderId: string, tracking: ShipOrderValues) {
   const order = await retrieveOrder(orderId)
   if (order.status === 'canceled') throw new OrderStateError('This order was canceled.')
+  // Printing waits on the customer's sign-off, so nothing ships against an unapproved proof.
+  if (orderProofSchema.safeParse(order.metadata?.proof).data?.status !== 'approved') {
+    throw new OrderStateError(
+      'The customer has not approved the proof yet. Ship once they approve it.',
+    )
+  }
   await fulfillServices(orderId, order)
   const live = liveShipments(order)
   let pending = live.find((f) => !f.shipped_at)

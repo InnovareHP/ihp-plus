@@ -6,10 +6,11 @@ module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.SHOP_DATABASE_URL,
     http: {
-      storeCors: process.env.SHOP_STORE_CORS ?? 'http://localhost:8000',
+      // || not ??: an empty value would allow no origin and silently block every browser upload.
+      storeCors: process.env.SHOP_STORE_CORS || 'http://localhost:8000',
       // The portal calls the admin API server-to-server, so no browser origin needs admin CORS.
       adminCors: '',
-      authCors: process.env.SHOP_STORE_CORS ?? 'http://localhost:8000',
+      authCors: process.env.SHOP_STORE_CORS || 'http://localhost:8000',
       jwtSecret: process.env.SHOP_JWT_SECRET ?? 'supersecret',
       cookieSecret: process.env.SHOP_COOKIE_SECRET ?? 'supersecret',
     },

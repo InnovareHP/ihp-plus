@@ -135,7 +135,18 @@ const Payment = ({
       </div>
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
+          {!paidByGiftcard && !availablePaymentMethods?.length && (
+            // Invoice is hidden from non-business shoppers, so a region without Stripe offers them nothing.
+            <Text
+              className="txt-medium text-ui-fg-error"
+              role="alert"
+              data-testid="no-payment-methods"
+            >
+              Card payments are not set up yet. Please contact us to complete
+              your order.
+            </Text>
+          )}
+          {!paidByGiftcard && availablePaymentMethods?.length > 0 && (
             <>
               <RadioGroup
                 value={selectedPaymentMethod}
