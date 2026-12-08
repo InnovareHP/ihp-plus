@@ -94,12 +94,16 @@ export async function uploadArtwork(
         process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY ?? "",
     },
     body: file,
-  }).catch(() => null)
+  }).catch((error) => {
+    // A refused origin (SHOP_STORE_CORS) fails exactly like being offline, so log it for whoever debugs.
+    console.error("[artwork upload]", error)
+    return null
+  })
   const body = await response?.json().catch(() => null)
   if (!response?.ok) {
     throw new Error(
       body?.message ??
-        "We couldn't upload that file. Check your connection and try again."
+        "We couldn't upload that file. Try again, or paste a link to your design instead."
     )
   }
   return body as DesignFile & { warnings?: string[] }

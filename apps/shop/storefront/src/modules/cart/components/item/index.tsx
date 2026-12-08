@@ -102,7 +102,11 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       {type === "full" && !isFee && (
         <Table.Cell>
           <div className="flex gap-2 items-center">
-            <DeleteButton id={item.id} data-testid="product-delete-button" />
+            <DeleteButton
+              id={item.id}
+              onError={setError}
+              data-testid="product-delete-button"
+            />
             <input
               type="text"
               inputMode="numeric"

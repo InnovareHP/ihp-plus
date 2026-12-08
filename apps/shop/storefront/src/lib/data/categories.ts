@@ -23,7 +23,14 @@ export const listCategories = async (query?: Record<string, any>) => {
         cache: "force-cache",
       }
     )
-    .then(({ product_categories }) => product_categories)
+    .then(({ product_categories }) =>
+      // setup-store seeds categories the catalog may not fill yet; an empty one is a dead link.
+      product_categories.filter(
+        (category) =>
+          (category.products?.length ?? 0) > 0 ||
+          (category.category_children?.length ?? 0) > 0
+      )
+    )
 }
 
 export const getCategoryByHandle = async (categoryHandle: string[]) => {

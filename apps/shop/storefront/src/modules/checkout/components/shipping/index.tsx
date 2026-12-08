@@ -23,6 +23,13 @@ type ShippingProps = {
     | null
 }
 
+// A rate of zero is free shipping, not a missing price.
+function formatRate(amount: number, currencyCode: string) {
+  return amount === 0
+    ? "Free"
+    : convertToLocale({ amount, currency_code: currencyCode })
+}
+
 function formatAddress(
   address?: HttpTypes.StoreCartShippingOptionWithServiceZone["service_zone"]["fulfillment_set"]["location"]["address"]
 ) {
@@ -138,6 +145,8 @@ const Shipping: React.FC<ShippingProps> = ({
     })
 
     await setShippingMethod({ cartId: cart.id, shippingMethodId: id })
+      // The order summary is server-rendered from the cart, so it only shows the new rate once refreshed.
+      .then(() => router.refresh())
       .catch((err) => {
         setShippingMethodId(currentId)
 
@@ -276,15 +285,12 @@ const Shipping: React.FC<ShippingProps> = ({
                         </div>
                         <span className="justify-self-end text-ui-fg-base">
                           {option.price_type === "flat" ? (
-                            convertToLocale({
-                              amount: option.amount!,
-                              currency_code: cart?.currency_code,
-                            })
-                          ) : calculatedPricesMap[option.id] ? (
-                            convertToLocale({
-                              amount: calculatedPricesMap[option.id],
-                              currency_code: cart?.currency_code,
-                            })
+                            formatRate(option.amount!, cart?.currency_code)
+                          ) : calculatedPricesMap[option.id] !== undefined ? (
+                            formatRate(
+                              calculatedPricesMap[option.id]!,
+                              cart?.currency_code
+                            )
                           ) : isLoadingPrices ? (
                             <Loader />
                           ) : (
@@ -394,10 +400,10 @@ const Shipping: React.FC<ShippingProps> = ({
                 </Text>
                 <Text className="txt-medium text-ui-fg-subtle">
                   {cart.shipping_methods!.at(-1)!.name}{" "}
-                  {convertToLocale({
-                    amount: cart.shipping_methods!.at(-1)!.amount!,
-                    currency_code: cart?.currency_code,
-                  })}
+                  {formatRate(
+                    cart.shipping_methods!.at(-1)!.amount!,
+                    cart?.currency_code
+                  )}
                 </Text>
               </div>
             )}

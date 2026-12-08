@@ -237,9 +237,14 @@ export async function deleteLineItem(lineId: string) {
         .map((item) => item.id)
     : [lineId]
 
-  await Promise.all(
-    lineIds.map((id) => sdk.store.cart.deleteLineItem(cartId, id, {}, headers))
-  )
+  // One at a time: the shop locks the cart per change and fails a second delete sent alongside.
+  const deleteAll = async () => {
+    for (const id of lineIds) {
+      await sdk.store.cart.deleteLineItem(cartId, id, {}, headers)
+    }
+  }
+
+  await deleteAll()
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
