@@ -84,6 +84,15 @@ const ORDER = {
   billing_address: null,
   shipping_methods: [{ name: 'Standard' }],
   payment_collections: [{ payments: [{ provider_id: 'pp_stripe_stripe' }] }],
+  metadata: {
+    proof: {
+      status: 'approved',
+      round: 1,
+      files: [{ url: 'https://shop-api.test/static/proof.pdf', name: 'proof.pdf' }],
+      sent_at: '2026-11-20T05:00:00Z',
+      approved_at: '2026-11-20T06:00:00Z',
+    },
+  },
 }
 
 const VALUES: ProductFormValues = {
@@ -435,6 +444,30 @@ describe('order fulfillment', () => {
       items: [{ id: 'item_1', quantity: 500 }],
       labels: [],
     })
+  })
+
+  it('refuses to ship until the customer has approved the proof', async () => {
+    const proof = { ...ORDER.metadata.proof, status: 'sent', approved_at: undefined }
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(0), fulfillments: [], metadata: { proof } },
+    })
+
+    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
+      'The customer has not approved the proof yet',
+    )
+    expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
+    expect(medusa.admin.order.createShipment).not.toHaveBeenCalled()
+  })
+
+  it('refuses to ship an order that never had a proof sent', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(0), fulfillments: [], metadata: null },
+    })
+
+    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
+      OrderStateError,
+    )
+    expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
   })
 
   it('refuses to ship an order with nothing left to ship', async () => {

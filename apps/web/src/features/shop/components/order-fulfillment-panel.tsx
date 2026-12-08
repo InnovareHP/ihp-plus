@@ -10,7 +10,13 @@ import { ShipmentList } from './shipment-list'
 export interface OrderFulfillmentPanelProps {
   order: Pick<
     OrderDetail,
-    'id' | 'displayId' | 'status' | 'fulfillments' | 'capturablePaymentId' | 'unfulfilledCount'
+    | 'id'
+    | 'displayId'
+    | 'status'
+    | 'fulfillments'
+    | 'capturablePaymentId'
+    | 'unfulfilledCount'
+    | 'proof'
   >
 }
 
@@ -19,7 +25,8 @@ export function OrderFulfillmentPanel({ order }: OrderFulfillmentPanelProps) {
   const [confirming, confirm] = useDisclosure(false)
   const canceled = order.status === 'canceled'
   const hasPackedShipment = order.fulfillments.some((f) => !f.shippedAt)
-  const canShip = !canceled && (order.unfulfilledCount > 0 || hasPackedShipment)
+  const hasWorkLeft = !canceled && (order.unfulfilledCount > 0 || hasPackedShipment)
+  const approved = order.proof?.status === 'approved'
   const canCancel = !canceled && order.fulfillments.every((f) => !f.shippedAt)
   const pending = action.isPending ? action.variables : undefined
   const failed = action.isError ? action.variables : undefined
@@ -68,7 +75,7 @@ export function OrderFulfillmentPanel({ order }: OrderFulfillmentPanelProps) {
         </Alert>
       ) : null}
 
-      {canShip ? (
+      {hasWorkLeft && approved ? (
         <>
           {order.fulfillments.length ? <Divider /> : null}
           <ShipOrderForm
@@ -76,6 +83,9 @@ export function OrderFulfillmentPanel({ order }: OrderFulfillmentPanelProps) {
             onShip={(values) => run({ kind: 'ship', values })}
           />
         </>
+      ) : null}
+      {hasWorkLeft && !approved ? (
+        <Text size="sm">You can ship once the customer approves the proof.</Text>
       ) : null}
 
       {canCancel ? (

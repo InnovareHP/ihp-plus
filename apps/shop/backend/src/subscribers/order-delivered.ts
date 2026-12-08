@@ -5,7 +5,8 @@ import { orderDeliveredEmail } from '../lib/order-emails'
 
 export default async function orderDelivered({ event, container }: SubscriberArgs<{ id: string }>) {
   const found = await loadFulfillmentOrder(container, event.data.id)
-  if (found) await sendShopEmail(orderDeliveredEmail(found.order))
+  // The portal closes out the design fee as delivered when the parcel ships, which is not a delivery.
+  if (found?.ships) await sendShopEmail(orderDeliveredEmail(found.order))
 }
 
 export const config: SubscriberConfig = { event: 'delivery.created' }
