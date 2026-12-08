@@ -6,7 +6,6 @@ import {
   createProductsWorkflow,
   createRegionsWorkflow,
   createSalesChannelsWorkflow,
-  createShippingOptionsWorkflow,
   createShippingProfilesWorkflow,
   createStockLocationsWorkflow,
   createTaxRegionsWorkflow,
@@ -15,6 +14,8 @@ import {
   updateStoresWorkflow,
 } from '@medusajs/medusa/core-flows'
 import addPhilippines from './add-philippines'
+import businessInvoice from './business-invoice'
+import usShipping from './us-shipping'
 
 // One-time setup the storefront cannot run without: US and PH regions, a sales channel and the
 // publishable key that scopes the store API to it, shipping, and one sample tiered product.
@@ -108,31 +109,6 @@ export default async function setupStore({ container }: ExecArgs) {
     [Modules.FULFILLMENT]: { fulfillment_set_id: fulfillmentSet.id },
   })
 
-  // shortcut: one flat placeholder rate, until the plan's shipping decision (flat, weight or pickup) is made.
-  await createShippingOptionsWorkflow(container).run({
-    input: [
-      {
-        name: 'Standard shipping',
-        price_type: 'flat',
-        provider_id: 'manual_manual',
-        service_zone_id: fulfillmentSet.service_zones[0]!.id,
-        shipping_profile_id: shippingProfile.id,
-        type: {
-          label: 'Standard',
-          description: 'Ships once your proof is approved.',
-          code: 'standard',
-        },
-        prices: [
-          { currency_code: 'usd', amount: 15 },
-          { region_id: region!.id, amount: 15 },
-        ],
-        rules: [
-          { attribute: 'enabled_in_store', value: 'true', operator: 'eq' },
-          { attribute: 'is_return', value: 'false', operator: 'eq' },
-        ],
-      },
-    ],
-  })
   await linkSalesChannelsToStockLocationWorkflow(container).run({
     input: { id: location!.id, add: [salesChannel!.id] },
   })
@@ -224,6 +200,14 @@ export default async function setupStore({ container }: ExecArgs) {
   })
 
   await addPhilippines({ container } as ExecArgs)
+  await usShipping({ container } as ExecArgs)
+  await businessInvoice({ container } as ExecArgs)
+
+  if (!process.env.SHOP_STRIPE_SECRET_KEY) {
+    logger.warn(
+      'SHOP_STRIPE_SECRET_KEY is unset, so the regions take invoice only and guests cannot check out. Set Stripe test keys and set the store up again.',
+    )
+  }
 
   logger.info(
     `Store ready. Set NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${publishableKey!.token} for the storefront.`,
