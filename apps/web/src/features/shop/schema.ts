@@ -318,16 +318,36 @@ export interface OrderFulfillment {
   shippedAt: string | null
   deliveredAt: string | null
   tracking: { number: string; url: string | null }[]
+  /** The latest scan the shop's tracking job saw, for parcels sent with a tracked carrier. */
+  carrierStatus: CarrierStatus | null
 }
 
-// Both are optional: a local courier or pickup has no tracking, and the order still ships.
-export const shipOrderSchema = z.object({
-  trackingNumber: z.string().trim().max(100, 'Keep the tracking number under 100 characters.'),
-  trackingUrl: z.union([
-    z.literal(''),
-    z.url({ protocol: /^https?$/, error: 'Enter a full link starting with https://.' }).max(500),
-  ]),
+/** Carriers the shop's backend can follow; the empty value is any other courier or pickup. */
+export const TRACKED_CARRIERS = { dhl: 'DHL', fedex: 'FedEx' } as const
+
+export const carrierStatusSchema = z.object({
+  carrier: z.enum(['dhl', 'fedex']),
+  code: z.enum(['pre-transit', 'transit', 'delivered', 'failure', 'unknown']),
+  description: z.string(),
+  location: z.string().nullable(),
+  checked_at: z.string(),
 })
+export type CarrierStatus = z.infer<typeof carrierStatusSchema>
+
+// Both are optional: a local courier or pickup has no tracking, and the order still ships.
+export const shipOrderSchema = z
+  .object({
+    trackingNumber: z.string().trim().max(100, 'Keep the tracking number under 100 characters.'),
+    trackingUrl: z.union([
+      z.literal(''),
+      z.url({ protocol: /^https?$/, error: 'Enter a full link starting with https://.' }).max(500),
+    ]),
+    carrier: z.enum(['', 'dhl', 'fedex']),
+  })
+  .refine((values) => !values.carrier || values.trackingNumber, {
+    path: ['trackingNumber'],
+    error: 'Enter the tracking number so the shop can follow the parcel.',
+  })
 export type ShipOrderValues = z.infer<typeof shipOrderSchema>
 
 const settingsAmount = (label: string) =>

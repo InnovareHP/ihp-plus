@@ -1,7 +1,7 @@
 'use client'
 
 import { Anchor, Badge, Button, Group, List, Stack, Text } from '@mantine/core'
-import type { OrderFulfillment } from '../schema'
+import { TRACKED_CARRIERS, type CarrierStatus, type OrderFulfillment } from '../schema'
 
 export interface ShipmentListProps {
   fulfillments: OrderFulfillment[]
@@ -11,6 +11,15 @@ export interface ShipmentListProps {
 }
 
 const when = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+
+const carrierLine = (status: CarrierStatus) =>
+  [
+    `${TRACKED_CARRIERS[status.carrier]}: ${status.description}`,
+    status.location,
+    `checked ${when.format(new Date(status.checked_at))}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 export function ShipmentList({ fulfillments, onDeliver, pendingId }: ShipmentListProps) {
   return (
@@ -75,6 +84,9 @@ export function ShipmentList({ fulfillments, onDeliver, pendingId }: ShipmentLis
                 No tracking number
               </Text>
             )}
+            {fulfillment.carrierStatus && !fulfillment.deliveredAt ? (
+              <Text size="sm">{carrierLine(fulfillment.carrierStatus)}</Text>
+            ) : null}
           </Stack>
         </List.Item>
       ))}

@@ -38,6 +38,7 @@
     "shop:add-philippines": "dotenv -e .env -- pnpm --dir apps/shop/backend add-philippines",
     "shop:us-shipping": "dotenv -e .env -- pnpm --dir apps/shop/backend us-shipping",
     "shop:business-invoice": "dotenv -e .env -- pnpm --dir apps/shop/backend business-invoice",
+    "shop:track-now": "dotenv -e .env -- pnpm --dir apps/shop/backend track-now",
     "shop:portal-key": "dotenv -e .env -- pnpm --dir apps/shop/backend portal-key",
     "shop:test": "pnpm --dir apps/shop/backend test",
     "infra:up": "docker compose --env-file .env -f infra/compose.dev.yml up -d",

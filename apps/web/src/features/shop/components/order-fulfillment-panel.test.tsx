@@ -40,6 +40,7 @@ const SHIPPED_ORDER: OrderFulfillmentPanelProps['order'] = {
       shippedAt: '2026-11-21T01:00:00Z',
       deliveredAt: null,
       tracking: [{ number: '1Z9', url: 'https://ups.test/1Z9' }],
+      carrierStatus: null,
     },
   ],
 }
@@ -62,6 +63,7 @@ describe('OrderFulfillmentPanel', () => {
       expect(actions.shipShopOrder).toHaveBeenCalledWith('order_1', {
         trackingNumber: '1Z9',
         trackingUrl: 'https://ups.test/1Z9',
+        carrier: '',
       }),
     )
     expect(router.refresh).toHaveBeenCalled()
@@ -88,6 +90,70 @@ describe('OrderFulfillmentPanel', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the shop.')
     expect(screen.getByLabelText('Tracking number')).toHaveValue('1Z9')
+  })
+
+  it('ships a DHL parcel with only its tracking number', async () => {
+    actions.shipShopOrder.mockResolvedValue({ ok: true, data: undefined })
+    const user = userEvent.setup()
+    render(<OrderFulfillmentPanel order={NEW_ORDER} />)
+
+    await user.type(screen.getByLabelText('Tracking number'), 'JD0001')
+    await user.selectOptions(screen.getByLabelText('Carrier'), 'DHL')
+    await user.click(screen.getByRole('button', { name: 'Mark as shipped' }))
+
+    await waitFor(() =>
+      expect(actions.shipShopOrder).toHaveBeenCalledWith('order_1', {
+        trackingNumber: 'JD0001',
+        trackingUrl: '',
+        carrier: 'dhl',
+      }),
+    )
+  })
+
+  it('asks for the tracking number when a tracked carrier is picked without one', async () => {
+    const user = userEvent.setup()
+    render(<OrderFulfillmentPanel order={NEW_ORDER} />)
+
+    await user.selectOptions(screen.getByLabelText('Carrier'), 'DHL')
+    await user.click(screen.getByRole('button', { name: 'Mark as shipped' }))
+
+    expect(
+      await screen.findByText('Enter the tracking number so the shop can follow the parcel.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Tracking number')).toHaveAttribute('aria-invalid', 'true')
+    expect(actions.shipShopOrder).not.toHaveBeenCalled()
+  })
+
+  it('offers only the carriers the shop tracks today', () => {
+    render(<OrderFulfillmentPanel order={NEW_ORDER} />)
+
+    const options = screen.getAllByRole('option').map((option) => option.textContent)
+    expect(options).toEqual(['Other courier or pickup', 'DHL'])
+  })
+
+  it("shows the carrier's latest scan on a parcel in transit", () => {
+    const fulfillment = SHIPPED_ORDER.fulfillments[0]!
+    render(
+      <OrderFulfillmentPanel
+        order={{
+          ...SHIPPED_ORDER,
+          fulfillments: [
+            {
+              ...fulfillment,
+              carrierStatus: {
+                carrier: 'dhl',
+                code: 'transit',
+                description: 'Arrived at sort facility',
+                location: 'MANILA',
+                checked_at: '2026-12-10T04:00:00Z',
+              },
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.getByText(/^DHL: Arrived at sort facility · MANILA · checked/)).toBeVisible()
   })
 
   it('shows tracking for a shipped order and marks it delivered', async () => {
