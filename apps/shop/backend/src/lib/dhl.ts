@@ -3,9 +3,22 @@ import { CarrierError, type Tracker, type TrackingCode } from './tracking'
 const DHL_TRACKING_API = 'https://api-eu.dhl.com/track/shipments'
 const CODES: TrackingCode[] = ['pre-transit', 'transit', 'delivered', 'failure', 'unknown']
 
+// The free plan also caps calls per second, so a run spaces its lookups out instead of bursting.
+const MIN_GAP_MS = 1000
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 /** DHL Shipment Tracking - Unified, which needs only the app's API key. */
-export function dhlTracker(apiKey: string, fetchImpl: typeof fetch = fetch): Tracker {
+export function dhlTracker(
+  apiKey: string,
+  fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<unknown> = pause,
+): Tracker {
+  let lastCall = 0
   return async (trackingNumber) => {
+    const gap = lastCall + MIN_GAP_MS - Date.now()
+    if (gap > 0) await wait(gap)
+    lastCall = Date.now()
     const url = `${DHL_TRACKING_API}?trackingNumber=${encodeURIComponent(trackingNumber)}`
     const response = await fetchImpl(url, {
       headers: { 'DHL-API-Key': apiKey, Accept: 'application/json' },

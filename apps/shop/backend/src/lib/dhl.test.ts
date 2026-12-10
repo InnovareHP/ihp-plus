@@ -47,6 +47,17 @@ describe('dhlTracker', () => {
     })
   })
 
+  it('spaces back-to-back lookups a second apart to stay under the rate limit', async () => {
+    const wait = vi.fn(async () => undefined)
+    const track = dhlTracker('key', respond(404), wait)
+
+    await track('1')
+    expect(wait).not.toHaveBeenCalled()
+    await track('2')
+    expect(wait).toHaveBeenCalledWith(expect.any(Number))
+    expect(wait.mock.calls[0]![0]).toBeGreaterThan(900)
+  })
+
   it('treats a parcel DHL has not scanned yet as no news', async () => {
     expect(await dhlTracker('key', respond(404))('1')).toBeNull()
   })
