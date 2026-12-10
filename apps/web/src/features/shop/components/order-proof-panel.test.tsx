@@ -9,7 +9,12 @@ const actions = vi.hoisted(() => ({ sendShopProof: vi.fn(), startShopPrinting: v
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('../actions', () => actions)
 
-const ORDER: OrderProofPanelProps['order'] = { id: 'order_1', status: 'pending', proof: null }
+const ORDER: OrderProofPanelProps['order'] = {
+  id: 'order_1',
+  status: 'pending',
+  proof: null,
+  fulfillments: [],
+}
 const SENT = {
   status: 'sent' as const,
   round: 1,
@@ -92,5 +97,28 @@ describe('OrderProofPanel', () => {
 
     await waitFor(() => expect(actions.startShopPrinting).toHaveBeenCalledWith('order_1'))
     expect(screen.queryByRole('button', { name: /send/i })).not.toBeInTheDocument()
+  })
+
+  it('stops offering printing once the order has shipped', () => {
+    render(
+      <OrderProofPanel
+        order={{
+          ...ORDER,
+          proof: { ...SENT, status: 'approved', approved_at: SENT.sent_at },
+          fulfillments: [
+            {
+              id: 'ful_1',
+              createdAt: '2026-12-02T00:00:00Z',
+              shippedAt: '2026-12-02T00:00:00Z',
+              deliveredAt: null,
+              tracking: [],
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.getByText(/the customer approved the proof/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mark as printing' })).not.toBeInTheDocument()
   })
 })

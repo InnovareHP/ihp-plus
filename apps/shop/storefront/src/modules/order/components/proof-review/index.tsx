@@ -49,7 +49,8 @@ export default function ProofReview({ orderId, proof }: ProofReviewProps) {
         {waiting
           ? "Check the spelling, colors and layout. We print only after you approve."
           : proof.status === "approved"
-            ? "Thanks. Your order is going to print."
+            ? // Neutral on purpose: this card stays up through printing, shipping and delivery.
+              "Thanks for approving. The steps above show where your order is now."
             : "We'll send a new proof based on your notes."}
       </Text>
       {proof.note && (
