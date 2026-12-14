@@ -1,5 +1,14 @@
 import { defineConfig } from '@medusajs/framework/utils'
 
+// With the public default anyone could sign session cookies, so the live server refuses to start
+// without real secrets; the Docker build stage has no NODE_ENV and still loads this file.
+function secret(name: 'SHOP_JWT_SECRET' | 'SHOP_COOKIE_SECRET') {
+  const value = process.env[name]
+  if (value) return value
+  if (process.env.NODE_ENV === 'production') throw new Error(`${name} must be set in production.`)
+  return 'supersecret'
+}
+
 // Env comes from the repo-root .env (dotenv in the root scripts), so every name is SHOP_-prefixed
 // to stay clear of the portal's DATABASE_URL and friends.
 module.exports = defineConfig({
@@ -11,8 +20,8 @@ module.exports = defineConfig({
       // The portal calls the admin API server-to-server, so no browser origin needs admin CORS.
       adminCors: '',
       authCors: process.env.SHOP_STORE_CORS || 'http://localhost:8000',
-      jwtSecret: process.env.SHOP_JWT_SECRET ?? 'supersecret',
-      cookieSecret: process.env.SHOP_COOKIE_SECRET ?? 'supersecret',
+      jwtSecret: secret('SHOP_JWT_SECRET'),
+      cookieSecret: secret('SHOP_COOKIE_SECRET'),
     },
   },
   // The portal is the admin UI, signed in through Better Auth, so Medusa's own dashboard and login stay off.

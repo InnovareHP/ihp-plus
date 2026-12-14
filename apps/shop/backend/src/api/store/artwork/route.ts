@@ -3,20 +3,10 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { MedusaError, Modules } from '@medusajs/framework/utils'
 import { ARTWORK_TYPES, MAX_ARTWORK_BYTES } from '../../../lib/artwork'
 import { inspectArtwork } from '../../../lib/artwork-check'
-
-const WINDOW_MS = 60 * 60 * 1000
-const UPLOADS_PER_WINDOW = 30
-const recent = new Map<string, number[]>()
+import { clientIp, rateLimiter } from '../../../lib/rate-limit'
 
 // shortcut: per-process memory, so the cap is per replica and resets on deploy; move to Redis if shop-api scales out.
-function withinLimit(ip: string) {
-  const now = Date.now()
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (times.length >= UPLOADS_PER_WINDOW) return false
-  times.push(now)
-  recent.set(ip, times)
-  return true
-}
+const withinLimit = rateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })
 
 // shortcut: files never attached to an order stay on disk; add a sweep if the volume fills.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -35,9 +25,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const tooBig = new MedusaError(MedusaError.Types.INVALID_DATA, 'Files can be up to 50 MB.')
   if (Number(req.headers['content-length'] ?? 0) > MAX_ARTWORK_BYTES) throw tooBig
 
-  // Railway's edge sets X-Real-IP; the socket address is the proxy's.
-  const ip = String(req.headers['x-real-ip'] ?? req.ip ?? 'unknown')
-  if (!withinLimit(ip)) {
+  if (!withinLimit(clientIp(req))) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
       'Too many uploads from this connection. Try again in an hour.',

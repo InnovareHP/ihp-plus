@@ -33,6 +33,8 @@ const publicBase = () => `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:910
 const ARTWORK_NAME = /^\d+-artwork-[0-9a-f-]{36}\.[a-z]+$/
 
 export const LINK_MAX = 500
+// Five files, a full brief and a link come to about 4 KB, so anything far past that is stuffing.
+export const MAX_METADATA_CHARS = 16_000
 
 const isShareLink = (link: unknown) => {
   if (typeof link !== 'string' || link.length > LINK_MAX) return false
@@ -50,6 +52,9 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
   const design = metadata?.design as Partial<Design> | undefined
   if (!design || (design.kind !== 'upload' && design.kind !== 'request')) {
     throw invalid('Upload your design or ask us to design it before adding this to your cart.')
+  }
+  if (JSON.stringify(metadata).length > MAX_METADATA_CHARS) {
+    throw invalid('This item carries too much extra detail. Shorten the description and try again.')
   }
   const files = Array.isArray(design.files) ? design.files : []
   if (files.length > MAX_ARTWORK_FILES) {

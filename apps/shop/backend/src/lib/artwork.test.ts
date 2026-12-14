@@ -29,6 +29,19 @@ describe('assertDesign', () => {
       /10 to 2000/,
     )
   })
+
+  it('accepts a full real design but refuses one stuffed with extra data', () => {
+    const full = {
+      design: {
+        kind: 'request',
+        files: Array(5).fill({ url: ok, name: 'a'.repeat(200) }),
+        brief: 'b'.repeat(2000),
+        link: `https://www.canva.com/${'c'.repeat(470)}`,
+      },
+    }
+    expect(() => assertDesign(full)).not.toThrow()
+    expect(() => assertDesign({ ...full, junk: 'x'.repeat(20_000) })).toThrow(/too much extra/)
+  })
 })
 
 describe('assertDesignFeesPaired', () => {

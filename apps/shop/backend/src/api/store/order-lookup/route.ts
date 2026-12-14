@@ -1,7 +1,12 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { ContainerRegistrationKeys, MedusaError } from '@medusajs/framework/utils'
+import { rateLimiter } from '../../../lib/rate-limit'
 
 type LookupBody = { order_number?: unknown; email?: unknown }
+
+// Keyed by email, not address: the storefront calls from its server, and guessing order numbers
+// for one known email is the attack this stops.
+const perEmail = rateLimiter({ windowMs: 60 * 60 * 1000, max: 10 })
 
 // Guests have no account, so the order number plus the email it was placed with stands in for one.
 export async function POST(req: MedusaRequest<LookupBody>, res: MedusaResponse) {
@@ -15,6 +20,10 @@ export async function POST(req: MedusaRequest<LookupBody>, res: MedusaResponse) 
     .toLowerCase()
   if (!Number.isInteger(displayId) || displayId <= 0 || !email.includes('@')) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, 'Enter your order number and email.')
+  }
+  if (!perEmail(email)) {
+    res.status(429).json({ message: 'Too many tries for this email. Try again in an hour.' })
+    return
   }
 
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
