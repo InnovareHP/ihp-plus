@@ -112,6 +112,7 @@ describe('OrderProofPanel', () => {
               shippedAt: '2026-12-02T00:00:00Z',
               deliveredAt: null,
               tracking: [],
+              carrierStatus: null,
             },
           ],
         }}

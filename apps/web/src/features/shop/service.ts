@@ -8,6 +8,7 @@ import {
   type OrderAddress,
   type OrderDetail,
   orderProofSchema,
+  carrierStatusSchema,
   type OrderPage,
   type OrderQuery,
   type OrderRow,
@@ -340,6 +341,7 @@ interface MedusaFulfillment {
   requires_shipping?: boolean | null
   labels?: { tracking_number?: string | null; tracking_url?: string | null }[] | null
   items?: { line_item_id?: string | null; quantity: number }[] | null
+  metadata?: Record<string, unknown> | null
 }
 
 const ORDER_LIST_FIELDS =
@@ -446,6 +448,8 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
           ? [{ number: label.tracking_number, url: label.tracking_url || null }]
           : [],
       ),
+      carrierStatus:
+        carrierStatusSchema.safeParse(fulfillment.metadata?.carrier_status).data ?? null,
     })),
     capturablePaymentId: capturablePaymentOf(order),
     proof: orderProofSchema.safeParse(order.metadata?.proof).data ?? null,
@@ -537,12 +541,23 @@ export async function shipOrder(orderId: string, tracking: ShipOrderValues) {
       ? [
           {
             tracking_number: tracking.trackingNumber,
-            tracking_url: tracking.trackingUrl,
+            // The shop's tracking job recognises the carrier by this link, so a tracked parcel always gets one.
+            tracking_url:
+              tracking.trackingUrl ||
+              (tracking.carrier
+                ? carrierTrackingUrl[tracking.carrier](tracking.trackingNumber)
+                : ''),
             label_url: '',
           },
         ]
       : [],
   })
+}
+
+const carrierTrackingUrl = {
+  dhl: (n: string) =>
+    `https://www.dhl.com/global-en/home/tracking.html?tracking-id=${encodeURIComponent(n)}`,
+  fedex: (n: string) => `https://www.fedex.com/fedextrack/?trknbr=${encodeURIComponent(n)}`,
 }
 
 export async function markDelivered(orderId: string, fulfillmentId: string) {

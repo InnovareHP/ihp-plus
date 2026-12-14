@@ -393,7 +393,11 @@ describe('order fulfillment', () => {
       .mockResolvedValueOnce({ order: { ...ORDER, items: fulfilled(0), fulfillments: [] } })
       .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [PACKED] } })
 
-    await shipOrder('order_1', { trackingNumber: '1Z9', trackingUrl: 'https://ups.test/1Z9' })
+    await shipOrder('order_1', {
+      trackingNumber: '1Z9',
+      trackingUrl: 'https://ups.test/1Z9',
+      carrier: '',
+    })
 
     expect(medusa.admin.order.createFulfillment).toHaveBeenCalledWith('order_1', {
       items: [{ id: 'item_1', quantity: 500 }],
@@ -401,6 +405,44 @@ describe('order fulfillment', () => {
     expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
       items: [{ id: 'item_1', quantity: 500 }],
       labels: [{ tracking_number: '1Z9', tracking_url: 'https://ups.test/1Z9', label_url: '' }],
+    })
+  })
+
+  it('gives a DHL parcel its DHL tracking link so the shop can follow it', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(500), fulfillments: [PACKED] },
+    })
+
+    await shipOrder('order_1', { trackingNumber: 'JD0001', trackingUrl: '', carrier: 'dhl' })
+
+    expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+      labels: [
+        {
+          tracking_number: 'JD0001',
+          tracking_url: 'https://www.dhl.com/global-en/home/tracking.html?tracking-id=JD0001',
+          label_url: '',
+        },
+      ],
+    })
+  })
+
+  it('gives a FedEx parcel its FedEx tracking link', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, items: fulfilled(500), fulfillments: [PACKED] },
+    })
+
+    await shipOrder('order_1', { trackingNumber: '7946', trackingUrl: '', carrier: 'fedex' })
+
+    expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
+      items: [{ id: 'item_1', quantity: 500 }],
+      labels: [
+        {
+          tracking_number: '7946',
+          tracking_url: 'https://www.fedex.com/fedextrack/?trknbr=7946',
+          label_url: '',
+        },
+      ],
     })
   })
 
@@ -421,7 +463,7 @@ describe('order fulfillment', () => {
       .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE] } })
       .mockResolvedValueOnce({ order: { ...ORDER, fulfillments: [SERVICE, PACKED] } })
 
-    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })
+    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '', carrier: '' })
 
     expect(medusa.admin.order.createFulfillment).toHaveBeenNthCalledWith(1, 'order_1', {
       items: [{ id: 'fee_1', quantity: 1 }],
@@ -441,7 +483,7 @@ describe('order fulfillment', () => {
       order: { ...ORDER, items: fulfilled(500), fulfillments: [PACKED] },
     })
 
-    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })
+    await shipOrder('order_1', { trackingNumber: '', trackingUrl: '', carrier: '' })
 
     expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
     expect(medusa.admin.order.createShipment).toHaveBeenCalledWith('order_1', 'ful_1', {
@@ -456,9 +498,9 @@ describe('order fulfillment', () => {
       order: { ...ORDER, items: fulfilled(0), fulfillments: [], metadata: { proof } },
     })
 
-    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
-      'The customer has not approved the proof yet',
-    )
+    await expect(
+      shipOrder('order_1', { trackingNumber: '', trackingUrl: '', carrier: '' }),
+    ).rejects.toThrow('The customer has not approved the proof yet')
     expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
     expect(medusa.admin.order.createShipment).not.toHaveBeenCalled()
   })
@@ -468,9 +510,9 @@ describe('order fulfillment', () => {
       order: { ...ORDER, items: fulfilled(0), fulfillments: [], metadata: null },
     })
 
-    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
-      OrderStateError,
-    )
+    await expect(
+      shipOrder('order_1', { trackingNumber: '', trackingUrl: '', carrier: '' }),
+    ).rejects.toThrow(OrderStateError)
     expect(medusa.admin.order.createFulfillment).not.toHaveBeenCalled()
   })
 
@@ -479,9 +521,9 @@ describe('order fulfillment', () => {
       order: { ...ORDER, items: fulfilled(500), fulfillments: [SHIPPED] },
     })
 
-    await expect(shipOrder('order_1', { trackingNumber: '', trackingUrl: '' })).rejects.toThrow(
-      OrderStateError,
-    )
+    await expect(
+      shipOrder('order_1', { trackingNumber: '', trackingUrl: '', carrier: '' }),
+    ).rejects.toThrow(OrderStateError)
   })
 
   it('marks a shipment delivered and completes the order once all of it is delivered', async () => {
@@ -545,8 +587,33 @@ describe('order fulfillment', () => {
         shippedAt: SHIPPED.shipped_at,
         deliveredAt: null,
         tracking: [{ number: '1Z9', url: 'https://ups.test/1Z9' }],
+        carrierStatus: null,
       },
     ])
+  })
+
+  it("reads the shop's latest carrier scan off the shipment, ignoring junk", async () => {
+    const status = {
+      carrier: 'fedex',
+      code: 'transit',
+      description: 'Arrived at sort facility',
+      location: 'MANILA',
+      checked_at: '2026-12-10T04:00:00Z',
+    }
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: {
+        ...ORDER,
+        items: fulfilled(500),
+        fulfillments: [
+          { ...SHIPPED, metadata: { carrier_status: status } },
+          { ...SHIPPED, id: 'ful_2', metadata: { carrier_status: { code: 'lost' } } },
+        ],
+      },
+    })
+
+    const order = await loadOrder('order_1')
+
+    expect(order?.fulfillments.map((f) => f.carrierStatus)).toEqual([status, null])
   })
 })
 

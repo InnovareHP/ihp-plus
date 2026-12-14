@@ -179,11 +179,19 @@ describe('uploadShopImages', () => {
 
 describe('order actions', () => {
   it('ships with a valid tracking link and refuses a malformed one', async () => {
-    const values = { trackingNumber: '1Z9', trackingUrl: 'https://ups.test/1Z9' }
+    const values = {
+      trackingNumber: '1Z9',
+      trackingUrl: 'https://ups.test/1Z9',
+      carrier: '' as const,
+    }
     await expect(shipShopOrder('order_1', values)).resolves.toEqual({ ok: true, data: undefined })
     expect(service.shipOrder).toHaveBeenCalledWith('order_1', values)
 
-    const bad = await shipShopOrder('order_1', { trackingNumber: '1Z9', trackingUrl: 'ups' })
+    const bad = await shipShopOrder('order_1', {
+      trackingNumber: '1Z9',
+      trackingUrl: 'ups',
+      carrier: '',
+    })
     expect(bad.ok).toBe(false)
   })
 

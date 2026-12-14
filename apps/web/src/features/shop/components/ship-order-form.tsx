@@ -1,9 +1,17 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Button, Group, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, Group, NativeSelect, Stack, TextInput } from '@mantine/core'
 import { useForm } from 'react-hook-form'
-import { shipOrderSchema, type ShipOrderValues } from '../schema'
+import { shipOrderSchema, TRACKED_CARRIERS, type ShipOrderValues } from '../schema'
+
+// FedEx stays tracked by the backend but is not offered until the shop has production FedEx keys.
+const OFFERED_CARRIERS = ['dhl'] as const
+
+const CARRIER_OPTIONS = [
+  { value: '', label: 'Other courier or pickup' },
+  ...OFFERED_CARRIERS.map((value) => ({ value, label: TRACKED_CARRIERS[value] })),
+]
 
 export interface ShipOrderFormProps {
   onShip: (values: ShipOrderValues) => Promise<unknown>
@@ -18,7 +26,7 @@ export function ShipOrderForm({ onShip, error }: ShipOrderFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<ShipOrderValues>({
     resolver: zodResolver(shipOrderSchema),
-    defaultValues: { trackingNumber: '', trackingUrl: '' },
+    defaultValues: { trackingNumber: '', trackingUrl: '', carrier: '' },
     mode: 'onTouched',
     reValidateMode: 'onChange',
   })
@@ -43,9 +51,15 @@ export function ShipOrderForm({ onShip, error }: ShipOrderFormProps) {
           error={errors.trackingNumber?.message}
           {...register('trackingNumber')}
         />
+        <NativeSelect
+          label="Carrier"
+          description="DHL parcels are checked every few hours and marked delivered on their own."
+          data={CARRIER_OPTIONS}
+          {...register('carrier')}
+        />
         <TextInput
           label="Tracking link"
-          description="The carrier's page for this parcel, if it has one."
+          description="The carrier's page for this parcel. Filled in for you with DHL."
           type="url"
           inputMode="url"
           autoComplete="off"
