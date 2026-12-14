@@ -49,7 +49,9 @@ const ORDER = {
   email: 'ana@example.com',
   currency_code: 'php',
   total: 11200,
-  subtotal: 11000,
+  // Medusa's subtotal counts shipping; item_subtotal is the lines alone.
+  subtotal: 11200,
+  item_subtotal: 11000,
   shipping_total: 200,
   tax_total: 0,
   discount_total: 0,
@@ -359,6 +361,8 @@ describe('loadOrder', () => {
       phone: null,
     })
     expect(order?.billingAddress).toBeNull()
+    expect(order?.subtotal).toBe(11000)
+    expect(order?.shippingTotal).toBe(200)
     expect(order?.shippingMethod).toBe('Standard')
     expect(order?.paymentProvider).toBe('pp_stripe_stripe')
   })

@@ -6,7 +6,7 @@ import { useOrderAction } from '../use-shop'
 import { ProofForm } from './proof-form'
 
 export interface OrderProofPanelProps {
-  order: Pick<OrderDetail, 'id' | 'status' | 'proof'>
+  order: Pick<OrderDetail, 'id' | 'status' | 'proof' | 'fulfillments'>
 }
 
 const STATUS: Record<NonNullable<OrderDetail['proof']>['status'], string> = {
@@ -22,6 +22,8 @@ export function OrderProofPanel({ order }: OrderProofPanelProps) {
   const { proof } = order
   const failed = action.isError ? action.variables?.kind : undefined
   const pending = action.isPending ? action.variables?.kind : undefined
+  // Staff may ship without recording printing; once a parcel is out, printing is moot.
+  const shipped = order.fulfillments.some((f) => f.shippedAt)
 
   if (order.status === 'canceled') {
     return <Text size="sm">This order was canceled, so no proof is needed.</Text>
@@ -67,7 +69,7 @@ export function OrderProofPanel({ order }: OrderProofPanelProps) {
       )}
 
       {proof?.status === 'approved' ? (
-        proof.printing_at ? null : (
+        proof.printing_at || shipped ? null : (
           <Group justify="flex-end">
             <Button
               loading={pending === 'printing'}

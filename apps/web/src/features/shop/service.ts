@@ -293,6 +293,7 @@ interface MedusaOrder {
   currency_code: string
   total: number
   subtotal?: number | null
+  item_subtotal?: number | null
   shipping_total?: number | null
   tax_total?: number | null
   discount_total?: number | null
@@ -344,7 +345,7 @@ interface MedusaFulfillment {
 const ORDER_LIST_FIELDS =
   'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
 const ORDER_DETAIL_FIELDS =
-  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
+  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,item_subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
 
 function personOf(address: MedusaAddress | null | undefined) {
   return [address?.first_name, address?.last_name].filter(Boolean).join(' ').trim()
@@ -426,7 +427,8 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
       total: item.total ?? item.unit_price * item.quantity,
       thumbnail: item.thumbnail ?? null,
     })),
-    subtotal: order.subtotal ?? order.total,
+    // Medusa's subtotal already includes shipping, which the table lists on its own line.
+    subtotal: order.item_subtotal ?? order.subtotal ?? order.total,
     shippingTotal: order.shipping_total ?? 0,
     taxTotal: order.tax_total ?? 0,
     discountTotal: order.discount_total ?? 0,
