@@ -173,6 +173,8 @@ export async function lookupOrder(
       error:
         status === 404 || status === 400
           ? "No order matches that number and email. Check both and try again."
+          : status === 429
+          ? "Too many tries for this email. Try again in an hour."
           : "We couldn't look up your order just now. Try again in a minute.",
     }
   }

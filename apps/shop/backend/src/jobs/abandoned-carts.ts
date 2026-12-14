@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils'
 import { abandonedCartEmail } from '../lib/abandoned-cart'
 import { sendShopEmail } from '../lib/email'
+import { loadOptOuts, normalizeEmail } from '../lib/email-opt-out'
 
 const HOUR = 60 * 60 * 1000
 
@@ -32,9 +33,11 @@ export default async function abandonedCarts(container: MedusaContainer) {
     } as Record<string, unknown>,
   })
 
+  const optOuts = await loadOptOuts(container)
   for (const cart of data) {
     const items = (cart?.items ?? []).filter((item) => item?.variant_id)
     if (!cart?.email || !items.length || cart.metadata?.abandoned_email_sent_at) continue
+    if (optOuts.has(normalizeEmail(cart.email))) continue
     const sent = await sendShopEmail(
       abandonedCartEmail({
         id: cart.id,

@@ -43,7 +43,11 @@ export function layout(
   heading: string,
   paragraphs: string[],
   action: { label: string; url: string },
+  footer?: string,
 ) {
+  const small = footer
+    ? `<p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#5B6478">${footer}</p>`
+    : ''
   const body = paragraphs
     .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:${INK}">${p}</p>`)
     .join('')
@@ -54,6 +58,7 @@ export function layout(
 <h1 style="margin:0 0 16px;font-size:22px;line-height:28px;color:${INK}">${heading}</h1>
 ${body}
 <a href="${action.url}" style="display:inline-block;background:${BRAND};color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${action.label}</a>
+${small}
 </td></tr></table></td></tr></table></body></html>`
 }
 
