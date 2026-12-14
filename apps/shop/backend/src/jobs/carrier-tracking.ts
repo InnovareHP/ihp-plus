@@ -34,11 +34,12 @@ function trackersFromEnv(): Partial<Record<Carrier, Tracker>> {
   return trackers
 }
 
-/** Returns which carriers were on and how many parcels each was asked about, for `shop:track-now`. */
+/** Returns which carriers were on, how many parcels each was asked about and how many arrived. */
 export default async function carrierTracking(container: MedusaContainer) {
   const trackers = trackersFromEnv()
   const calls: Partial<Record<Carrier, number>> = {}
-  if (Object.keys(trackers).length === 0) return { carriers: [], calls }
+  let delivered = 0
+  if (Object.keys(trackers).length === 0) return { carriers: [], calls, delivered }
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillments = container.resolve(Modules.FULFILLMENT)
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
@@ -75,6 +76,7 @@ export default async function carrierTracking(container: MedusaContainer) {
       await markOrderFulfillmentAsDeliveredWorkflow(container).run({
         input: { orderId, fulfillmentId: shipment.id },
       })
+      delivered += 1
       if (completesOrder(await loadOrder(container, orderId), shipment.id)) {
         await completeOrderWorkflow(container).run({ input: { orderIds: [orderId] } })
       }
@@ -83,7 +85,7 @@ export default async function carrierTracking(container: MedusaContainer) {
       logger.warn(`${carrier} tracking for fulfillment ${shipment.id} failed: ${String(error)}`)
     }
   }
-  return { carriers: Object.keys(trackers) as Carrier[], calls }
+  return { carriers: Object.keys(trackers) as Carrier[], calls, delivered }
 }
 
 async function loadOrder(container: MedusaContainer, orderId: string) {

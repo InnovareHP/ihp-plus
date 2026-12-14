@@ -70,8 +70,9 @@ describe('carrier tracking job', () => {
       { tracking_number: 'JD0001', tracking_url: DHL_URL },
     ])
 
-    await carrierTracking(container)
+    const result = await carrierTracking(container)
 
+    expect(result.delivered).toBe(0)
     expect(flows.dhl).toHaveBeenCalledWith('JD0001')
     expect(updateFulfillment).toHaveBeenCalledWith('ful_1', {
       metadata: { note: 'kept', carrier_status: status('dhl', 'transit') },
@@ -93,8 +94,9 @@ describe('carrier tracking job', () => {
     flows.fedex.mockResolvedValue(status('fedex', 'delivered'))
     const { container } = setup([{ tracking_number: '7946', tracking_url: FEDEX_URL }])
 
-    await carrierTracking(container)
+    const result = await carrierTracking(container)
 
+    expect(result.delivered).toBe(1)
     expect(flows.delivered).toHaveBeenCalledWith({
       input: { orderId: 'order_1', fulfillmentId: 'ful_1' },
     })
