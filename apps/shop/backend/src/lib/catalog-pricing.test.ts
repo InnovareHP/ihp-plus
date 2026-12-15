@@ -8,9 +8,7 @@ describe('draft catalogue pricing', () => {
     ({ handle }) => {
       const tiers = suggestedTiers(handle)
       expect(tiers.map((t) => [t.min, t.max])).toEqual([
-        [500, 999],
-        [1000, 2499],
-        [2500, 100000],
+        [500, 100000],
       ])
       const prices = suggestedPrices(handle)
       for (const quantity of [500, 999, 1000, 2499, 2500, 100000]) {

@@ -20,16 +20,7 @@ const basePrices: Record<string, [number, number]> = {
 
 export function suggestedTiers(handle: string) {
   const [usd, php] = basePrices[handle]
-  return [
-    [500, 999, 1],
-    [1000, 2499, 0.9],
-    [2500, 100000, 0.8],
-  ].map(([min, max, factor]) => ({
-    min,
-    max,
-    unitPrice: Math.round(usd * factor * 10000) / 10000,
-    unitPricePhp: Math.round(php * factor * 100) / 100,
-  }))
+  return [{ min: 500, max: 100000, unitPrice: usd, unitPricePhp: php }]
 }
 
 export function suggestedPrices(handle: string) {

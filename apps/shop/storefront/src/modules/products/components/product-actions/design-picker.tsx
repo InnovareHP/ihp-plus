@@ -30,7 +30,7 @@ const CHOICES: { kind: DesignKind; title: string; detail: string }[] = [
   {
     kind: "request",
     title: "Have us design it",
-    detail: "Tell us what you need and our design team creates it for you.",
+    detail: "Send a brief and our team will create the artwork.",
   },
 ]
 
@@ -82,7 +82,7 @@ export default function DesignPicker({
     }))
 
   return (
-    <fieldset className="flex flex-col gap-y-3" disabled={disabled}>
+    <fieldset className="min-w-0 flex flex-col gap-y-4" disabled={disabled}>
       <legend className="text-small-regular text-ui-fg-base mb-3">
         Your design
       </legend>
@@ -91,7 +91,7 @@ export default function DesignPicker({
           <label
             key={choice.kind}
             className={clx(
-              "flex gap-x-3 rounded-rounded border p-3 cursor-pointer",
+              "flex items-start gap-x-3 rounded-rounded border p-3 cursor-pointer",
               value.kind === choice.kind
                 ? "border-ui-border-interactive"
                 : "border-ui-border-base"
@@ -160,7 +160,7 @@ export default function DesignPicker({
           accept={ARTWORK_ACCEPT}
           disabled={disabled || value.files.length >= MAX_ARTWORK_FILES}
           aria-describedby={`${id}-files-help`}
-          className="text-small-regular"
+          className="w-full min-w-0 text-small-regular file:mr-3 file:rounded-rounded file:border file:border-ui-border-base file:bg-ui-bg-subtle file:px-4 file:py-2 file:cursor-pointer"
           onChange={(event) => {
             addFiles(event.target.files)
             event.target.value = ""

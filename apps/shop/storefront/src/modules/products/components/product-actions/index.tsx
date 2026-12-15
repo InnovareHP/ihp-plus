@@ -238,41 +238,27 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
-        <div>
-          {(product.variants?.length ?? 0) > 1 && (
-            <div className="flex flex-col gap-y-4">
-              {(product.options || []).map((option) => {
-                return (
-                  <div key={option.id}>
-                    <OptionSelect
-                      option={option}
-                      current={options[option.id]}
-                      updateOption={setOptionValue}
-                      title={option.title ?? ""}
-                      data-testid="product-options"
-                      disabled={!!disabled || isAdding}
-                    />
-                  </div>
-                )
-              })}
-              <Divider />
-            </div>
-          )}
-        </div>
-
-        {Number(selectedVariant?.weight) > 0 && (
-          <p className="text-small-regular text-ui-fg-subtle">
-            Estimated weight {Number(selectedVariant?.weight).toFixed(2)} g each &middot;{" "}
-            {((Number(selectedVariant?.weight) * clampedQuantity) / 1000).toFixed(2)} kg for {clampedQuantity}
-          </p>
+      <div className="flex flex-col gap-y-4" ref={actionsRef}>
+        {(product.variants?.length ?? 0) > 1 && (
+          <div className="flex flex-col gap-y-4">
+            {(product.options || []).map((option) => {
+              return (
+                <div key={option.id}>
+                  <OptionSelect
+                    option={option}
+                    current={options[option.id]}
+                    updateOption={setOptionValue}
+                    title={option.title ?? ""}
+                    data-testid="product-options"
+                    disabled={!!disabled || isAdding}
+                  />
+                </div>
+              )
+            })}
+          </div>
         )}
 
-        <ProductPrice
-          quote={quote}
-          isFrom={!selectedVariant}
-          onPick={isAdding ? undefined : setQuantity}
-        />
+        <ProductPrice quote={quote} isFrom={!selectedVariant} />
 
         <div className="flex items-center justify-between">
           <span
@@ -333,6 +319,20 @@ export default function ProductActions({
           aria-live="polite"
         >
           Minimum order {minQuantity.toLocaleString("en-US")}
+          {Number(selectedVariant?.weight) > 0 && (
+            <span className="block">
+              Estimated weight:{" "}
+              {Number(selectedVariant?.weight).toLocaleString("en-US", {
+                maximumFractionDigits: 2,
+              })}{" "}
+              g each,{" "}
+              {(
+                (Number(selectedVariant?.weight) * clampedQuantity) /
+                1000
+              ).toLocaleString("en-US", { maximumFractionDigits: 2 })}{" "}
+              kg total
+            </span>
+          )}
           {quantityNote && <span className="block">{quantityNote}</span>}
         </p>
         <LocalizedClientLink
@@ -379,8 +379,8 @@ export default function ProductActions({
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
         <DeliveryInfo currencyCode={region.currency_code} shipping={shipping} />
         <p className="text-small-regular text-ui-fg-subtle">
-          You approve a proof before we print. If we make a mistake, choose
-          a free reprint or a refund for affected items.
+          You approve a proof before we print. If we make a mistake, choose a
+          free reprint or a refund for affected items.
         </p>
         <MobileActions
           product={product}
