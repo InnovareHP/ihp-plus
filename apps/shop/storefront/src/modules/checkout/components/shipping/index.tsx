@@ -144,17 +144,20 @@ const Shipping: React.FC<ShippingProps> = ({
       return id
     })
 
-    await setShippingMethod({ cartId: cart.id, shippingMethodId: id })
+    const { error } = await setShippingMethod({
+      cartId: cart.id,
+      shippingMethodId: id,
+    }).catch(() => ({
+      error: "We couldn't set that shipping option. Try again.",
+    }))
+    if (error) {
+      setShippingMethodId(currentId)
+      setError(error)
+    } else {
       // The order summary is server-rendered from the cart, so it only shows the new rate once refreshed.
-      .then(() => router.refresh())
-      .catch((err) => {
-        setShippingMethodId(currentId)
-
-        setError(err.message)
-      })
-      .finally(() => {
-        setIsLoading(false)
-      })
+      router.refresh()
+    }
+    setIsLoading(false)
   }
 
   useEffect(() => {

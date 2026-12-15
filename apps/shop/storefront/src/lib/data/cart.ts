@@ -2,6 +2,7 @@
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
+import { actionMessage, type ActionResult } from "@lib/util/action-message"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
@@ -261,36 +262,50 @@ export async function setShippingMethod({
 }: {
   cartId: string
   shippingMethodId: string
-}) {
+}): Promise<ActionResult> {
   const headers = {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.cart
-    .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
-    .then(async () => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
-    })
-    .catch(medusaError)
+  try {
+    await sdk.store.cart.addShippingMethod(
+      cartId,
+      { option_id: shippingMethodId },
+      {},
+      headers
+    )
+  } catch (error) {
+    return {
+      error: actionMessage(
+        error,
+        "We couldn't set that shipping option. Try again."
+      ),
+    }
+  }
+  revalidateTag(await getCacheTag("carts"))
+  return { error: null }
 }
 
 export async function initiatePaymentSession(
   cart: HttpTypes.StoreCart,
   data: HttpTypes.StoreInitializePaymentSession
-) {
+): Promise<ActionResult> {
   const headers = {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.payment
-    .initiatePaymentSession(cart, data, {}, headers)
-    .then(async (resp) => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
-      return resp
-    })
-    .catch(medusaError)
+  try {
+    await sdk.store.payment.initiatePaymentSession(cart, data, {}, headers)
+  } catch (error) {
+    return {
+      error: actionMessage(
+        error,
+        "We couldn't start the payment. Try again, or choose another method."
+      ),
+    }
+  }
+  revalidateTag(await getCacheTag("carts"))
+  return { error: null }
 }
 
 export async function applyPromotions(codes: string[]) {
@@ -429,47 +444,49 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
  * @param cartId - optional - The ID of the cart to place an order for.
  * @returns The cart object if the order was successful, or null if not.
  */
-export async function placeOrder(cartId?: string) {
+export async function placeOrder(cartId?: string): Promise<ActionResult> {
+  const failed =
+    "We couldn't place your order. Check your payment details and try again."
   const id = cartId || (await getCartId())
 
   if (!id) {
-    throw new Error("No existing cart found when placing an order")
+    return { error: "Your cart has expired. Refresh the page and try again." }
   }
 
   const headers = {
     ...(await getAuthHeaders()),
   }
 
-  const cartRes = await sdk.store.cart
-    .complete(id, {}, headers)
-    .then(async (cartRes) => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
-      return cartRes
-    })
-    .catch(medusaError)
-
-  if (cartRes?.type === "order") {
-    await trackShop("shop.order.placed", {
-      order_id: cartRes.order.id,
-      value: cartRes.order.total,
-      currency: cartRes.order.currency_code,
-    })
-    const countryCode =
-      cartRes.order.shipping_address?.country_code?.toLowerCase()
-
-    const orderCacheTag = await getCacheTag("orders")
-    revalidateTag(orderCacheTag)
-
-    removeCartId()
-    redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
+  let cartRes: HttpTypes.StoreCompleteCartResponse
+  try {
+    cartRes = await sdk.store.cart.complete(id, {}, headers)
+  } catch (error) {
+    return { error: actionMessage(error, failed) }
   }
+  revalidateTag(await getCacheTag("carts"))
 
   // Medusa answers a failed completion (e.g. a declined payment) with the cart and an error.
-  throw new Error(
-    cartRes.error?.message ||
-      "We couldn't place your order. Check your payment details and try again."
-  )
+  if (cartRes.type !== "order") {
+    return { error: cartRes.error?.message || failed }
+  }
+
+  await trackShop("shop.order.placed", {
+    order_id: cartRes.order.id,
+    value: cartRes.order.total,
+    currency: cartRes.order.currency_code,
+  })
+  // A pickup or digital-only order has no shipping address to take the country from.
+  const countryCode = (
+    cartRes.order.shipping_address?.country_code ||
+    cartRes.order.billing_address?.country_code ||
+    "us"
+  ).toLowerCase()
+
+  revalidateTag(await getCacheTag("orders"))
+
+  await removeCartId()
+  // redirect() throws to navigate, so it stays outside the try blocks above.
+  redirect(`/${countryCode}/order/${cartRes.order.id}/confirmed`)
 }
 
 /**
@@ -527,8 +544,9 @@ export async function reorder(
   const { retrieveOrder } = await import("./orders")
   const order = await retrieveOrder(orderId)
   const proof = order.metadata?.proof as
-    { status?: string; files?: { url: string }[] } | undefined
-  const approvedFiles = proof?.status === "approved" ? (proof.files ?? []) : []
+    | { status?: string; files?: { url: string }[] }
+    | undefined
+  const approvedFiles = proof?.status === "approved" ? proof.files ?? [] : []
   let designed = 0
 
   const failed: string[] = []
