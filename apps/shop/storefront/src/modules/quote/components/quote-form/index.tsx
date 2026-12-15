@@ -6,6 +6,7 @@ import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import { Heading, Text } from "@medusajs/ui"
 import { useActionState } from "react"
+import { phoneInputProps } from "@lib/util/phone"
 
 const INITIAL: QuoteState = { error: null, sent: false }
 
@@ -43,7 +44,7 @@ export default function QuoteForm({
         required
       />
       <Input label="Company" name="company" autoComplete="organization" />
-      <Input label="Phone" name="phone" type="tel" autoComplete="tel" />
+      <Input label="Phone" name="phone" {...phoneInputProps} />
       <Input label="Product" name="product" defaultValue={product} />
       <Input
         label="Quantity"

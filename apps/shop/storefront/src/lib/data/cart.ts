@@ -17,6 +17,7 @@ import {
 import { getRegion } from "./regions"
 import { getLocale } from "@lib/data/locale-actions"
 import { trackShop } from "./analytics"
+import { normalizePhone } from "@lib/util/phone"
 
 /**
  * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
@@ -386,6 +387,19 @@ export async function submitPromotionForm(
   }
 }
 
+// Thrown inside setAddresses' try, so the reason lands next to the address form.
+function phoneOrThrow(raw: FormDataEntryValue | null, required = false) {
+  const { phone, error } = normalizePhone(raw)
+  if (error) throw new Error(error)
+  // DHL and FedEx call the recipient when a delivery runs into trouble.
+  if (required && !phone) {
+    throw new Error(
+      "Enter a phone number so the carrier can reach you about the delivery."
+    )
+  }
+  return phone
+}
+
 // TODO: Pass a POJO instead of a form entity here
 export async function setAddresses(currentState: unknown, formData: FormData) {
   try {
@@ -408,7 +422,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         city: formData.get("shipping_address.city"),
         country_code: formData.get("shipping_address.country_code"),
         province: formData.get("shipping_address.province"),
-        phone: formData.get("shipping_address.phone"),
+        phone: phoneOrThrow(formData.get("shipping_address.phone"), true),
       },
       email: formData.get("email"),
     } as any
@@ -427,7 +441,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         city: formData.get("billing_address.city"),
         country_code: formData.get("billing_address.country_code"),
         province: formData.get("billing_address.province"),
-        phone: formData.get("billing_address.phone"),
+        phone: phoneOrThrow(formData.get("billing_address.phone")),
       }
     await updateCart(data)
   } catch (e: any) {

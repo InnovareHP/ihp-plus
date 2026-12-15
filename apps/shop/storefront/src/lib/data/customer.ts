@@ -14,6 +14,7 @@ import {
   removeCartId,
   setAuthToken,
 } from "./cookies"
+import { normalizePhone } from "@lib/util/phone"
 
 export const retrieveCustomer =
   async (): Promise<HttpTypes.StoreCustomer | null> => {
@@ -61,11 +62,13 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
 
 export async function signup(_currentState: unknown, formData: FormData) {
   const password = formData.get("password") as string
+  const { phone, error: phoneError } = normalizePhone(formData.get("phone"))
+  if (phoneError) return phoneError
   const customerForm = {
     email: formData.get("email") as string,
     first_name: formData.get("first_name") as string,
     last_name: formData.get("last_name") as string,
-    phone: formData.get("phone") as string,
+    phone,
   }
 
   try {
@@ -164,6 +167,8 @@ export const addCustomerAddress = async (
 ): Promise<any> => {
   const isDefaultBilling = (currentState.isDefaultBilling as boolean) || false
   const isDefaultShipping = (currentState.isDefaultShipping as boolean) || false
+  const { phone, error: phoneError } = normalizePhone(formData.get("phone"))
+  if (phoneError) return { success: false, error: phoneError }
 
   const address = {
     first_name: formData.get("first_name") as string,
@@ -175,7 +180,7 @@ export const addCustomerAddress = async (
     postal_code: formData.get("postal_code") as string,
     province: formData.get("province") as string,
     country_code: formData.get("country_code") as string,
-    phone: formData.get("phone") as string,
+    phone,
     is_default_billing: isDefaultBilling,
     is_default_shipping: isDefaultShipping,
   }
@@ -238,8 +243,8 @@ export const updateCustomerAddress = async (
     country_code: formData.get("country_code") as string,
   } as HttpTypes.StoreUpdateCustomerAddress
 
-  const phone = formData.get("phone") as string
-
+  const { phone, error: phoneError } = normalizePhone(formData.get("phone"))
+  if (phoneError) return { success: false, error: phoneError }
   if (phone) {
     address.phone = phone
   }

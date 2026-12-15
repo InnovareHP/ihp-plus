@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { normalizePhone } from "@lib/util/phone"
 
 export type QuoteState = { error: string | null; sent: boolean }
 
@@ -22,6 +23,9 @@ export async function requestQuote(
   const body = Object.fromEntries(
     FIELDS.map((field) => [field, String(formData.get(field) ?? "").trim()])
   )
+  const { phone, error: phoneError } = normalizePhone(body.phone)
+  if (phoneError) return { error: phoneError, sent: false }
+  body.phone = phone
   if (!body.name || !body.email || body.details.length < 10) {
     return {
       error:

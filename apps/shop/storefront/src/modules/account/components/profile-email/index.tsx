@@ -1,75 +1,24 @@
-"use client"
-
-import React, { useEffect, useActionState } from "react";
-
-import Input from "@modules/common/components/input"
-
-import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
-// import { updateCustomer } from "@lib/data/customer"
+import { POLICY_FACTS } from "@modules/policies/content"
 
-type MyInformationProps = {
-  customer: HttpTypes.StoreCustomer
-}
-
-const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
-  const [successState, setSuccessState] = React.useState(false)
-
-  // TODO: It seems we don't support updating emails now?
-  const updateCustomerEmail = (
-    _currentState: Record<string, unknown>,
-    formData: FormData
-  ) => {
-    const customer = {
-      email: formData.get("email") as string,
-    }
-
-    try {
-      // await updateCustomer(customer)
-      return { success: true, error: null }
-    } catch (error: any) {
-      return { success: false, error: error.toString() }
-    }
-  }
-
-  const [state, formAction] = useActionState(updateCustomerEmail, {
-    error: false,
-    success: false,
-  })
-
-  const clearState = () => {
-    setSuccessState(false)
-  }
-
-  useEffect(() => {
-    setSuccessState(state.success)
-  }, [state])
-
-  return (
-    <form action={formAction} className="w-full">
-      <AccountInfo
-        label="Email"
-        currentInfo={`${customer.email}`}
-        isSuccess={successState}
-        isError={!!state.error}
-        errorMessage={state.error}
-        clearState={clearState}
-        data-testid="account-email-editor"
+// Medusa ties the sign-in to the email, so changing it safely needs staff; this says how instead of faking a save.
+const ProfileEmail = ({ customer }: { customer: HttpTypes.StoreCustomer }) => (
+  <div className="text-small-regular" data-testid="account-email-editor">
+    <span className="uppercase text-ui-fg-base">Email</span>
+    <p className="font-semibold" data-testid="current-info">
+      {customer.email}
+    </p>
+    <p className="text-ui-fg-subtle mt-1">
+      To change the email you sign in with, write to{" "}
+      <a
+        href={`mailto:${POLICY_FACTS.contactEmail}`}
+        className="underline text-ui-fg-interactive"
       >
-        <div className="grid grid-cols-1 gap-y-2">
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={customer.email}
-            data-testid="email-input"
-          />
-        </div>
-      </AccountInfo>
-    </form>
-  )
-}
+        {POLICY_FACTS.contactEmail}
+      </a>{" "}
+      from this address.
+    </p>
+  </div>
+)
 
 export default ProfileEmail
