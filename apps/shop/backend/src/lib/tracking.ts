@@ -41,3 +41,21 @@ export function carrierOf(label: Label): Carrier | null {
     return null
   }
 }
+
+const CODES: TrackingCode[] = ['pre-transit', 'transit', 'delivered', 'failure', 'unknown']
+
+/** The parts of a stored carrier status a customer may see, or null when the metadata holds none. */
+export function publicCarrierStatus(metadata: Record<string, unknown> | null | undefined) {
+  const status = metadata?.carrier_status as Partial<TrackingStatus> | undefined
+  if (!status || (status.carrier !== 'dhl' && status.carrier !== 'fedex')) return null
+  if (!CODES.includes(status.code as TrackingCode) || typeof status.description !== 'string') {
+    return null
+  }
+  return {
+    carrier: status.carrier,
+    code: status.code as TrackingCode,
+    description: status.description,
+    location: typeof status.location === 'string' ? status.location : null,
+    checked_at: typeof status.checked_at === 'string' ? status.checked_at : null,
+  }
+}
