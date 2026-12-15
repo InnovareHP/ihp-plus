@@ -1,3 +1,4 @@
+import OrderDocuments from "@modules/order/components/order-documents"
 import { Heading } from "@medusajs/ui"
 
 import CartTotals from "@modules/common/components/cart-totals"
@@ -36,7 +37,8 @@ export default function OrderCompletedTemplate({
           <Items order={order} />
           <CartTotals totals={order} />
           <ShippingDetails order={order} />
-          <PaymentDetails order={order} />
+          <OrderDocuments order={order} />
+        <PaymentDetails order={order} />
           <Help />
         </div>
       </div>

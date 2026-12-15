@@ -15,12 +15,13 @@ export default function PromoBar({
   }
   return (
     <p className="bg-ui-fg-interactive text-ui-fg-on-color text-center text-small-plus py-2 px-4">
-      Free standard shipping on US orders over{" "}
+      First kg ships free on US standard orders of{" "}
       {convertToLocale({
         amount: freeOver,
         currency_code: "usd",
         minimumFractionDigits: 0,
       })}
+      {" or more"}
       {shipping?.rush && " · Rush delivery in 2–3 business days"}
     </p>
   )

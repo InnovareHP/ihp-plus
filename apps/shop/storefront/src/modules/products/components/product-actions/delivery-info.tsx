@@ -22,7 +22,7 @@ export default function DeliveryInfo({
         you approve your proof
         {standard.amount ? `, ${usd(standard.amount)}` : ", free"}.
         {standard.free_over != null &&
-          ` Free on orders over ${usd(standard.free_over)}.`}
+          ` Base rate waived on print orders of ${usd(standard.free_over)} or more.`}
       </p>
       {rush?.amount != null && (
         <p>
@@ -30,6 +30,7 @@ export default function DeliveryInfo({
           {usd(rush.amount)}. Choose your speed at checkout.
         </p>
       )}
+      <p>Rates include the first kg. Each additional kg or part thereof adds $2.</p>
     </div>
   )
 }

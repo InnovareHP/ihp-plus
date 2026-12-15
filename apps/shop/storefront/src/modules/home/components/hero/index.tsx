@@ -1,93 +1,183 @@
-import { HttpTypes } from "@medusajs/types"
-import { CheckCircleSolid } from "@medusajs/icons"
-import Image from "next/image"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
+﻿"use client"
 
-const HIGHLIGHTS = ["100 to 1,000 per item", "Free proof", "Rush in 2–3 days"]
+import { useEffect, useRef, type PointerEvent } from "react"
+import styles from "./hero.module.css"
 
-export default function Hero({
-  products,
-}: {
-  products: HttpTypes.StoreProduct[]
-}) {
-  const showcase = products
-    .flatMap((p) => (p.thumbnail ? [{ ...p, thumbnail: p.thumbnail }] : []))
-    .slice(0, 4)
+function Artwork() {
+  return (
+    <div className={styles.face}>
+      <svg viewBox="0 0 700 400" fill="currentColor">
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          transform="translate(577 207)"
+        >
+          {Array.from({ length: 42 }, (_, i) => (
+            <ellipse
+              key={i}
+              rx="84"
+              ry="195"
+              cx="55"
+              transform={`rotate(${i * 4.5})`}
+            />
+          ))}
+        </g>
+        <text
+          x="36"
+          y="135"
+          fontFamily="Arial"
+          fontWeight="bold"
+          fontSize="117"
+          letterSpacing="-11"
+        >
+          Forma
+        </text>
+        <text x="46" y="350" fontFamily="Arial" fontSize="19" letterSpacing="5">
+          DESIGN STUDIO
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+export default function Hero() {
+  const angle = useRef(-24)
+  const start = useRef(0)
+  const lid = useRef<HTMLDivElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  function rotate(scene: HTMLDivElement, value: number) {
+    angle.current = value
+    scene.style.setProperty("--spin", value + "deg")
+  }
+
+  function track(e: PointerEvent<HTMLDivElement>) {
+    const scene = e.currentTarget
+    if (!scene.classList.contains(styles.tracking)) {
+      scene.classList.add(styles.tracking)
+      // Let a flip finish before pausing so the artwork stays visible.
+      const motion = lid.current
+        ?.getAnimations()
+        .find((a) => "animationName" in a)
+      if (motion) {
+        const timing = motion.effect?.getComputedTiming()
+        const progress = timing?.progress ?? 0
+        const end =
+          progress > 0.2 && progress < 0.45
+            ? 0.45
+            : progress > 0.62 && progress < 0.88
+              ? 0.88
+              : progress
+        timer.current = window.setTimeout(
+          () => motion.pause(),
+          (end - progress) * Number(timing?.duration)
+        )
+      }
+    }
+    const rect = scene.getBoundingClientRect()
+    const normalized = (v: number) =>
+      String(Math.max(-1, Math.min(1, 2 * v - 1)))
+    scene.style.setProperty(
+      "--x",
+      normalized((e.clientX - rect.left) / rect.width)
+    )
+    scene.style.setProperty(
+      "--y",
+      normalized((e.clientY - rect.top) / rect.height)
+    )
+  }
+
+  function reset(scene: HTMLDivElement) {
+    window.clearTimeout(timer.current)
+    scene.classList.remove(styles.tracking, styles.dragging)
+    scene.style.removeProperty("--x")
+    scene.style.removeProperty("--y")
+    lid.current
+      ?.getAnimations()
+      .find((a) => "animationName" in a)
+      ?.play()
+  }
 
   return (
-    <section className="bg-gradient-to-br from-brand-100 via-white to-mint-100 border-b border-ui-border-base">
-      <div className="content-container grid grid-cols-1 small:grid-cols-2 gap-10 items-center py-12 small:py-20">
-        <div className="flex flex-col gap-6">
-          <p className="text-small-semi uppercase tracking-wider text-brand-600">
-            IHP+ Print Shop
-          </p>
-          <h1 className="text-4xl small:text-5xl leading-tight font-bold text-brand-800">
-            Branded print, made to order
+    <div className={styles.hero}>
+      <section>
+        <article>
+          <small>IHP+ PRINT SHOP</small>
+          <h1>
+            Business cards,
+            <br />
+            <em>your way.</em>
           </h1>
-          <p className="text-large-regular text-ui-fg-subtle max-w-lg">
-            Business cards, name tags, pens, brochures, flyers and more. Upload
-            your design or let our team make it — you approve a proof before we
-            print.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <LocalizedClientLink
-              href="/store"
-              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-rounded bg-brand-600 text-white text-base-semi hover:bg-brand-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              Shop all products
-            </LocalizedClientLink>
-            <a
-              href="#how-it-works-heading"
-              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-rounded border border-brand-600 text-brand-600 text-base-semi bg-white hover:bg-brand-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              How it works
-            </a>
+          <a className={styles.cta} href="#how-it-works-heading">
+            How it works &nbsp; →
+          </a>
+        </article>
+        <figure>
+          <div
+            className={styles.scene}
+            tabIndex={0}
+            role="group"
+            aria-label="Business card stack. Drag or use left and right arrow keys to rotate."
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return
+              e.currentTarget.setPointerCapture(e.pointerId)
+              start.current = e.clientX - angle.current
+              e.currentTarget.classList.add(styles.dragging)
+              track(e)
+            }}
+            onPointerMove={(e) => {
+              if (!e.isPrimary) return
+              const scene = e.currentTarget
+              const dragging = scene.hasPointerCapture(e.pointerId)
+              if (dragging) rotate(scene, e.clientX - start.current)
+              if (e.pointerType !== "touch" || dragging) track(e)
+            }}
+            onPointerLeave={(e) => {
+              if (!e.currentTarget.hasPointerCapture(e.pointerId))
+                reset(e.currentTarget)
+            }}
+            onLostPointerCapture={(e) => {
+              const scene = e.currentTarget
+              scene.classList.remove(styles.dragging)
+              if (e.pointerType === "touch" || !scene.matches(":hover"))
+                reset(scene)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault()
+                rotate(
+                  e.currentTarget,
+                  angle.current + (e.key === "ArrowLeft" ? -15 : 15)
+                )
+              }
+            }}
+          >
+            <div className={styles.model} aria-hidden="true">
+              <div className={styles.block}>
+                {[
+                  styles.front,
+                  styles.rear,
+                  styles.side,
+                  styles.side + " " + styles.right,
+                ].map((side) => (
+                  <div key={side} className={styles.edge + " " + side} />
+                ))}
+                <Artwork />
+              </div>
+              <div ref={lid} className={styles.lid}>
+                <Artwork />
+                <div className={styles.face + " " + styles.back}>
+                  <strong>Forma ✳</strong>Mia Chen &nbsp; / &nbsp; Art Director
+                  <br />
+                  mia@forma.example
+                </div>
+              </div>
+            </div>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {HIGHLIGHTS.map((item) => (
-              <li
-                key={item}
-                className="flex items-center gap-x-2 text-small-regular text-ui-fg-base"
-              >
-                <CheckCircleSolid
-                  aria-hidden="true"
-                  className="text-brand-600"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {showcase.length >= 2 && (
-          <ul className="grid grid-cols-2 gap-4" aria-label="Featured products">
-            {showcase.map((product, index) => (
-              <li
-                key={product.id}
-                className={index % 2 === 1 ? "small:translate-y-8" : undefined}
-              >
-                <LocalizedClientLink
-                  href={`/products/${product.handle}`}
-                  className="group block overflow-hidden rounded-large bg-white shadow-elevation-card-rest hover:shadow-elevation-card-hover transition-shadow"
-                >
-                  <div className="relative aspect-square">
-                    <Image
-                      src={product.thumbnail}
-                      alt=""
-                      fill
-                      priority={index < 2}
-                      sizes="(max-width: 1024px) 50vw, 300px"
-                      className="object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                  </div>
-                  <span className="block px-3 py-2 text-small-semi text-ui-fg-base truncate">
-                    {product.title}
-                  </span>
-                </LocalizedClientLink>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
+        </figure>
+      </section>
+    </div>
   )
 }

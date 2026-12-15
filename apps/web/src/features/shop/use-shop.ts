@@ -9,6 +9,7 @@ import {
   cancelShopOrder,
   captureShopPayment,
   createShopProduct,
+  deleteShopProduct,
   listShopCategories,
   listShopOrders,
   listShopProducts,
@@ -36,6 +37,7 @@ import type {
   DiscountRow,
   OrderQuery,
   ProductFormInput,
+  ProductRow,
   ShipOrderValues,
   ShopSettingsValues,
 } from './schema'
@@ -51,6 +53,20 @@ export function useShopProducts() {
     queryKey: shopKeys.products(),
     queryFn: () => unwrap(listShopProducts()),
     staleTime: 30 * 1000,
+  })
+}
+
+export function useDeleteProduct() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => unwrap(deleteShopProduct(id)),
+    onSuccess: ({ id }) => {
+      client.setQueryData<ProductRow[]>(shopKeys.products(), (rows) =>
+        rows?.filter((row) => row.id !== id),
+      )
+      announceSuccess('Product deleted. The storefront may take a minute to update.')
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: shopKeys.products() }),
   })
 }
 

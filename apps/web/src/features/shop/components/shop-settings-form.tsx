@@ -95,8 +95,8 @@ export function ShopSettingsForm({ defaultValues, onSave, error }: ShopSettingsF
             <MoneyField
               control={control}
               name="freeOver"
-              label="Free standard over"
-              description="Empty for never free."
+              label="Waive base rate over"
+              description="Leave blank to keep the base rate. Each additional started kg costs $2."
               optional
             />
             <MoneyField

@@ -29,6 +29,7 @@ import {
   capturePayment,
   ChoicesChangedError,
   createProduct,
+  deleteProduct,
   listCategories,
   listOrders,
   listProducts,
@@ -99,6 +100,16 @@ export async function createShopProduct(input: ProductFormInput): Promise<Result
   const parsed = productFormSchema.safeParse(input)
   if (!parsed.success) return { ok: false, message: INVALID }
   return guarded(() => createProduct(parsed.data), 'Could not create the product in the shop.')
+}
+
+export async function deleteShopProduct(productId: string): Promise<Result<{ id: string }>> {
+  if (typeof productId !== 'string' || !/^prod_[a-zA-Z0-9_-]+$/.test(productId)) {
+    return { ok: false, message: INVALID }
+  }
+  return guarded(
+    () => deleteProduct(productId),
+    'Could not delete the product. Refresh and try again.',
+  )
 }
 
 export async function updateShopProduct(

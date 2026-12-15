@@ -56,7 +56,9 @@ const productFields = z.object({
     .array(priceTierSchema)
     .min(1, 'Add at least one quantity band')
     .max(10, 'At most 10 bands'),
-  images: z.array(z.object({ url: z.url() })).max(MAX_IMAGES, `At most ${MAX_IMAGES} images`),
+  images: z
+    .array(z.object({ url: z.url().or(z.string().regex(/^\/catalog\/[a-z-]+\.webp$/)) }))
+    .max(MAX_IMAGES, `At most ${MAX_IMAGES} images`),
 })
 
 function checkProduct(product: z.output<typeof productFields>, ctx: z.RefinementCtx) {

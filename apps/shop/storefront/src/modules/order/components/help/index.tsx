@@ -1,3 +1,4 @@
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { SUPPORT_EMAIL } from "@lib/constants"
 import { Heading } from "@medusajs/ui"
 import React from "react"
@@ -14,12 +15,10 @@ const Help = () => {
             </a>
           </li>
           <li>
-            <a
-              href={`mailto:${SUPPORT_EMAIL}?subject=Reprint%20request`}
-              className="underline"
-            >
-              Report a print problem
-            </a>
+            <LocalizedClientLink href="/account/orders" className="underline">
+              Open your orders to report an issue or track a claim
+            </LocalizedClientLink>
+            <p>For guest orders, email us with your order number.</p>
           </li>
         </ul>
       </div>

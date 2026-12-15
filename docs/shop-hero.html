@@ -1,0 +1,134 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IHP+ Print Shop | Business card concept</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px Arial,sans-serif;color:#0b286b}
+main{max-width:1250px;margin:auto;container-type:inline-size}
+section{background:radial-gradient(ellipse at 86% 30%,#c0f5eb,transparent 48%),linear-gradient(115deg,#f8faff,#dce7ff);border-radius:var(--radius,16px);display:grid;grid-template-columns:46% 54%;align-items:center;padding:5% 4%;overflow:hidden}
+article{position:relative;z-index:1}
+small{font:bold 11px Arial;letter-spacing:1.6px;color:#1346c5}
+h1{font:bold 6.1cqw/.98 Arial;letter-spacing:-.065em;margin:6% 0}
+em{font:italic 1.04em Georgia;color:#1346c5;letter-spacing:-.065em}
+p{font:clamp(14px,1.55cqw,19px)/1.55 Arial;color:#395072;max-width:33ch;margin:0 0 7%}
+button{font:bold 13px Arial;cursor:pointer;color:inherit;border:0;background:transparent;min-height:44px}
+.cta{background:#1346c5;color:white;border-radius:8px;padding:0 18px}
+button:hover{filter:brightness(.83)}
+details{margin-top:15px;font:14px/1.5 Arial}
+summary{cursor:pointer;font-weight:bold;display:flex;width:fit-content;align-items:center;min-height:44px;color:white}details[open] summary{margin-bottom:12px}
+figure{margin:0;--ink:#163eb6;--print:#b6ffdf;container-type:inline-size}
+.scene{height:92cqw;perspective:250cqw;position:relative;touch-action:pan-y;cursor:grab}
+.scene:active{cursor:grabbing}
+.scene:before{content:"";position:absolute;inset:52% 12% 9% 12%;background:#112e72;opacity:.35;filter:blur(5cqw);transform:rotate(-14deg);border-radius:50%}
+.model,.lid,.block,.face,.edge{position:absolute;transform-style:preserve-3d}
+.model{width:73cqw;height:41.7cqw;left:13.5%;top:32%;transform:rotateX(49deg) rotateZ(-24deg);transition:transform .5s}
+.block,.lid,.face{inset:0}
+.block{background:#fff;box-shadow:0 2cqw 5cqw #142c6840}
+.edge{background:repeating-linear-gradient(#f5f7ff 0 .28cqw,#c2cadd .31cqw .46cqw);height:10cqw;transform-origin:top}
+.front{top:100%;width:100%;transform:rotateX(-90deg)}
+.rear{bottom:100%;width:100%;transform-origin:bottom;transform:rotateX(90deg)}
+.side{width:41.7cqw;transform-origin:0 0;transform:rotateZ(90deg) rotateX(-90deg);filter:brightness(.83)}
+.right{left:100%}
+.lid{transform:translateZ(20cqw) rotateZ(9deg) rotateX(-18deg);transition:transform .75s}
+.face{overflow:hidden;backface-visibility:hidden;background:var(--ink);color:var(--print);border-radius:.5cqw;box-shadow:inset 0 -.35cqw #ffffff66;transform:translateZ(.16cqw)}
+.face svg{position:absolute;width:100%;height:100%;left:0;top:0}
+.block .face{filter:brightness(.79);box-shadow:inset 0 7cqw 14cqw #06194488}
+.back{transform:rotateX(-180deg) translateZ(.16cqw);background:var(--print);color:var(--ink);padding:5cqw;font:3cqw/1.45 Arial}
+.back strong{display:block;font-size:5cqw;letter-spacing:-.05em;margin-bottom:11cqw}
+.lid{animation:float-card 12s ease-in-out infinite}
+@keyframes float-card{
+  0%,100%{transform:translateZ(20cqw) rotateZ(9deg) rotateX(-18deg)}
+  20%{transform:translateZ(25cqw) rotateZ(13deg) rotateX(-14deg)}
+  33%{transform:translateZ(23cqw) rotateZ(8deg) rotateX(-18deg) rotateX(-90deg)}
+  45%{transform:translateZ(22cqw) rotateZ(4deg) rotateX(-20deg) rotateX(-180deg)}
+  62%{transform:translateZ(25cqw) rotateZ(9deg) rotateX(-16deg) rotateX(-180deg)}
+  75%{transform:translateZ(23cqw) rotateZ(12deg) rotateX(-18deg) rotateX(-90deg)}
+  88%{transform:translateZ(23cqw) rotateZ(7deg) rotateX(-16deg)}
+}
+.scene{--x:0;--y:0;--lift:0cqw}
+.model{transform:rotateX(calc(49deg - var(--y)*10deg)) rotateY(calc(var(--x)*14deg)) rotateZ(var(--spin,-24deg));transition:transform .38s ease-out}
+.scene.tracking .model{transition-duration:.16s}
+.scene.dragging .model{transition:none}
+.lid{translate:calc(var(--x)*3cqw) calc(var(--y)*2cqw) var(--lift);transition:translate .32s ease-out}
+.scene.tracking{--lift:4cqw}
+.scene:before{translate:calc(var(--x)*-5cqw) calc(var(--y)*-3cqw);transition:translate .32s}
+.lid .face:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at calc(50% + var(--x)*60%) calc(50% + var(--y)*60%),#ffffff50,transparent 58%);opacity:0;transition:opacity .35s}
+.tracking .face:after{opacity:1}
+@media(prefers-reduced-motion:reduce){.scene.tracking{--lift:0cqw}.scene .model{transform:rotateX(49deg) rotateZ(var(--spin,-24deg))}.lid,.scene:before{translate:none}}
+@container (max-width:600px){section{grid-template-columns:1fr;padding:8% 6% 5%}h1{font-size:10cqw;margin:4% 0}p{margin-bottom:4%}figure{width:100%;max-width:380px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.model,.lid{transition:none;animation:none}}
+</style>
+<main><section>
+<article><small>IHP+ PRINT SHOP</small>
+<h1>Business cards,<br><em>your way.</em></h1>
+<details><summary class="cta">How it works &nbsp; →</summary>Choose a quantity from 100 to 1,000, send us your design brief and approve your proof. This sample stops before ordering.</details>
+</article>
+<figure>
+<div class="scene" tabindex="0" role="group" aria-label="Business card stack. Drag or use left and right arrow keys to rotate.">
+<div class="model">
+<div class="block"><div class="edge front"></div><div class="edge rear"></div><div class="edge side"></div><div class="edge side right"></div><div class="face"></div></div>
+<div class="lid"><div class="face" id="art">
+<svg viewBox="0 0 700 400" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+<g fill="none" stroke="currentColor" stroke-width="3" transform="translate(577 207)" id="loops"></g>
+<text x="36" y="135" font-family="Arial" font-weight="bold" font-size="117" letter-spacing="-11">Forma</text>
+<text x="46" y="350" font-family="Arial" font-size="19" letter-spacing="5">DESIGN STUDIO</text>
+</svg></div>
+<div class="face back"><strong>Forma ✳</strong>Mia Chen &nbsp; / &nbsp; Art Director<br>mia@forma.example</div></div></div></div>
+
+</figure></section></main>
+<script>
+const el=s=>document.querySelector(s),scene=el('.scene'),model=el('.model')
+for(let i=0;i<42;i++)el('#loops').insertAdjacentHTML('beforeend','<ellipse rx="84" ry="195" cx="55" transform="rotate('+i*4.5+')"/>')
+el('.block .face').innerHTML=el('#art').innerHTML.replace('id="loops"','')
+let angle=-24, start, settle
+function rotate(a){
+  angle=a
+  model.style.setProperty('--spin',a+'deg')
+}
+function track(e){
+  if(!scene.classList.contains('tracking')){
+    scene.classList.add('tracking')
+    // Finish a flip before holding the card so it never freezes edge-on.
+    const motion=el('.lid').getAnimations().find(a=>a.animationName==='float-card')
+    if(motion){
+      const t=motion.currentTime%12000
+      const delay=t>2400&&t<5400?5400-t:t>7440&&t<10560?10560-t:0
+      settle=setTimeout(()=>motion.pause(),delay)
+    }
+  }
+  const rect=scene.getBoundingClientRect()
+  const normalized=v=>Math.max(-1,Math.min(1,2*v-1))
+  scene.style.setProperty('--x',normalized((e.clientX-rect.left)/rect.width))
+  scene.style.setProperty('--y',normalized((e.clientY-rect.top)/rect.height))
+}
+function reset(){
+  clearTimeout(settle)
+  scene.classList.remove('tracking','dragging')
+  scene.style.removeProperty('--x')
+  scene.style.removeProperty('--y')
+  el('.lid').getAnimations().find(a=>a.animationName==='float-card')?.play()
+}
+scene.onpointerdown=e=>{
+  if(!e.isPrimary)return
+  scene.setPointerCapture(e.pointerId)
+  start=e.clientX-angle
+  scene.classList.add('dragging')
+  track(e)
+}
+scene.onpointermove=e=>{
+  if(!e.isPrimary)return
+  if(scene.hasPointerCapture(e.pointerId))rotate(e.clientX-start)
+  if(e.pointerType!=='touch'||scene.hasPointerCapture(e.pointerId))track(e)
+}
+scene.onpointerleave=e=>{if(!scene.hasPointerCapture(e.pointerId))reset()}
+scene.onlostpointercapture=e=>{
+  scene.classList.remove('dragging')
+  if(e.pointerType==='touch'||!scene.matches(':hover'))reset()
+}
+scene.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(angle+(e.key==='ArrowLeft'?-15:15))}}
+</script></html>
+
+
+
+
+

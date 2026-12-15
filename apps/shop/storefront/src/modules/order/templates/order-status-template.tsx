@@ -1,3 +1,4 @@
+import OrderDocuments from "@modules/order/components/order-documents"
 import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@medusajs/ui"
 import CartTotals from "@modules/common/components/cart-totals"
@@ -43,6 +44,7 @@ export default function OrderStatusTemplate({
         </Heading>
         <Items order={order} />
         <CartTotals totals={order} />
+        <OrderDocuments order={order} />
         <ReorderButton orderId={order.id} />
         <Help />
       </div>

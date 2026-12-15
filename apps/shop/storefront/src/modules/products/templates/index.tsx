@@ -1,3 +1,4 @@
+import CustomerReviews from "@modules/products/components/customer-reviews"
 import React, { Suspense } from "react"
 
 import ImageGallery from "@modules/products/components/image-gallery"
@@ -31,17 +32,14 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   return (
     <>
       <div
-        className="content-container  flex flex-col small:flex-row small:items-start py-6 relative"
+        className="content-container grid grid-cols-1 small:grid-cols-2 small:grid-rows-[auto_1fr] items-start gap-y-6 small:gap-x-12 medium:gap-x-20 py-8 small:py-12"
         data-testid="product-container"
       >
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-6">
-          <ProductInfo product={product} />
-          <ProductTabs product={product} />
-        </div>
-        <div className="block w-full relative">
+        <div className="min-w-0 w-full max-w-[560px] mx-auto">
           <ImageGallery images={images} title={product.title} />
         </div>
-        <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-12">
+        <div className="min-w-0 flex flex-col gap-y-6 small:row-span-2">
+          <ProductInfo product={product} />
           <Suspense
             fallback={
               <ProductActions
@@ -54,7 +52,11 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
             <ProductActionsWrapper id={product.id} region={region} />
           </Suspense>
         </div>
+        <div className="min-w-0 w-full max-w-[560px] mx-auto">
+          <ProductTabs product={product} />
+        </div>
       </div>
+      <CustomerReviews key={product.id} product={product.id} />
       <div
         className="content-container my-16 small:my-32"
         data-testid="related-products-container"

@@ -39,7 +39,7 @@ export default async function Home(props: {
         currencyCode={region.currency_code}
         shipping={settings?.shipping}
       />
-      <Hero products={products} />
+      <Hero />
       <TrustStrip />
       <CategoryGrid />
       <PopularProducts products={products} region={region} />

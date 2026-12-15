@@ -41,7 +41,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
               onClick={() => updateOption(option.id, v)}
               key={v}
               className={clx(
-                "border-ui-border-base bg-ui-bg-subtle border text-small-regular h-10 rounded-rounded p-2 flex-1 flex items-center justify-center gap-x-1",
+                "border-ui-border-base bg-ui-bg-subtle border text-small-regular min-h-10 rounded-rounded p-2 flex-1 min-w-[120px] flex items-center justify-center gap-x-1",
                 {
                   "border-ui-border-interactive border-2 font-semibold":
                     v === current,

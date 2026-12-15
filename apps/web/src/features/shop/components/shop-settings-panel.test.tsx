@@ -27,7 +27,7 @@ describe('ShopSettingsPanel', () => {
     const fee = await screen.findByLabelText(/design fee/i)
     await user.clear(fee)
     await user.type(fee, '60')
-    await user.clear(screen.getByLabelText(/free standard over/i))
+    await user.clear(screen.getByLabelText(/waive base rate over/i))
     await user.click(screen.getByRole('button', { name: 'Save settings' }))
 
     await waitFor(() =>

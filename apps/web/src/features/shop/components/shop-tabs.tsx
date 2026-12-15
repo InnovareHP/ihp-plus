@@ -12,6 +12,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ScrollingTabsList } from '@/components/scrolling-tabs-list'
 import { SHOP_TABS, type ShopTab } from '@/lib/routes'
 import { DiscountsPanel } from './discounts-panel'
+import { ResolutionCenter } from './resolution-center'
 import { OrdersTable } from './orders-table'
 import { SalesOverviewPanel } from './sales-overview-panel'
 import { ProductsTable } from './products-table'
@@ -42,6 +43,7 @@ export function ShopTabs() {
         <Tabs.Tab value="orders" leftSection={<IconReceipt size={16} aria-hidden />}>
           Orders
         </Tabs.Tab>
+        <Tabs.Tab value="resolutions">Resolution Center</Tabs.Tab>
         <Tabs.Tab value="sales" leftSection={<IconChartBar size={16} aria-hidden />}>
           Sales
         </Tabs.Tab>
@@ -59,6 +61,9 @@ export function ShopTabs() {
       </Tabs.Panel>
       <Tabs.Panel value="orders">
         <OrdersTable />
+      </Tabs.Panel>
+      <Tabs.Panel value="resolutions">
+        <ResolutionCenter />
       </Tabs.Panel>
       <Tabs.Panel value="sales">
         <SalesOverviewPanel />

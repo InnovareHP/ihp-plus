@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Flyer",
+    "handle": "flyer",
+    "description": "A powerful way to get your brand noticed. Flyers help businesses communicate promotions, introduce services, and share important messages through eye-catching designs. Perfect for increasing brand awareness and reaching potential customers."
+  },
+  {
+    "title": "Leaflets",
+    "handle": "leaflets",
+    "description": "Make your brand easy to discover and remember. Leaflets provide a convenient way to showcase your products, services, and key messages while helping businesses reach their target audience through direct distribution."
+  },
+  {
+    "title": "Trifold Brochure",
+    "handle": "trifold-brochure",
+    "description": "Tell your brand's story in a professional and organized way. Trifold brochures allow businesses to highlight their services, communicate their value, and present important information in a visually engaging format that builds credibility and customer interest."
+  },
+  {
+    "title": "Business Card",
+    "handle": "business-card",
+    "description": "Make every introduction count. Professionally designed business cards reinforce your brand identity, establish credibility, and make it easy for potential customers and business partners to remember and contact you."
+  },
+  {
+    "title": "Postcard",
+    "handle": "postcard",
+    "description": "Put your brand directly into your customers' hands. Postcards are an effective way to share promotions, announce new services, send personalized messages, and create meaningful connections through direct marketing."
+  },
+  {
+    "title": "Name Badge",
+    "handle": "name-badge",
+    "description": "Build a more recognizable and professional team. Custom name badges strengthen brand consistency, make employees easily identifiable, and create a welcoming experience for customers, visitors, and business partners."
+  },
+  {
+    "title": "Folder",
+    "handle": "folder",
+    "description": "Present your business with confidence. Branded folders keep important documents organized while creating a polished and professional impression during meetings, presentations, and client interactions."
+  },
+  {
+    "title": "Rubber Coaster",
+    "handle": "rubber-coaster",
+    "description": "Keep your brand visible with every sip. Custom rubber coasters combine everyday functionality with brand exposure, making them a practical addition to offices, reception areas, restaurants, and promotional giveaways."
+  },
+  {
+    "title": "Wooden Coaster",
+    "handle": "wooden-coaster",
+    "description": "Give your brand a distinctive and premium touch. Wooden coasters offer a stylish, natural look while providing everyday functionality. Perfect for businesses looking to create memorable corporate gifts and branded merchandise."
+  },
+  {
+    "title": "Stickers",
+    "handle": "stickers",
+    "description": "Turn your brand into something customers can take anywhere. Custom stickers are a versatile and cost-effective way to increase brand visibility, personalize packaging, and create memorable brand experiences."
+  },
+  {
+    "title": "Laptop Sleeves",
+    "handle": "laptop-sleeves",
+    "description": "Put your brand on the move. Custom laptop sleeves combine device protection with everyday brand exposure, making them ideal for employee gifts, corporate giveaways, and promotional merchandise."
+  },
+  {
+    "title": "Tent Card",
+    "handle": "tent-card",
+    "description": "Make your message stand out where customers can see it. Branded tent cards provide an effective way to promote special offers, highlight services, display important information, and reinforce brand visibility in high-traffic spaces."
+  },
+  {
+    "title": "Notepad",
+    "handle": "notepad",
+    "description": "Keep your brand part of everyday work. Custom notepads offer practical value while reinforcing brand recognition through daily use. An excellent choice for office stationery, client gifts, meetings, and promotional campaigns."
+  },
+  {
+    "title": "Calendar",
+    "handle": "calendar",
+    "description": "Keep your brand in sight all year long. Custom calendars provide lasting brand exposure while helping customers stay organized. A practical promotional gift that keeps your business top of mind every day."
+  },
+  {
+    "title": "Envelope",
+    "handle": "envelope",
+    "description": "Make every correspondence an opportunity to promote your brand. Custom-branded envelopes create a cohesive and professional look for business communications, helping your company make a strong impression even before the contents are opened."
+  },
+  {
+    "title": "Catalogue",
+    "handle": "catalogue",
+    "description": "Showcase your brand and everything it has to offer. Professionally printed catalogues bring your products and services together in one organized, visually engaging publication, helping customers explore your offerings, understand your value, and make informed purchasing decisions."
+  }
+]

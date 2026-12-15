@@ -4,7 +4,13 @@ import type { ProductFormValues } from './schema'
 const medusa = vi.hoisted(() => ({
   client: { fetch: vi.fn() },
   admin: {
-    product: { list: vi.fn(), retrieve: vi.fn(), create: vi.fn(), update: vi.fn() },
+    product: {
+      delete: vi.fn(),
+      list: vi.fn(),
+      retrieve: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
     productCategory: { list: vi.fn() },
     shippingProfile: { list: vi.fn() },
     upload: { create: vi.fn() },
@@ -29,6 +35,7 @@ const {
   capturePayment,
   ChoicesChangedError,
   createProduct,
+  deleteProduct,
   listOrders,
   loadOrder,
   loadProduct,
@@ -146,6 +153,14 @@ const STORED = {
     },
   ],
 }
+
+it('requires Medusa to confirm deletion of the selected product', async () => {
+  medusa.admin.product.delete.mockResolvedValueOnce({ id: 'prod_1', deleted: true })
+  await expect(deleteProduct('prod_1')).resolves.toEqual({ id: 'prod_1' })
+  expect(medusa.admin.product.delete).toHaveBeenCalledWith('prod_1')
+  medusa.admin.product.delete.mockResolvedValueOnce({ id: 'prod_2', deleted: false })
+  await expect(deleteProduct('prod_2')).rejects.toThrow(/not confirmed/)
+})
 
 beforeEach(() => {
   vi.clearAllMocks()

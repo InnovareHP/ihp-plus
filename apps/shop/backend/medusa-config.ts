@@ -27,6 +27,8 @@ module.exports = defineConfig({
   // The portal is the admin UI, signed in through Better Auth, so Medusa's own dashboard and login stay off.
   admin: { disable: true },
   modules: [
+    { resolve: './src/modules/resolutions' },
+    { resolve: './src/modules/reviews' },
     {
       resolve: '@medusajs/medusa/fulfillment',
       options: {
