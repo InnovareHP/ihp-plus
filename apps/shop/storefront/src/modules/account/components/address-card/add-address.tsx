@@ -11,6 +11,7 @@ import Modal from "@modules/common/components/modal"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import { HttpTypes } from "@medusajs/types"
 import { addCustomerAddress } from "@lib/data/customer"
+import { phoneInputProps } from "@lib/util/phone"
 
 const AddAddress = ({
   region,
@@ -131,7 +132,7 @@ const AddAddress = ({
               <Input
                 label="Phone"
                 name="phone"
-                autoComplete="phone"
+                {...phoneInputProps}
                 data-testid="phone-input"
               />
             </div>
