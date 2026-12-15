@@ -55,6 +55,8 @@ export function quoteStaffEmail(quote: QuoteRequest, to: string): ShopEmail {
   return {
     to,
     subject,
+    // Staff answer with a plain Reply, which must reach the customer rather than the shop's own inbox.
+    replyTo: quote.email,
     html: layout(
       subject,
       [

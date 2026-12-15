@@ -19,9 +19,10 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
   let shippingOptions: StoreCartShippingOption[] = []
 
   if (cart) {
-    const { shipping_options } = await listCartOptions()
-
-    shippingOptions = shipping_options
+    // Only the free-shipping nudge uses these, so a failed fetch must not take every page down.
+    shippingOptions = await listCartOptions()
+      .then(({ shipping_options }) => shipping_options)
+      .catch(() => [])
   }
 
   return (

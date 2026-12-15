@@ -8,6 +8,15 @@ import { useElements, useStripe } from "@stripe/react-stripe-js"
 import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 
+/** Places the order and returns why it failed, or null; a success navigates away instead. */
+async function placeOrderError(): Promise<string | null> {
+  try {
+    return (await placeOrder())?.error ?? null
+  } catch {
+    return "We couldn't place your order. Check your connection and try again."
+  }
+}
+
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
@@ -57,13 +66,8 @@ const StripePaymentButton = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
+    setErrorMessage(await placeOrderError())
+    setSubmitting(false)
   }
 
   const stripe = useStripe()
@@ -156,13 +160,8 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const onPaymentCompleted = async () => {
-    await placeOrder()
-      .catch((err) => {
-        setErrorMessage(err.message)
-      })
-      .finally(() => {
-        setSubmitting(false)
-      })
+    setErrorMessage(await placeOrderError())
+    setSubmitting(false)
   }
 
   const handlePayment = () => {

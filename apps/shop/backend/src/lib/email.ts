@@ -5,6 +5,8 @@ export interface ShopEmail {
   subject: string
   html: string
   text: string
+  // Where the recipient's Reply goes; without it, EMAIL_REPLY_TO.
+  replyTo?: string
 }
 
 let client: SESv2Client | undefined
@@ -21,8 +23,9 @@ function sesClient() {
 }
 
 /** Sends one customer email, or logs it when EMAIL_FROM is unset; never throws. */
-export async function sendShopEmail({ to, subject, html, text }: ShopEmail) {
+export async function sendShopEmail({ to, subject, html, text, replyTo }: ShopEmail) {
   const from = process.env.EMAIL_FROM
+  const reply = replyTo ?? process.env.EMAIL_REPLY_TO
   if (!from) {
     console.warn(`[shop-email:unsent] to=${to} subject="${subject}"\n${text}`)
     return false
@@ -32,7 +35,7 @@ export async function sendShopEmail({ to, subject, html, text }: ShopEmail) {
       new SendEmailCommand({
         FromEmailAddress: from,
         Destination: { ToAddresses: to.split(',').map((address) => address.trim()) },
-        ReplyToAddresses: process.env.EMAIL_REPLY_TO ? [process.env.EMAIL_REPLY_TO] : undefined,
+        ReplyToAddresses: reply ? [reply] : undefined,
         ConfigurationSetName: process.env.SES_CONFIGURATION_SET || undefined,
         Content: {
           Simple: {

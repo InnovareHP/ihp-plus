@@ -13,6 +13,9 @@ import Divider from "@modules/common/components/divider"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
+const START_FAILED =
+  "We couldn't start the payment. Try again, or choose another method."
+
 const Payment = ({
   cart,
   availablePaymentMethods,
@@ -43,9 +46,10 @@ const Payment = ({
     setSelectedPaymentMethod(method)
     if (isStripeLike(method)) {
       // A failed session leaves the card form loading, so the reason must reach the shopper.
-      await initiatePaymentSession(cart, {
+      const { error } = await initiatePaymentSession(cart, {
         provider_id: method,
-      }).catch((err: Error) => setError(err.message))
+      }).catch(() => ({ error: START_FAILED }))
+      if (error) setError(error)
     }
   }
 
@@ -81,9 +85,13 @@ const Payment = ({
         activeSession?.provider_id === selectedPaymentMethod
 
       if (!checkActiveSession) {
-        await initiatePaymentSession(cart, {
+        const { error } = await initiatePaymentSession(cart, {
           provider_id: selectedPaymentMethod,
         })
+        if (error) {
+          setError(error)
+          return
+        }
       }
 
       if (!shouldInputCard) {
@@ -94,8 +102,8 @@ const Payment = ({
           }
         )
       }
-    } catch (err: any) {
-      setError(err.message)
+    } catch {
+      setError(START_FAILED)
     } finally {
       setIsLoading(false)
     }

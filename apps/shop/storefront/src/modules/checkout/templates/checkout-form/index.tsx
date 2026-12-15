@@ -2,6 +2,7 @@ import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
 import { isManual } from "@lib/constants"
 import { HttpTypes } from "@medusajs/types"
+import { Heading, Text } from "@medusajs/ui"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
 import Review from "@modules/checkout/components/review"
@@ -22,7 +23,23 @@ export default async function CheckoutForm({
   const paymentMethods = await listCartPaymentMethods(cart.region?.id ?? "")
 
   if (!shippingMethods || !paymentMethods) {
-    return null
+    return (
+      <div role="alert" className="flex flex-col gap-y-3 py-8">
+        <Heading level="h2" className="text-xl-regular text-ui-fg-base">
+          Checkout didn't load
+        </Heading>
+        <Text className="txt-medium text-ui-fg-subtle">
+          We couldn't load the {!shippingMethods ? "shipping" : "payment"}{" "}
+          options. Your cart is saved. Refresh the page to try again.
+        </Text>
+        <a
+          href=""
+          className="txt-medium-plus text-ui-fg-interactive hover:text-ui-fg-interactive-hover underline w-fit"
+        >
+          Try again
+        </a>
+      </div>
+    )
   }
 
   // The shop refuses invoice payment for anyone else, so it is only offered to business accounts.

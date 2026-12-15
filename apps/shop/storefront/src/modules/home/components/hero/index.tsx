@@ -25,9 +25,9 @@ export default function Hero({
             Branded print, made to order
           </h1>
           <p className="text-large-regular text-ui-fg-subtle max-w-lg">
-            Shirts, pens, name tags, stickers, brochures and business cards.
-            Upload your design or let our team make it — you approve a proof
-            before we print.
+            Business cards, name tags, pens, brochures, flyers and more. Upload
+            your design or let our team make it — you approve a proof before we
+            print.
           </p>
           <div className="flex flex-wrap gap-3">
             <LocalizedClientLink
