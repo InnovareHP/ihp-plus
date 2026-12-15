@@ -29,4 +29,8 @@ describe('quote requests', () => {
     expect(mail.text).not.toContain('Phone:')
     expect(mail.html).not.toContain('<script>')
   })
+
+  it('sends staff replies straight to the customer', () => {
+    expect(quoteStaffEmail(parseQuote(valid), 't@x.co').replyTo).toBe('ana@acme.test')
+  })
 })
