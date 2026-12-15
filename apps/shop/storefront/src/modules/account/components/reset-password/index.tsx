@@ -18,7 +18,10 @@ export default function ResetPasswordForm({
   token: string
   email: string
 }) {
-  const [state, formAction] = useActionState(completePasswordReset, INITIAL)
+  const [state, formAction, isPending] = useActionState(
+    completePasswordReset,
+    INITIAL
+  )
   const [typedError, setTypedError] = useState<string | null>(null)
 
   if (state.done) {
@@ -40,7 +43,11 @@ export default function ResetPasswordForm({
   return (
     <form
       action={formAction}
-      onSubmit={(event) => setTypedError(checkNewPassword(event))}
+      onSubmit={(event) => {
+        // A second save while the first is in flight would arrive after the password already changed.
+        if (isPending) return event.preventDefault()
+        setTypedError(checkNewPassword(event))
+      }}
       className="flex flex-col gap-y-4"
     >
       <input type="hidden" name="token" value={token} />

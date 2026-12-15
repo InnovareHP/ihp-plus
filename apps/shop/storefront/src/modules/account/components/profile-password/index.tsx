@@ -10,7 +10,7 @@ const INITIAL: PasswordState = { error: null, done: false }
 
 const ProfilePassword: React.FC = () => {
   const [successState, setSuccessState] = React.useState(false)
-  const [state, formAction] = useActionState(changePassword, INITIAL)
+  const [state, formAction, isPending] = useActionState(changePassword, INITIAL)
   const [typedError, setTypedError] = React.useState<string | null>(null)
   const error = typedError ?? state.error
 
@@ -27,7 +27,11 @@ const ProfilePassword: React.FC = () => {
   return (
     <form
       action={formAction}
-      onSubmit={(event) => setTypedError(checkNewPassword(event))}
+      onSubmit={(event) => {
+        // A second save while the first is in flight would arrive after the password already changed.
+        if (isPending) return event.preventDefault()
+        setTypedError(checkNewPassword(event))
+      }}
       className="w-full"
     >
       <AccountInfo
