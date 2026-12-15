@@ -5,12 +5,9 @@ import { Alert, Button, Group, NativeSelect, Stack, TextInput } from '@mantine/c
 import { useForm } from 'react-hook-form'
 import { shipOrderSchema, TRACKED_CARRIERS, type ShipOrderValues } from '../schema'
 
-// FedEx stays tracked by the backend but is not offered until the shop has production FedEx keys.
-const OFFERED_CARRIERS = ['dhl'] as const
-
 const CARRIER_OPTIONS = [
   { value: '', label: 'Other courier or pickup' },
-  ...OFFERED_CARRIERS.map((value) => ({ value, label: TRACKED_CARRIERS[value] })),
+  ...Object.entries(TRACKED_CARRIERS).map(([value, label]) => ({ value, label })),
 ]
 
 export interface ShipOrderFormProps {
@@ -53,13 +50,13 @@ export function ShipOrderForm({ onShip, error }: ShipOrderFormProps) {
         />
         <NativeSelect
           label="Carrier"
-          description="DHL parcels are checked every few hours and marked delivered on their own."
+          description="DHL and FedEx parcels are checked every few hours and marked delivered on their own."
           data={CARRIER_OPTIONS}
           {...register('carrier')}
         />
         <TextInput
           label="Tracking link"
-          description="The carrier's page for this parcel. Filled in for you with DHL."
+          description="The carrier's page for this parcel. Filled in for you with DHL and FedEx."
           type="url"
           inputMode="url"
           autoComplete="off"
