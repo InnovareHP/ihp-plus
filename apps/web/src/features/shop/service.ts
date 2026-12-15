@@ -237,6 +237,13 @@ export async function createProduct(values: ProductFormValues) {
   return { id: product.id }
 }
 
+export async function deleteProduct(productId: string) {
+  const result = await shop.admin.product.delete(productId)
+  if (!result.deleted || result.id !== productId)
+    throw new Error('Product deletion was not confirmed.')
+  return { id: result.id }
+}
+
 export class ChoicesChangedError extends Error {}
 
 // Options are fixed once a product exists, so every planned variant must match a stored one.

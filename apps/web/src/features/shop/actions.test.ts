@@ -9,6 +9,7 @@ const guard = vi.hoisted(() => ({
 const config = vi.hoisted(() => ({ isShopConfigured: vi.fn(() => true) }))
 const service = vi.hoisted(() => ({
   ChoicesChangedError: class extends Error {},
+  deleteProduct: vi.fn(async (id: string) => ({ id })),
   createProduct: vi.fn(async () => ({ id: 'prod_new' })),
   updateProduct: vi.fn(async () => ({ id: 'prod_1' })),
   listProducts: vi.fn(async () => []),
@@ -29,6 +30,7 @@ vi.mock('./service', () => service)
 const {
   cancelShopOrder,
   createShopProduct,
+  deleteShopProduct,
   listShopOrders,
   listShopProducts,
   markShopOrderDelivered,
@@ -51,6 +53,16 @@ beforeEach(() => {
 })
 
 describe('shop actions', () => {
+  it('only deletes a valid product as a connected shop admin', async () => {
+    await expect(deleteShopProduct('prod_1/../orders')).resolves.toMatchObject({ ok: false })
+    guard.canManageOrganization.mockReturnValue(false)
+    await expect(deleteShopProduct('prod_1')).resolves.toMatchObject({ ok: false })
+    expect(service.deleteProduct).not.toHaveBeenCalled()
+    guard.canManageOrganization.mockReturnValue(true)
+    await expect(deleteShopProduct('prod_1')).resolves.toEqual({ ok: true, data: { id: 'prod_1' } })
+    expect(service.deleteProduct).toHaveBeenCalledWith('prod_1')
+  })
+
   it('creates a valid product', async () => {
     await expect(createShopProduct(VALID)).resolves.toEqual({ ok: true, data: { id: 'prod_new' } })
     expect(service.createProduct).toHaveBeenCalledWith(

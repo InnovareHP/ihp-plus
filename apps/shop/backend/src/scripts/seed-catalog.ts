@@ -3,9 +3,12 @@ import { ContainerRegistrationKeys, Modules, ProductStatus } from '@medusajs/fra
 import {
   createProductCategoriesWorkflow,
   createProductsWorkflow,
+  updateProductsWorkflow,
 } from '@medusajs/medusa/core-flows'
 
 import { catalog, unitGrams } from '../lib/catalog'
+
+import { suggestedPrices, suggestedTiers } from '../lib/catalog-pricing'
 
 type Option = (typeof catalog)[number]['options'][number]
 type Value = Option['values'][number]
@@ -25,7 +28,7 @@ export function variantsFor(handle: string, options: Option[]) {
       weight: Number(unitGrams(handle, title).toFixed(4)),
       options: Object.fromEntries(picked.map((p) => [p.option, p.value.label])),
       manage_inventory: false,
-      prices: [],
+      prices: suggestedPrices(handle),
     }
   })
 }
@@ -48,15 +51,38 @@ export default async function seedCatalog({ container }: ExecArgs) {
     handle: 'ihp-' + p.handle,
     key: p.handle,
     images: ['/catalog/' + p.handle + '.webp'],
+    pricing: { options: p.options, tiers: suggestedTiers(p.handle) },
   }))
-  const existing = new Set(
-    (await productService.listProducts({ handle: CATALOG.map((p) => p.handle) })).map(
-      (p) => p.handle,
-    ),
+  const products = await productService.listProducts(
+    { handle: CATALOG.map((p) => p.handle) },
+    { relations: ['variants'], take: CATALOG.length },
   )
+  const existing = new Set(products.map((p) => p.handle))
+  // Backfill only unpriced drafts from this import. Preserve all edits made in the portal.
+  const updates = products.flatMap((product) => {
+    const row = CATALOG.find((p) => p.handle === product.handle)
+    if (
+      !row ||
+      product.status !== ProductStatus.DRAFT ||
+      product.metadata?.ihp_catalog !== row.key ||
+      product.metadata.ihp_pricing
+    )
+      return []
+    return [
+      {
+        id: product.id,
+        metadata: { ...product.metadata, ihp_pricing: row.pricing },
+        variants: product.variants.map((v) => ({ id: v.id, prices: suggestedPrices(row.key) })),
+      },
+    ]
+  })
+  if (updates.length) {
+    await updateProductsWorkflow(container).run({ input: { products: updates } })
+    logger.info('Added suggested pricing to ' + updates.length + ' drafts.')
+  }
   const todo = CATALOG.filter((p) => !existing.has(p.handle))
   if (!todo.length) {
-    logger.info('The catalog is already seeded; nothing changed.')
+    logger.info('All catalogue products are present.')
     return
   }
 
@@ -83,7 +109,7 @@ export default async function seedCatalog({ container }: ExecArgs) {
         shipping_profile_id: profile.id,
         sales_channels: [{ id: store.default_sales_channel_id! }],
 
-        metadata: { ihp_catalog: p.key, estimated_weight: true },
+        metadata: { ihp_catalog: p.key, estimated_weight: true, ihp_pricing: p.pricing },
         options: p.options.map((o) => ({ title: o.name, values: o.values.map((v) => v.label) })),
         variants: variantsFor(p.key, p.options),
       })),

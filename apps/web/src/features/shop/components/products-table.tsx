@@ -1,13 +1,15 @@
 'use client'
 
-import { Badge, Text } from '@mantine/core'
+import { Badge, Button, Group, SegmentedControl, Stack, Text } from '@mantine/core'
 import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { LinkButton } from '@/components/link-button'
 import { describeMoment } from '@/lib/relative-time'
 import { NEW_SHOP_PRODUCT_ROUTE, shopProductRoute } from '@/lib/routes'
 import type { ProductRow } from '../schema'
+import { DeleteProduct } from './delete-product'
 import { useShopProducts } from '../use-shop'
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -70,29 +72,71 @@ const columns: DataTableColumn<ProductRow>[] = [
     hideOnPhone: true,
     render: (product) => <Text size="sm">{describeMoment(product.updatedAt)}</Text>,
   },
+  {
+    key: 'actions',
+    header: 'Actions',
+    width: 90,
+    align: 'right',
+    render: (product) => <DeleteProduct id={product.id} title={product.title} compact />,
+  },
 ]
 
 export function ProductsTable() {
   const products = useShopProducts()
+  const router = useRouter()
+  const pathname = usePathname()
+  const status = useSearchParams().get('status')
+  const selected = status === 'draft' || status === 'published' ? status : 'all'
+  const rows =
+    selected === 'all' ? products.data : products.data?.filter((p) => p.status === selected)
+  const drafts = products.data?.filter((p) => p.status === 'draft').length
 
   return (
-    <DataTable
-      label="Products"
-      columns={columns}
-      rows={products.data}
-      rowKey={(product) => product.id}
-      isPending={products.isPending}
-      isError={products.isError}
-      isFetching={products.isFetching}
-      error={products.error}
-      onRetry={() => products.refetch()}
-      empty={
-        <EmptyState
-          title="No products yet"
-          description="Add your first print product to start taking orders in the online shop."
-          action={<LinkButton href={NEW_SHOP_PRODUCT_ROUTE}>Add product</LinkButton>}
+    <Stack>
+      <Group justify="space-between">
+        <SegmentedControl
+          aria-label="Product status"
+          value={selected}
+          onChange={(value) =>
+            router.replace(value === 'all' ? pathname : pathname + '?status=' + value, {
+              scroll: false,
+            })
+          }
+          data={[
+            { value: 'all', label: 'All products' },
+            { value: 'draft', label: drafts == null ? 'Drafts' : 'Drafts (' + drafts + ')' },
+            { value: 'published', label: 'Published' },
+          ]}
         />
-      }
-    />
+        <Button variant="subtle" loading={products.isFetching} onClick={() => products.refetch()}>
+          Refresh
+        </Button>
+      </Group>
+      <DataTable
+        label="Products"
+        columns={columns}
+        rows={rows}
+        rowKey={(product) => product.id}
+        isPending={products.isPending}
+        isError={products.isError}
+        isFetching={products.isFetching}
+        error={products.error}
+        onRetry={() => products.refetch()}
+        empty={
+          selected !== 'all' ? (
+            <EmptyState
+              title={selected === 'draft' ? 'No draft products' : 'No published products'}
+              description="Select All products to see the full catalogue."
+            />
+          ) : (
+            <EmptyState
+              title="No products yet"
+              description="Add your first print product to start taking orders in the online shop."
+              action={<LinkButton href={NEW_SHOP_PRODUCT_ROUTE}>Add product</LinkButton>}
+            />
+          )
+        }
+      />
+    </Stack>
   )
 }
