@@ -1,63 +1,72 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react"
+import React, { useActionState, useEffect } from "react"
+import { changePassword, type PasswordState } from "@lib/data/password"
+import { checkNewPassword } from "@lib/util/password"
 import Input from "@modules/common/components/input"
 import AccountInfo from "../account-info"
-import { HttpTypes } from "@medusajs/types"
-import { toast } from "@medusajs/ui"
 
-type MyInformationProps = {
-  customer: HttpTypes.StoreCustomer
-}
+const INITIAL: PasswordState = { error: null, done: false }
 
-const ProfilePassword: React.FC<MyInformationProps> = ({ customer }) => {
+const ProfilePassword: React.FC = () => {
   const [successState, setSuccessState] = React.useState(false)
-
-  // TODO: Add support for password updates
-  const updatePassword = async () => {
-    toast.info("Password update is not implemented")
-  }
+  const [state, formAction] = useActionState(changePassword, INITIAL)
+  const [typedError, setTypedError] = React.useState<string | null>(null)
+  const error = typedError ?? state.error
 
   const clearState = () => {
     setSuccessState(false)
+    setTypedError(null)
   }
+
+  // AccountInfo closes its editor when told the save worked, the same way the other profile fields do.
+  useEffect(() => {
+    setSuccessState(state.done)
+  }, [state])
 
   return (
     <form
-      action={updatePassword}
-      onReset={() => clearState()}
+      action={formAction}
+      onSubmit={(event) => setTypedError(checkNewPassword(event))}
       className="w-full"
     >
       <AccountInfo
         label="Password"
         currentInfo={
-          <span>The password is not shown for security reasons</span>
+          <span>
+            {state.done
+              ? "Password changed."
+              : "Your password is not shown for security reasons."}
+          </span>
         }
         isSuccess={successState}
-        isError={false}
-        errorMessage={undefined}
+        isError={!!error}
+        errorMessage={error ?? undefined}
         clearState={clearState}
         data-testid="account-password-editor"
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 small:grid-cols-2 gap-4">
           <Input
-            label="Old password"
-            name="old_password"
-            required
+            label="Current password"
+            name="current_password"
             type="password"
+            autoComplete="current-password"
+            required
             data-testid="old-password-input"
           />
           <Input
-            label="New password"
-            type="password"
+            label="New password (8+ characters)"
             name="new_password"
+            type="password"
+            autoComplete="new-password"
             required
             data-testid="new-password-input"
           />
           <Input
-            label="Confirm password"
-            type="password"
+            label="Confirm new password"
             name="confirm_password"
+            type="password"
+            autoComplete="new-password"
             required
             data-testid="confirm-password-input"
           />
