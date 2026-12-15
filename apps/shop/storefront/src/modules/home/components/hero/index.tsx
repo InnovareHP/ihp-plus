@@ -1,6 +1,6 @@
 ﻿"use client"
 
-import { useEffect, useRef, type PointerEvent } from "react"
+import { useEffect, useState, useRef, type PointerEvent } from "react"
 import styles from "./hero.module.css"
 
 function Artwork() {
@@ -41,7 +41,60 @@ function Artwork() {
   )
 }
 
+const products = ["Business cards", "Notepads", "Wooden coasters"]
+
+function Notepad() {
+  return (
+    <div className={styles.pad}>
+      <div className={styles.paper}>
+        <b>Forma ✳</b>
+        <span>NOTES</span>
+      </div>
+      <div className={styles.binding}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Coasters() {
+  return (
+    <div className={styles.coasters}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className={styles.disc}>
+          <div className={styles.stamp}>
+            ✳<b>Forma</b>
+            <span>COFFEE CLUB</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function Hero() {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [exploring, setExploring] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => setReduced(query.matches)
+    sync()
+    query.addEventListener("change", sync)
+    return () => query.removeEventListener("change", sync)
+  }, [])
+  useEffect(() => {
+    if (paused || exploring || focused || reduced) return
+    const timeout = window.setTimeout(
+      () => setActive((active + 1) % products.length),
+      7000
+    )
+    return () => window.clearTimeout(timeout)
+  }, [active, paused, exploring, focused, reduced])
   const angle = useRef(-24)
   const start = useRef(0)
   const lid = useRef<HTMLDivElement>(null)
@@ -56,6 +109,7 @@ export default function Hero() {
   function track(e: PointerEvent<HTMLDivElement>) {
     const scene = e.currentTarget
     if (!scene.classList.contains(styles.tracking)) {
+      setExploring(true)
       scene.classList.add(styles.tracking)
       // Let a flip finish before pausing so the artwork stays visible.
       const motion = lid.current
@@ -71,7 +125,7 @@ export default function Hero() {
               ? 0.88
               : progress
         timer.current = window.setTimeout(
-          () => motion.pause(),
+          () => scene.classList.add(styles.held),
           (end - progress) * Number(timing?.duration)
         )
       }
@@ -91,13 +145,10 @@ export default function Hero() {
 
   function reset(scene: HTMLDivElement) {
     window.clearTimeout(timer.current)
-    scene.classList.remove(styles.tracking, styles.dragging)
+    setExploring(false)
+    scene.classList.remove(styles.tracking, styles.dragging, styles.held)
     scene.style.removeProperty("--x")
     scene.style.removeProperty("--y")
-    lid.current
-      ?.getAnimations()
-      .find((a) => "animationName" in a)
-      ?.play()
   }
 
   return (
@@ -106,20 +157,36 @@ export default function Hero() {
         <article>
           <small>IHP+ PRINT SHOP</small>
           <h1>
-            Business cards,
-            <br />
+            <span className={styles.names}>
+              {products.map((name, i) => (
+                <span
+                  key={name}
+                  aria-hidden={active !== i}
+                  className={active === i ? styles.current : undefined}
+                >
+                  {name},
+                </span>
+              ))}
+            </span>
             <em>your way.</em>
           </h1>
           <a className={styles.cta} href="#how-it-works-heading">
             How it works &nbsp; →
           </a>
         </article>
-        <figure>
+        <figure data-paused={paused}>
           <div
             className={styles.scene}
             tabIndex={0}
             role="group"
-            aria-label="Business card stack. Drag or use left and right arrow keys to rotate."
+            onFocus={(e) =>
+              setFocused(e.currentTarget.matches(":focus-visible"))
+            }
+            onBlur={() => setFocused(false)}
+            aria-label={
+              products[active] +
+              ". Drag or use left and right arrow keys to rotate."
+            }
             onPointerDown={(e) => {
               if (!e.isPrimary) return
               e.currentTarget.setPointerCapture(e.pointerId)
@@ -154,27 +221,68 @@ export default function Hero() {
               }
             }}
           >
-            <div className={styles.model} aria-hidden="true">
-              <div className={styles.block}>
-                {[
-                  styles.front,
-                  styles.rear,
-                  styles.side,
-                  styles.side + " " + styles.right,
-                ].map((side) => (
-                  <div key={side} className={styles.edge + " " + side} />
-                ))}
-                <Artwork />
-              </div>
-              <div ref={lid} className={styles.lid}>
-                <Artwork />
-                <div className={styles.face + " " + styles.back}>
-                  <strong>Forma ✳</strong>Mia Chen &nbsp; / &nbsp; Art Director
-                  <br />
-                  mia@forma.example
+            {products.map((name, i) => (
+              <div
+                key={name}
+                className={styles.slide}
+                data-active={active === i}
+                aria-hidden="true"
+              >
+                <div className={styles.model}>
+                  {i === 1 ? (
+                    <Notepad />
+                  ) : i === 2 ? (
+                    <Coasters />
+                  ) : (
+                    <>
+                      <div className={styles.block}>
+                        {[
+                          styles.front,
+                          styles.rear,
+                          styles.side,
+                          styles.side + " " + styles.right,
+                        ].map((side) => (
+                          <div
+                            key={side}
+                            className={styles.edge + " " + side}
+                          />
+                        ))}
+                        <Artwork />
+                      </div>
+                      <div ref={lid} className={styles.lid}>
+                        <Artwork />
+                        <div className={styles.face + " " + styles.back}>
+                          <strong>Forma ✳</strong>Mia Chen &nbsp; / &nbsp; Art
+                          Director
+                          <br />
+                          mia@forma.example
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
-            </div>
+            ))}
+          </div>
+          <div className={styles.controls}>
+            {products.map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                aria-label={"Show " + name}
+                aria-pressed={active === i}
+                onClick={() => setActive(i)}
+              />
+            ))}
+            {!reduced && (
+              <button
+                type="button"
+                aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
+                onClick={() => setPaused(!paused)}
+              >
+                {paused ? "▶" : "Ⅱ"}
+              </button>
+            )}
           </div>
         </figure>
       </section>
