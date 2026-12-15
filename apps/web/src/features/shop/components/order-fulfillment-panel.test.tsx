@@ -124,11 +124,29 @@ describe('OrderFulfillmentPanel', () => {
     expect(actions.shipShopOrder).not.toHaveBeenCalled()
   })
 
-  it('offers only the carriers the shop tracks today', () => {
+  it('offers both tracked carriers', () => {
     render(<OrderFulfillmentPanel order={NEW_ORDER} />)
 
     const options = screen.getAllByRole('option').map((option) => option.textContent)
-    expect(options).toEqual(['Other courier or pickup', 'DHL'])
+    expect(options).toEqual(['Other courier or pickup', 'DHL', 'FedEx'])
+  })
+
+  it('ships a FedEx parcel with only its tracking number', async () => {
+    actions.shipShopOrder.mockResolvedValue({ ok: true, data: undefined })
+    const user = userEvent.setup()
+    render(<OrderFulfillmentPanel order={NEW_ORDER} />)
+
+    await user.type(screen.getByLabelText('Tracking number'), '123456789012')
+    await user.selectOptions(screen.getByLabelText('Carrier'), 'FedEx')
+    await user.click(screen.getByRole('button', { name: 'Mark as shipped' }))
+
+    await waitFor(() =>
+      expect(actions.shipShopOrder).toHaveBeenCalledWith('order_1', {
+        trackingNumber: '123456789012',
+        trackingUrl: '',
+        carrier: 'fedex',
+      }),
+    )
   })
 
   it("shows the carrier's latest scan on a parcel in transit", () => {

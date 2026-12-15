@@ -2,6 +2,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { HttpTypes } from "@medusajs/types"
 import { proofOf } from "@lib/util/proof"
 import { Heading, Text } from "@medusajs/ui"
+import { POLICY_FACTS } from "@modules/policies/content"
 
 type Fulfillment = {
   id: string
@@ -9,8 +10,40 @@ type Fulfillment = {
   delivered_at?: string | Date | null
   canceled_at?: string | Date | null
   labels?:
-    { tracking_number?: string | null; tracking_url?: string | null }[] | null
+    | { tracking_number?: string | null; tracking_url?: string | null }[]
+    | null
+  carrier_status?: CarrierStatus | null
 }
+
+type CarrierStatus = {
+  carrier: "dhl" | "fedex"
+  code: string
+  description: string
+  location: string | null
+  checked_at: string | null
+}
+
+const CARRIERS = { dhl: "DHL", fedex: "FedEx" } as const
+
+const formatTime = (value: string) =>
+  new Date(value).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  })
+
+// The shop checks each carrier every few hours, so the line says when it last looked; this renders on
+// the server, hence the zone name.
+const carrierLine = (status: CarrierStatus) =>
+  [
+    `${CARRIERS[status.carrier]}: ${status.description}`,
+    status.location,
+    status.checked_at ? `updated ${formatTime(status.checked_at)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 
 const formatDate = (value: string | Date) =>
   new Date(value).toLocaleDateString("en-US", {
@@ -68,8 +101,13 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
       ])
   const current = [...steps].reverse().find((step) => step.done)?.label
 
-  const labels = shipped.flatMap((f) =>
-    (f.labels ?? []).filter((label) => label.tracking_number)
+  const parcels = shipped.flatMap((f) =>
+    (f.labels ?? [])
+      .filter((label) => label.tracking_number)
+      .map((label) => ({
+        ...label,
+        status: f.delivered_at ? null : f.carrier_status ?? null,
+      }))
   )
 
   return (
@@ -81,16 +119,16 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
         {canceled
           ? "This order was canceled"
           : current === "Delivered"
-            ? "Delivered"
-            : current === "Shipped"
-              ? "On its way"
-              : current === "Printing"
-                ? "Printing your order"
-                : current === "Approved"
-                  ? "Proof approved, printing next"
-                  : current === "Proof sent"
-                    ? "Your proof is waiting for you"
-                    : "We're preparing your proof"}
+          ? "Delivered"
+          : current === "Shipped"
+          ? "On its way"
+          : current === "Printing"
+          ? "Printing your order"
+          : current === "Approved"
+          ? "Proof approved, printing next"
+          : current === "Proof sent"
+          ? "Your proof is waiting for you"
+          : "We're preparing your proof"}
       </Heading>
       <ol
         className="grid grid-cols-1 small:grid-cols-3 gap-3"
@@ -131,23 +169,50 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
         <Text className="txt-medium text-ui-fg-subtle">
           We&apos;ll email you a tracking number as soon as your order ships.
         </Text>
-      ) : labels.length ? (
-        <ul className="flex flex-col gap-y-1" data-testid="order-tracking">
-          {labels.map((label) => (
-            <li key={label.tracking_number} className="txt-medium">
-              Tracking number:{" "}
-              {label.tracking_url ? (
-                <a
-                  href={label.tracking_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline text-ui-fg-interactive"
+      ) : parcels.length ? (
+        <ul className="flex flex-col gap-y-3" data-testid="order-tracking">
+          {parcels.map((parcel) => (
+            <li
+              key={parcel.tracking_number}
+              className="flex flex-col gap-y-1 txt-medium"
+            >
+              <span>
+                Tracking number:{" "}
+                {parcel.tracking_url ? (
+                  <a
+                    href={parcel.tracking_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline text-ui-fg-interactive"
+                  >
+                    {parcel.tracking_number}
+                  </a>
+                ) : (
+                  <span className="font-semibold">
+                    {parcel.tracking_number}
+                  </span>
+                )}
+              </span>
+              {parcel.status ? (
+                <Text
+                  className="txt-small text-ui-fg-subtle"
+                  data-testid="carrier-status"
                 >
-                  {label.tracking_number}
-                </a>
-              ) : (
-                <span className="font-semibold">{label.tracking_number}</span>
-              )}
+                  {carrierLine(parcel.status)}
+                </Text>
+              ) : null}
+              {parcel.status?.code === "failure" ? (
+                <Text className="txt-small text-ui-fg-base">
+                  The carrier reported a delivery problem. Email{" "}
+                  <a
+                    href={`mailto:${POLICY_FACTS.contactEmail}`}
+                    className="underline text-ui-fg-interactive"
+                  >
+                    {POLICY_FACTS.contactEmail}
+                  </a>{" "}
+                  and we&apos;ll sort it out with them.
+                </Text>
+              ) : null}
             </li>
           ))}
         </ul>
