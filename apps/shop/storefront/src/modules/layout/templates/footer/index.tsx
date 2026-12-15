@@ -3,6 +3,7 @@ import { listCollections } from "@lib/data/collections"
 import { Text, clx } from "@medusajs/ui"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { POLICIES } from "@modules/policies/content"
 import BrandLogo from "@modules/common/components/brand-logo"
 
 export default async function Footer() {
@@ -119,6 +120,16 @@ export default async function Footer() {
                     Track your order
                   </LocalizedClientLink>
                 </li>
+                {POLICIES.map((policy) => (
+                  <li key={policy.slug}>
+                    <LocalizedClientLink
+                      href={`/policies/${policy.slug}`}
+                      className="hover:text-ui-fg-base"
+                    >
+                      {policy.title}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
                 <li>
                   <a
                     href="https://www.ihpplusglobal.com"
