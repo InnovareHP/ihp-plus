@@ -261,6 +261,13 @@ export default function ProductActions({
           )}
         </div>
 
+        {Number(selectedVariant?.weight) > 0 && (
+          <p className="text-small-regular text-ui-fg-subtle">
+            Estimated weight {Number(selectedVariant?.weight).toFixed(2)} g each &middot;{" "}
+            {((Number(selectedVariant?.weight) * clampedQuantity) / 1000).toFixed(2)} kg for {clampedQuantity}
+          </p>
+        )}
+
         <ProductPrice
           quote={quote}
           isFrom={!selectedVariant}
@@ -372,8 +379,8 @@ export default function ProductActions({
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
         <DeliveryInfo currencyCode={region.currency_code} shipping={shipping} />
         <p className="text-small-regular text-ui-fg-subtle">
-          You approve a proof before we print. If a mistake is ours, we reprint
-          it free.
+          You approve a proof before we print. If we make a mistake, choose
+          a free reprint or a refund for affected items.
         </p>
         <MobileActions
           product={product}

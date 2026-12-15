@@ -7,8 +7,7 @@ import type {
 import { AbstractFulfillmentProviderService } from '@medusajs/framework/utils'
 import { shippingPrice, type ShippingRate } from '../../lib/shipping'
 
-// Prices come from each shipping option's data, which the portal's shop settings edit, and the
-// free-shipping threshold counts printed items only, never the design-service fee.
+// The US portal sets base rates and the threshold for waiving standard base shipping.
 class IhpShippingService extends AbstractFulfillmentProviderService {
   static identifier = 'ihp-shipping'
 

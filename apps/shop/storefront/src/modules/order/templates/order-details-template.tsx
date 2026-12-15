@@ -1,5 +1,8 @@
 "use client"
 
+import OrderClaims from "@modules/order/components/order-claims"
+import WriteReview from "@modules/order/components/write-review"
+import OrderDocuments from "@modules/order/components/order-documents"
 import { XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -40,7 +43,10 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         <Items order={order} />
         <ShippingDetails order={order} />
         <OrderSummary order={order} />
+        <OrderDocuments order={order} />
         <ReorderButton orderId={order.id} />
+        <OrderClaims key={order.id} order={order} />
+        <WriteReview order={order} />
         <Help />
       </div>
     </div>

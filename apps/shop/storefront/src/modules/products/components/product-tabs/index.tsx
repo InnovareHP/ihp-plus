@@ -103,21 +103,21 @@ const ShippingInfoTab = () => {
         <div className="flex items-start gap-x-2">
           <Refresh />
           <div>
-            <span className="font-semibold">Reprints on us</span>
+            <span className="font-semibold">Refunds and reprints</span>
             <p className="max-w-sm">
               If we made a mistake &ndash; a print fault or something that
-              doesn&apos;t match your approved proof &ndash; we&apos;ll reprint
-              it at no cost.
+              doesn&apos;t match your approved proof &ndash; choose a free
+              reprint or a refund for affected items.
             </p>
           </div>
         </div>
         <div className="flex items-start gap-x-2">
           <Back />
           <div>
-            <span className="font-semibold">No returns on custom prints</span>
+            <span className="font-semibold">Custom prints are made to order</span>
             <p className="max-w-sm">
               Because each order is printed to your artwork, we can&apos;t
-              accept returns once it&apos;s produced. Check your proof carefully
+              accept change-of-mind returns. Check your proof carefully
               before approving it.
             </p>
           </div>

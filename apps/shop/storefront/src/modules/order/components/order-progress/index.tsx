@@ -1,3 +1,4 @@
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { proofOf } from "@lib/util/proof"
 import { Heading, Text } from "@medusajs/ui"
@@ -154,6 +155,15 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
         <Text className="txt-medium text-ui-fg-subtle">
           This shipment has no tracking number. Contact us if it hasn&apos;t
           arrived.
+        </Text>
+      )}
+      {!canceled && shipped.length > 0 && (
+        <Text className="txt-medium text-ui-fg-subtle">
+          Inspect your delivery before opening. If you see a problem, keep the
+          package sealed and photograph the issue and label.{" "}
+          <LocalizedClientLink href="/policies/returns" className="underline">
+            How to request a refund or reprint
+          </LocalizedClientLink>
         </Text>
       )}
     </section>

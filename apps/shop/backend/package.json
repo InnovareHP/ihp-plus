@@ -24,7 +24,8 @@
     "@medusajs/cli": "2.22.7",
     "@medusajs/framework": "2.22.7",
     "@medusajs/medusa": "2.22.7",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@swc/core": "^1.16.22",

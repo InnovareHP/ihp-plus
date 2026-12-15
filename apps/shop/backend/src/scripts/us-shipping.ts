@@ -45,6 +45,41 @@ export default async function usShipping({ container }: ExecArgs) {
     })
     .catch(() => undefined)
 
+  const [ph] = await fulfillment.listServiceZones({ name: 'Philippines' })
+  if (ph) {
+    const local = await fulfillment.listShippingOptions({ service_zone: { id: ph.id } })
+    if (
+      !local.some((o) => o.provider_id === IHP_SHIPPING_PROVIDER && o.name === 'Standard shipping')
+    ) {
+      await createShippingOptionsWorkflow(container).run({
+        input: [
+          {
+            name: 'Standard shipping',
+            price_type: 'calculated',
+            provider_id: IHP_SHIPPING_PROVIDER,
+            service_zone_id: ph.id,
+            shipping_profile_id: profile.id,
+            type: {
+              label: 'Standard',
+              description: 'Ships once your proof is approved.',
+              code: 'ph-standard',
+            },
+            data: { amount: 850, per_kg: 110 },
+            rules: [
+              { attribute: 'enabled_in_store', value: 'true', operator: 'eq' },
+              { attribute: 'is_return', value: 'false', operator: 'eq' },
+            ],
+          },
+        ],
+      })
+    }
+    const flat = local.filter(
+      (o) => o.provider_id === 'manual_manual' && o.name === 'Standard shipping',
+    )
+    if (flat.length)
+      await deleteShippingOptionsWorkflow(container).run({ input: { ids: flat.map((o) => o.id) } })
+  }
+
   const existing = await fulfillment.listShippingOptions({ service_zone: { id: zone.id } })
   const missing = OPTIONS.filter(
     (o) => !existing.some((e) => e.name === o.name && e.provider_id === IHP_SHIPPING_PROVIDER),

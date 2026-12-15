@@ -143,7 +143,7 @@ export function orderShippedEmail(order: EmailOrder, tracking: EmailTracking[]):
 export function orderDeliveredEmail(order: EmailOrder): ShopEmail {
   const url = orderUrl(order)
   const body =
-    'Your order has been delivered. If anything is wrong with it, reply to this email and we will put it right.'
+    'Your order has been delivered. Before opening, check the package and label. For visible issues, leave the affected package sealed and photograph the issue and label. Report hidden defects after opening. Reply within 14 days of delivery with photos and tell us if you prefer a refund or reprint.'
   return {
     to: order.email,
     subject: `Order #${order.display_id} was delivered`,

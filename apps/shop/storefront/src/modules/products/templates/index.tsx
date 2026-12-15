@@ -1,3 +1,4 @@
+import CustomerReviews from "@modules/products/components/customer-reviews"
 import React, { Suspense } from "react"
 
 import ImageGallery from "@modules/products/components/image-gallery"
@@ -55,6 +56,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           </Suspense>
         </div>
       </div>
+      <CustomerReviews key={product.id} product={product.id} />
       <div
         className="content-container my-16 small:my-32"
         data-testid="related-products-container"
