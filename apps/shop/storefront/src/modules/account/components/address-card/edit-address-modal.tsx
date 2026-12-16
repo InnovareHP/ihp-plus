@@ -7,6 +7,7 @@ import { Button, Heading, Text, clx } from "@medusajs/ui"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import CountrySelect from "@modules/checkout/components/country-select"
 import Input from "@modules/common/components/input"
+import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import Modal from "@modules/common/components/modal"
 import Spinner from "@modules/common/icons/spinner"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
@@ -155,9 +156,14 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 defaultValue={address.company || undefined}
                 data-testid="company-input"
               />
-              <Input
+              <AddressAutocomplete
                 label="Address"
                 name="address_1"
+                fallbackCountry={
+                  region.countries?.length === 1
+                    ? region.countries[0]?.iso_2
+                    : undefined
+                }
                 required
                 autoComplete="address-line1"
                 defaultValue={address.address_1 || undefined}

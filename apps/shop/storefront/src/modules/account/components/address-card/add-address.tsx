@@ -7,6 +7,7 @@ import { useEffect, useState, useActionState } from "react"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import CountrySelect from "@modules/checkout/components/country-select"
 import Input from "@modules/common/components/input"
+import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import Modal from "@modules/common/components/modal"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import { HttpTypes } from "@medusajs/types"
@@ -50,12 +51,23 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-ui-border-base rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between"
+        type="button"
+        className="group flex h-full min-h-[220px] w-full flex-col items-center justify-center gap-y-3 rounded-rounded border-2 border-dashed border-brand-600/40 bg-[#f8faff] p-5 text-center transition-colors duration-200 hover:border-brand-600 hover:bg-brand-100/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
         onClick={open}
         data-testid="add-address-button"
       >
-        <span className="text-base-semi">New address</span>
-        <Plus />
+        <span
+          aria-hidden
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        >
+          <Plus />
+        </span>
+        <span className="text-base-semi text-ui-fg-base">
+          {addresses.length ? "Add another address" : "Add your first address"}
+        </span>
+        <span className="max-w-[16rem] text-small-regular text-ui-fg-subtle">
+          Saved addresses fill in for you at checkout.
+        </span>
       </button>
 
       <Modal isOpen={state} close={close} data-testid="add-address-modal">
@@ -87,9 +99,14 @@ const AddAddress = ({
                 autoComplete="organization"
                 data-testid="company-input"
               />
-              <Input
+              <AddressAutocomplete
                 label="Address"
                 name="address_1"
+                fallbackCountry={
+                  region.countries?.length === 1
+                    ? region.countries[0]?.iso_2
+                    : undefined
+                }
                 required
                 autoComplete="address-line1"
                 data-testid="address-1-input"

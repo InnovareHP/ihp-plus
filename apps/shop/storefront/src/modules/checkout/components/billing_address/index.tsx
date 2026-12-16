@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import Input from "@modules/common/components/input"
+import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import React, { useState } from "react"
 import CountrySelect from "../country-select"
 import { phoneInputProps } from "@lib/util/phone"
@@ -49,12 +50,28 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           required
           data-testid="billing-last-name-input"
         />
-        <Input
+        <AddressAutocomplete
           label="Address"
           name="billing_address.address_1"
           autoComplete="address-line1"
           value={formData["billing_address.address_1"]}
           onChange={handleChange}
+          fieldPrefix="billing_address."
+          fallbackCountry={
+            cart?.region?.countries?.length === 1
+              ? cart.region.countries[0]?.iso_2
+              : undefined
+          }
+          onPick={(address) =>
+            setFormData((prev: Record<string, any>) => ({
+              ...prev,
+              "billing_address.address_1": address.address_1,
+              "billing_address.city": address.city,
+              "billing_address.province": address.province,
+              "billing_address.postal_code": address.postal_code,
+              "billing_address.country_code": address.country_code,
+            }))
+          }
           required
           data-testid="billing-address-input"
         />
