@@ -352,7 +352,7 @@ interface MedusaFulfillment {
 }
 
 const ORDER_LIST_FIELDS =
-  'id,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
+  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,items.requires_shipping,fulfillments.shipped_at,fulfillments.delivered_at,fulfillments.canceled_at,fulfillments.items.line_item_id,fulfillments.items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
 const ORDER_DETAIL_FIELDS =
   'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,item_subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
 
@@ -374,13 +374,42 @@ function addressOf(address: MedusaAddress | null | undefined): OrderAddress | nu
   return { name, company: address.company || null, lines, phone: address.phone || null }
 }
 
+// Medusa counts the design fee, which ships nothing and is closed out at shipping, as a line to fulfil.
+function fulfillmentStageOf(order: MedusaOrder): string {
+  const medusa = order.fulfillment_status ?? 'not_fulfilled'
+  if (order.status === 'canceled') return 'canceled'
+  const parcels = (order.items ?? []).filter(ships)
+  const wanted = parcels.reduce((sum, item) => sum + item.quantity, 0)
+  if (!wanted) return medusa
+  const ids = new Set(parcels.map((item) => item.id))
+  const counted = (done: (f: MedusaFulfillment) => boolean) =>
+    (order.fulfillments ?? [])
+      .filter((f) => !f.canceled_at && done(f))
+      .flatMap((f) => f.items ?? [])
+      .reduce((sum, item) => sum + (ids.has(item.line_item_id ?? '') ? item.quantity : 0), 0)
+  for (const [done, full, part] of [
+    [(f: MedusaFulfillment) => !!f.delivered_at, 'delivered', 'partially_delivered'],
+    [(f: MedusaFulfillment) => !!f.shipped_at, 'shipped', 'partially_shipped'],
+    [() => true, 'fulfilled', 'partially_fulfilled'],
+  ] as const) {
+    const count = counted(done)
+    if (count >= wanted) return full
+    if (count > 0) return part
+  }
+  // Before anything is packed the proof says where the job stands.
+  const proof = orderProofSchema.safeParse(order.metadata?.proof).data
+  if (!proof) return 'needs_proof'
+  if (proof.printing_at) return 'printing'
+  return { sent: 'proof_sent', changes: 'proof_changes', approved: 'not_fulfilled' }[proof.status]
+}
+
 function orderRowOf(order: MedusaOrder): OrderRow {
   return {
     id: order.id,
     displayId: order.display_id,
     status: order.status,
     paymentStatus: order.payment_status ?? 'not_paid',
-    fulfillmentStatus: order.fulfillment_status ?? 'not_fulfilled',
+    fulfillmentStatus: fulfillmentStageOf(order),
     customer:
       personOf(order.shipping_address) || order.shipping_address?.company || order.email || 'Guest',
     email: order.email ?? null,

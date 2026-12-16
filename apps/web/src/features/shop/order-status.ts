@@ -26,7 +26,11 @@ const PAYMENT: Record<string, StatusLook> = {
 }
 
 const FULFILLMENT: Record<string, StatusLook> = {
+  needs_proof: { label: 'Needs proof', color: 'orange' },
+  proof_sent: { label: 'Proof sent', color: 'yellow' },
+  proof_changes: { label: 'Changes asked', color: 'orange' },
   not_fulfilled: { label: 'To print', color: 'yellow' },
+  printing: { label: 'Printing', color: 'indigo' },
   partially_fulfilled: { label: 'Partly packed', color: 'yellow' },
   fulfilled: { label: 'Packed', color: 'blue' },
   partially_shipped: { label: 'Partly shipped', color: 'cyan' },
