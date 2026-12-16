@@ -20,6 +20,7 @@
     "track-now": "medusa exec ./src/scripts/track-now.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-geo-places": "3.1172.0",
     "@aws-sdk/client-sesv2": "3.1172.0",
     "@medusajs/cli": "2.22.7",
     "@medusajs/framework": "2.22.7",

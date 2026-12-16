@@ -2,6 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Container } from "@medusajs/ui"
 import Checkbox from "@modules/common/components/checkbox"
 import Input from "@modules/common/components/input"
+import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
@@ -130,12 +131,26 @@ const ShippingAddress = ({
           required
           data-testid="shipping-last-name-input"
         />
-        <Input
+        <AddressAutocomplete
           label="Address"
           name="shipping_address.address_1"
           autoComplete="address-line1"
           value={formData["shipping_address.address_1"]}
           onChange={handleChange}
+          fieldPrefix="shipping_address."
+          fallbackCountry={
+            countriesInRegion?.length === 1 ? countriesInRegion[0] : undefined
+          }
+          onPick={(address) =>
+            setFormData((prev: Record<string, any>) => ({
+              ...prev,
+              "shipping_address.address_1": address.address_1,
+              "shipping_address.city": address.city,
+              "shipping_address.province": address.province,
+              "shipping_address.postal_code": address.postal_code,
+              "shipping_address.country_code": address.country_code,
+            }))
+          }
           required
           data-testid="shipping-address-input"
         />
