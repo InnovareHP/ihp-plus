@@ -2,7 +2,12 @@
 
 import { sdk } from "@lib/config"
 
-export type ShippingRate = { amount?: number; free_over?: number | null } | null
+export type ShippingRate = {
+  amount?: number
+  free_over?: number | null
+  days_min?: number
+  days_max?: number
+} | null
 export type ShopSettings = {
   design_fees: Record<string, number>
   shipping: { standard: ShippingRate; rush: ShippingRate }

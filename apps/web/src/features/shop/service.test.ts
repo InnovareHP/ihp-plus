@@ -25,6 +25,8 @@ const medusa = vi.hoisted(() => ({
       cancelFulfillment: vi.fn(),
     },
     payment: { capture: vi.fn() },
+    store: { list: vi.fn(), update: vi.fn() },
+    shippingOption: { list: vi.fn(), update: vi.fn() },
   },
 }))
 
@@ -38,10 +40,12 @@ const {
   deleteProduct,
   listOrders,
   loadOrder,
+  loadShopSettings,
   loadProduct,
   markDelivered,
   OrderStateError,
   salesOverview,
+  saveShopSettings,
   shipOrder,
   slugOf,
   updateProduct,
@@ -749,5 +753,52 @@ describe('salesOverview', () => {
       { title: 'Pens', units: 100, revenue: 70 },
       { title: 'Flyer', units: 200, revenue: 50 },
     ])
+  })
+})
+
+describe('shop settings', () => {
+  const options = (standard: object, rush: object) => ({
+    shipping_options: [
+      { id: 'so_std', provider_id: 'ihp-shipping_ihp', type: { code: 'standard' }, data: standard },
+      { id: 'so_rush', provider_id: 'ihp-shipping_ihp', type: { code: 'rush' }, data: rush },
+    ],
+  })
+
+  beforeEach(() => {
+    medusa.admin.store.list.mockResolvedValue({ stores: [{ id: 'store_1', metadata: {} }] })
+  })
+
+  it('shows the original delivery days until staff save their own', async () => {
+    medusa.admin.shippingOption.list.mockResolvedValue(
+      options({ amount: 15, free_over: 100 }, { amount: 35, free_over: null }),
+    )
+    expect(await loadShopSettings()).toMatchObject({
+      standardDaysMin: 5,
+      standardDaysMax: 7,
+      rushDaysMin: 2,
+      rushDaysMax: 3,
+    })
+  })
+
+  it('saves the delivery days without losing the per-kg charge', async () => {
+    medusa.admin.shippingOption.list.mockResolvedValue(
+      options({ amount: 15, per_kg: 3 }, { amount: 35, per_kg: 3 }),
+    )
+    await saveShopSettings({
+      designFee: 50,
+      standardRate: 15,
+      standardDaysMin: 4,
+      standardDaysMax: 6,
+      freeOver: 100,
+      rushRate: 35,
+      rushDaysMin: 1,
+      rushDaysMax: 2,
+    })
+    expect(medusa.admin.shippingOption.update).toHaveBeenCalledWith('so_std', {
+      data: { amount: 15, per_kg: 3, free_over: 100, days_min: 4, days_max: 6 },
+    })
+    expect(medusa.admin.shippingOption.update).toHaveBeenCalledWith('so_rush', {
+      data: { amount: 35, per_kg: 3, free_over: null, days_min: 1, days_max: 2 },
+    })
   })
 })

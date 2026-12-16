@@ -358,13 +358,43 @@ const settingsAmount = (label: string) =>
     .min(0, `The ${label} cannot be negative.`)
     .max(100_000, `The ${label} looks too high.`)
 
+const businessDays = (label: string) =>
+  z
+    .number({ error: `Enter the ${label}.` })
+    .int(`Use whole days for the ${label}.`)
+    .min(1, `The ${label} must be at least 1 day.`)
+    .max(60, `The ${label} looks too long.`)
+
+// The storefront shows these until staff save their own; they match the original US shipping.
+export const DEFAULT_DELIVERY_DAYS = {
+  standard: { min: 5, max: 7 },
+  rush: { min: 2, max: 3 },
+} as const
+
 // US store only for now; amounts are whole dollars and cents, as checkout charges them.
-export const shopSettingsSchema = z.object({
-  designFee: settingsAmount('design fee'),
-  standardRate: settingsAmount('standard shipping rate'),
-  freeOver: settingsAmount('free-shipping minimum').nullable(),
-  rushRate: settingsAmount('rush shipping rate'),
-})
+export const shopSettingsSchema = z
+  .object({
+    designFee: settingsAmount('design fee'),
+    standardRate: settingsAmount('standard shipping rate'),
+    standardDaysMin: businessDays('fastest standard delivery'),
+    standardDaysMax: businessDays('slowest standard delivery'),
+    freeOver: settingsAmount('free-shipping minimum').nullable(),
+    rushRate: settingsAmount('rush shipping rate'),
+    rushDaysMin: businessDays('fastest rush delivery'),
+    rushDaysMax: businessDays('slowest rush delivery'),
+  })
+  .refine((v) => v.standardDaysMax >= v.standardDaysMin, {
+    path: ['standardDaysMax'],
+    message: 'The slowest standard delivery cannot be faster than the fastest.',
+  })
+  .refine((v) => v.rushDaysMax >= v.rushDaysMin, {
+    path: ['rushDaysMax'],
+    message: 'The slowest rush delivery cannot be faster than the fastest.',
+  })
+  .refine((v) => v.rushDaysMax <= v.standardDaysMax, {
+    path: ['rushDaysMax'],
+    message: 'Rush should arrive no later than standard.',
+  })
 export type ShopSettingsValues = z.infer<typeof shopSettingsSchema>
 
 export const DISCOUNT_KINDS = ['percentage', 'fixed'] as const

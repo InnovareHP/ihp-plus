@@ -1,6 +1,7 @@
 import { shop } from '@/lib/shop'
 import { choiceKey, DEFAULT_OPTION, variantsFor } from './pricing'
 import {
+  DEFAULT_DELIVERY_DAYS,
   ORDER_PAGE_SIZE,
   orderDesignSchema,
   pricingMetadataSchema,
@@ -655,7 +656,12 @@ const IHP_SHIPPING_PROVIDER = 'ihp-shipping_ihp'
 type ShippingOptionRow = {
   id: string
   provider_id: string
-  data?: { amount?: number; free_over?: number | null } | null
+  data?: {
+    amount?: number
+    free_over?: number | null
+    days_min?: number
+    days_max?: number
+  } | null
   type?: { code?: string } | null
 }
 
@@ -682,8 +688,12 @@ export async function loadShopSettings(): Promise<ShopSettingsValues | null> {
   return {
     designFee: fees.usd ?? 50,
     standardRate: standard.data?.amount ?? 0,
+    standardDaysMin: standard.data?.days_min ?? DEFAULT_DELIVERY_DAYS.standard.min,
+    standardDaysMax: standard.data?.days_max ?? DEFAULT_DELIVERY_DAYS.standard.max,
     freeOver: standard.data?.free_over ?? null,
     rushRate: rush.data?.amount ?? 0,
+    rushDaysMin: rush.data?.days_min ?? DEFAULT_DELIVERY_DAYS.rush.min,
+    rushDaysMax: rush.data?.days_max ?? DEFAULT_DELIVERY_DAYS.rush.max,
   }
 }
 
@@ -697,11 +707,24 @@ export async function saveShopSettings(values: ShopSettingsValues) {
     shop.admin.store.update(store.id, {
       metadata: { ...store.metadata, ihp_design_fees: { ...fees, usd: values.designFee } },
     }),
+    // Spread first so a rate's other settings, like the per-kg charge, survive a save.
     shop.admin.shippingOption.update(standard.id, {
-      data: { amount: values.standardRate, free_over: values.freeOver },
+      data: {
+        ...standard.data,
+        amount: values.standardRate,
+        free_over: values.freeOver,
+        days_min: values.standardDaysMin,
+        days_max: values.standardDaysMax,
+      },
     }),
     shop.admin.shippingOption.update(rush.id, {
-      data: { amount: values.rushRate, free_over: null },
+      data: {
+        ...rush.data,
+        amount: values.rushRate,
+        free_over: null,
+        days_min: values.rushDaysMin,
+        days_max: values.rushDaysMax,
+      },
     }),
   ])
 }

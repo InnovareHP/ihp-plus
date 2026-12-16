@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { render, screen, userEvent, waitFor } from '@/test/render'
+import { render, screen, userEvent, waitFor, within } from '@/test/render'
 import { ShopSettingsPanel } from './shop-settings-panel'
 
 const actions = vi.hoisted(() => ({
@@ -10,7 +10,18 @@ const actions = vi.hoisted(() => ({
 }))
 vi.mock('../actions', () => actions)
 
-const SAVED = { designFee: 50, standardRate: 15, freeOver: 100, rushRate: 35 }
+const SAVED = {
+  designFee: 50,
+  standardRate: 15,
+  standardDaysMin: 5,
+  standardDaysMax: 7,
+  freeOver: 100,
+  rushRate: 35,
+  rushDaysMin: 2,
+  rushDaysMax: 3,
+}
+
+const rush = () => within(screen.getByRole('group', { name: 'Rush shipping (US)' }))
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -28,14 +39,17 @@ describe('ShopSettingsPanel', () => {
     await user.clear(fee)
     await user.type(fee, '60')
     await user.clear(screen.getByLabelText(/waive base rate over/i))
+    const slowestRush = rush().getByLabelText(/slowest delivery/i)
+    await user.clear(slowestRush)
+    await user.type(slowestRush, '4')
     await user.click(screen.getByRole('button', { name: 'Save settings' }))
 
     await waitFor(() =>
       expect(actions.updateShopSettings).toHaveBeenCalledWith({
+        ...SAVED,
         designFee: 60,
-        standardRate: 15,
         freeOver: null,
-        rushRate: 35,
+        rushDaysMax: 4,
       }),
     )
     expect(await axe(container)).toHaveNoViolations()
@@ -49,6 +63,21 @@ describe('ShopSettingsPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Save settings' }))
 
     expect(await screen.findByText('Enter the design fee.')).toBeInTheDocument()
+    expect(actions.updateShopSettings).not.toHaveBeenCalled()
+  })
+
+  it('refuses delivery days that end before they start', async () => {
+    const user = userEvent.setup()
+    render(<ShopSettingsPanel />)
+
+    const slowestRush = await waitFor(() => rush().getByLabelText(/slowest delivery/i))
+    await user.clear(slowestRush)
+    await user.type(slowestRush, '1')
+    await user.click(screen.getByRole('button', { name: 'Save settings' }))
+
+    expect(
+      await screen.findByText('The slowest rush delivery cannot be faster than the fastest.'),
+    ).toBeInTheDocument()
     expect(actions.updateShopSettings).not.toHaveBeenCalled()
   })
 

@@ -4,6 +4,7 @@ import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { convertToLocale } from "@lib/util/money"
+import { deliveryDays, speedOf } from "@lib/util/delivery"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Button, clx, Heading, Text } from "@medusajs/ui"
@@ -282,8 +283,21 @@ const Shipping: React.FC<ShippingProps> = ({
                           <MedusaRadio
                             checked={option.id === shippingMethodId}
                           />
-                          <span className="text-base-regular">
-                            {option.name}
+                          <span className="flex flex-col">
+                            <span className="text-base-regular">
+                              {option.name}
+                            </span>
+                            {speedOf(option) && (
+                              <span className="text-small-regular text-ui-fg-subtle">
+                                {deliveryDays(
+                                  option.data as Parameters<
+                                    typeof deliveryDays
+                                  >[0],
+                                  speedOf(option)!
+                                )}{" "}
+                                after you approve your proof
+                              </span>
+                            )}
                           </span>
                         </div>
                         <span className="justify-self-end text-ui-fg-base">
