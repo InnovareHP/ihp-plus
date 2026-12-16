@@ -20,17 +20,25 @@ const ShippingAddress = ({
   checked: boolean
   onChange: () => void
 }) => {
+  // A cart with no address yet starts from the customer's default, if it ships to this region.
+  const start =
+    (cart?.shipping_address?.address_1 ? cart.shipping_address : null) ??
+    customer?.addresses?.find(
+      (a) =>
+        a.is_default_shipping &&
+        cart?.region?.countries?.some((c) => c.iso_2 === a.country_code)
+    )
   const [formData, setFormData] = useState<Record<string, any>>({
-    "shipping_address.first_name": cart?.shipping_address?.first_name || "",
-    "shipping_address.last_name": cart?.shipping_address?.last_name || "",
-    "shipping_address.address_1": cart?.shipping_address?.address_1 || "",
-    "shipping_address.company": cart?.shipping_address?.company || "",
-    "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
-    "shipping_address.city": cart?.shipping_address?.city || "",
-    "shipping_address.country_code": cart?.shipping_address?.country_code || "",
-    "shipping_address.province": cart?.shipping_address?.province || "",
-    "shipping_address.phone": cart?.shipping_address?.phone || "",
-    email: cart?.email || "",
+    "shipping_address.first_name": start?.first_name || "",
+    "shipping_address.last_name": start?.last_name || "",
+    "shipping_address.address_1": start?.address_1 || "",
+    "shipping_address.company": start?.company || "",
+    "shipping_address.postal_code": start?.postal_code || "",
+    "shipping_address.city": start?.city || "",
+    "shipping_address.country_code": start?.country_code || "",
+    "shipping_address.province": start?.province || "",
+    "shipping_address.phone": start?.phone || "",
+    email: cart?.email || customer?.email || "",
   })
 
   const countriesInRegion = useMemo(
@@ -74,7 +82,7 @@ const ShippingAddress = ({
 
   useEffect(() => {
     // Ensure cart is not null and has a shipping_address before setting form data
-    if (cart && cart.shipping_address) {
+    if (cart?.shipping_address?.address_1) {
       setFormAddress(cart?.shipping_address, cart?.email)
     }
 

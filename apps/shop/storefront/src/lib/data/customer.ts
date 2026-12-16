@@ -210,7 +210,15 @@ export const deleteCustomerAddress = async (
 
   await sdk.store.customer
     .deleteAddress(addressId, headers)
-    .then(async () => {
+    .then(async ({ parent }) => {
+      // Removing the default hands the role to the next saved address, so checkout still fills in.
+      const left = parent?.addresses ?? []
+      const next = left[0]
+      if (next && !left.some((a) => a.is_default_shipping)) {
+        await sdk.store.customer
+          .updateAddress(next.id, { is_default_shipping: true }, {}, headers)
+          .catch(() => null)
+      }
       const customerCacheTag = await getCacheTag("customers")
       revalidateTag(customerCacheTag)
       return { success: true, error: null }
@@ -218,6 +226,24 @@ export const deleteCustomerAddress = async (
     .catch((err) => {
       return { success: false, error: err.toString() }
     })
+}
+
+/** Makes one saved address the default; Medusa clears the previous default itself. */
+export async function setDefaultShippingAddress(
+  addressId: string
+): Promise<{ error: string | null }> {
+  try {
+    await sdk.store.customer.updateAddress(
+      addressId,
+      { is_default_shipping: true },
+      {},
+      { ...(await getAuthHeaders()) }
+    )
+  } catch {
+    return { error: "We couldn't change your default address. Try again." }
+  }
+  revalidateTag(await getCacheTag("customers"))
+  return { error: null }
 }
 
 export const updateCustomerAddress = async (
