@@ -1,5 +1,6 @@
 import type { ShopSettings } from "@lib/data/shop-settings"
 import { convertToLocale } from "@lib/util/money"
+import { deliveryDays } from "@lib/util/delivery"
 
 export default function PromoBar({
   currencyCode,
@@ -22,7 +23,8 @@ export default function PromoBar({
         minimumFractionDigits: 0,
       })}
       {" or more"}
-      {shipping?.rush && " · Rush delivery in 2–3 business days"}
+      {shipping?.rush &&
+        ` · Rush delivery in ${deliveryDays(shipping.rush, "rush")}`}
     </p>
   )
 }

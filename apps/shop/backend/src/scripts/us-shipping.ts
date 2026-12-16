@@ -12,14 +12,14 @@ const OPTIONS = [
     code: 'standard',
     label: 'Standard',
     description: '5–7 business days after you approve your proof.',
-    data: { amount: 15, free_over: 100 },
+    data: { amount: 15, free_over: 100, days_min: 5, days_max: 7 },
   },
   {
     name: 'Rush shipping',
     code: 'rush',
     label: 'Rush',
     description: '2–3 business days after you approve your proof.',
-    data: { amount: 35, free_over: null },
+    data: { amount: 35, free_over: null, days_min: 2, days_max: 3 },
   },
 ]
 

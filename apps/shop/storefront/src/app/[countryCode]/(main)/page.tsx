@@ -9,6 +9,7 @@ import HowItWorks from "@modules/home/components/how-it-works"
 import PopularProducts from "@modules/home/components/popular-products"
 import PromoBar from "@modules/home/components/promo-bar"
 import TrustStrip from "@modules/home/components/trust-strip"
+import { deliveryDays } from "@lib/util/delivery"
 
 export const metadata: Metadata = {
   title: "IHP+ Print Shop",
@@ -40,7 +41,7 @@ export default async function Home(props: {
         shipping={settings?.shipping}
       />
       <Hero />
-      <TrustStrip />
+      <TrustStrip rushDays={deliveryDays(settings?.shipping?.rush, "rush")} />
       <CategoryGrid />
       <PopularProducts products={products} region={region} />
       <HowItWorks />

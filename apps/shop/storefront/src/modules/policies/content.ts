@@ -132,7 +132,7 @@ export const POLICIES: Policy[] = [
       {
         heading: "Planning around a deadline",
         paragraphs: [
-          "For US orders where these options appear, allow 5?7 business days for standard delivery or 2?3 for rush after proof approval. These are estimates. For an event deadline, email us before ordering so we can check capacity.",
+          "For US orders, the product page and checkout show how many business days standard and rush delivery take, counted from when you approve your proof. These are estimates. For an event deadline, email us before ordering so we can check capacity.",
         ],
       },
       {

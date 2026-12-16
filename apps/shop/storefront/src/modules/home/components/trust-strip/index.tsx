@@ -5,7 +5,7 @@ import {
   PencilSquare,
 } from "@medusajs/icons"
 
-const POINTS = [
+const points = (rushDays: string) => [
   {
     Icon: CheckCircle,
     title: "Proof before print",
@@ -24,18 +24,18 @@ const POINTS = [
   {
     Icon: BoltSolid,
     title: "Fast when you need it",
-    body: "Rush delivery in 2–3 business days after approval.",
+    body: `Rush delivery in ${rushDays} after approval.`,
   },
 ]
 
-export default function TrustStrip() {
+export default function TrustStrip({ rushDays }: { rushDays: string }) {
   return (
     <section
       aria-label="Why order from IHP+"
       className="border-b border-ui-border-base bg-white"
     >
       <ul className="content-container grid grid-cols-1 xsmall:grid-cols-2 medium:grid-cols-4 gap-6 py-8">
-        {POINTS.map(({ Icon, title, body }) => (
+        {points(rushDays).map(({ Icon, title, body }) => (
           <li key={title} className="flex items-start gap-x-3">
             <span
               aria-hidden="true"
