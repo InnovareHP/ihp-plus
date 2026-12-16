@@ -389,6 +389,74 @@ describe('loadOrder', () => {
   })
 })
 
+describe('fulfillment badge', () => {
+  const FEE = {
+    id: 'fee_1',
+    title: 'Design service',
+    quantity: 1,
+    unit_price: 50,
+    requires_shipping: false,
+  }
+  const fee = {
+    id: 'ful_fee',
+    created_at: '2026-11-21T00:00:00Z',
+    canceled_at: null,
+    delivered_at: '2026-11-21T00:00:00Z',
+    shipped_at: null,
+    items: [{ line_item_id: 'fee_1', quantity: 1 }],
+  }
+  const parcel = (shipped: boolean, delivered: boolean, quantity = 500) => ({
+    id: 'ful_1',
+    created_at: '2026-11-21T00:00:00Z',
+    canceled_at: null,
+    shipped_at: shipped ? '2026-11-21T01:00:00Z' : null,
+    delivered_at: delivered ? '2026-11-23T01:00:00Z' : null,
+    items: [{ line_item_id: 'item_1', quantity }],
+  })
+  const proof = ORDER.metadata.proof
+  const stageOf = async (order: Record<string, unknown>) => {
+    medusa.admin.order.retrieve.mockResolvedValue({ order: { ...ORDER, ...order } })
+    return (await loadOrder('order_1'))?.fulfillmentStatus
+  }
+
+  it('reads shipped, not partly delivered, when only the design fee has closed out', async () => {
+    const items = [...ORDER.items, FEE]
+    expect(
+      await stageOf({
+        items,
+        fulfillment_status: 'partially_delivered',
+        fulfillments: [fee, parcel(true, false)],
+      }),
+    ).toBe('shipped')
+    expect(await stageOf({ items, fulfillments: [fee, parcel(true, true)] })).toBe('delivered')
+    expect(await stageOf({ items, fulfillments: [fee, parcel(true, false, 200)] })).toBe(
+      'partially_shipped',
+    )
+    expect(await stageOf({ items, fulfillments: [fee, parcel(false, false)] })).toBe('fulfilled')
+  })
+
+  it('follows the proof until something is packed', async () => {
+    expect(await stageOf({ metadata: null, fulfillments: [] })).toBe('needs_proof')
+    expect(
+      await stageOf({ metadata: { proof: { ...proof, status: 'sent' } }, fulfillments: [] }),
+    ).toBe('proof_sent')
+    expect(
+      await stageOf({ metadata: { proof: { ...proof, status: 'changes' } }, fulfillments: [] }),
+    ).toBe('proof_changes')
+    expect(await stageOf({ fulfillments: [] })).toBe('not_fulfilled')
+    expect(
+      await stageOf({
+        metadata: { proof: { ...proof, printing_at: '2026-11-20T07:00:00Z' } },
+        fulfillments: [],
+      }),
+    ).toBe('printing')
+  })
+
+  it('marks a canceled order canceled, not still to print', async () => {
+    expect(await stageOf({ status: 'canceled', fulfillments: [] })).toBe('canceled')
+  })
+})
+
 describe('order fulfillment', () => {
   const SHIPPED = {
     id: 'ful_1',

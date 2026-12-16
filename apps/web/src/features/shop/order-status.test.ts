@@ -10,6 +10,8 @@ describe('order status', () => {
   it('names the statuses an admin acts on in plain words', () => {
     expect(paymentStatusLook('captured')).toEqual({ label: 'Paid', color: 'green' })
     expect(fulfillmentStatusLook('not_fulfilled').label).toBe('To print')
+    expect(fulfillmentStatusLook('printing').label).toBe('Printing')
+    expect(fulfillmentStatusLook('proof_sent').label).toBe('Proof sent')
   })
 
   it('still reads a status Medusa adds later', () => {
