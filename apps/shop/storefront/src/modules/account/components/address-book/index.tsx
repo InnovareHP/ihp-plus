@@ -10,16 +10,23 @@ type AddressBookProps = {
 }
 
 const AddressBook: React.FC<AddressBookProps> = ({ customer, region }) => {
-  const { addresses } = customer
+  // The default comes first, so the address checkout fills in is the first one seen here.
+  const addresses = [...customer.addresses].sort(
+    (a, b) => Number(b.is_default_shipping) - Number(a.is_default_shipping)
+  )
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 mt-4">
+        {addresses.map((address) => (
+          <EditAddress
+            region={region}
+            address={address}
+            isDefault={address.is_default_shipping}
+            canMakeDefault={addresses.length > 1}
+            key={address.id}
+          />
+        ))}
         <AddAddress region={region} addresses={addresses} />
-        {addresses.map((address) => {
-          return (
-            <EditAddress region={region} address={address} key={address.id} />
-          )
-        })}
       </div>
     </div>
   )

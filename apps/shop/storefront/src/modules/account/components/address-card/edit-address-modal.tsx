@@ -1,8 +1,13 @@
 "use client"
 
-import React, { useEffect, useState, useActionState } from "react"
+import React, {
+  useEffect,
+  useState,
+  useActionState,
+  useTransition,
+} from "react"
 import { PencilSquare as Edit, Trash } from "@medusajs/icons"
-import { Button, Heading, Text, clx } from "@medusajs/ui"
+import { Badge, Button, Heading, Text, clx } from "@medusajs/ui"
 
 import useToggleState from "@lib/hooks/use-toggle-state"
 import CountrySelect from "@modules/checkout/components/country-select"
@@ -14,6 +19,7 @@ import { SubmitButton } from "@modules/checkout/components/submit-button"
 import { HttpTypes } from "@medusajs/types"
 import {
   deleteCustomerAddress,
+  setDefaultShippingAddress,
   updateCustomerAddress,
 } from "@lib/data/customer"
 import { phoneInputProps } from "@lib/util/phone"
@@ -22,14 +28,25 @@ type EditAddressProps = {
   region: HttpTypes.StoreRegion
   address: HttpTypes.StoreCustomerAddress
   isActive?: boolean
+  isDefault?: boolean
+  canMakeDefault?: boolean
 }
 
 const EditAddress: React.FC<EditAddressProps> = ({
   region,
   address,
   isActive = false,
+  isDefault = false,
+  canMakeDefault = false,
 }) => {
   const [removing, setRemoving] = useState(false)
+  const [makingDefault, startMakingDefault] = useTransition()
+  const [defaultError, setDefaultError] = useState<string | null>(null)
+
+  const makeDefault = () =>
+    startMakingDefault(async () => {
+      setDefaultError((await setDefaultShippingAddress(address.id)).error)
+    })
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
@@ -70,11 +87,22 @@ const EditAddress: React.FC<EditAddressProps> = ({
           "border rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between transition-colors",
           {
             "border-gray-900": isActive,
+            "border-brand-600": isDefault && !isActive,
           }
         )}
         data-testid="address-container"
       >
         <div className="flex flex-col">
+          {isDefault && (
+            <Badge
+              color="blue"
+              size="2xsmall"
+              className="mb-2 self-start"
+              data-testid="address-default-badge"
+            >
+              Default address
+            </Badge>
+          )}
           <Heading
             className="text-left text-base-semi"
             data-testid="address-name"
@@ -103,7 +131,23 @@ const EditAddress: React.FC<EditAddressProps> = ({
             </span>
           </Text>
         </div>
-        <div className="flex items-center gap-x-4">
+        {defaultError && (
+          <p role="alert" className="mb-2 text-small-regular text-rose-700">
+            {defaultError}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!isDefault && canMakeDefault && (
+            <button
+              type="button"
+              className="text-small-regular text-brand-600 underline-offset-2 hover:underline disabled:opacity-60"
+              onClick={makeDefault}
+              disabled={makingDefault}
+              data-testid="address-make-default-button"
+            >
+              {makingDefault ? "Saving…" : "Make default"}
+            </button>
+          )}
           <button
             className="text-small-regular text-ui-fg-base flex items-center gap-x-2"
             onClick={open}
