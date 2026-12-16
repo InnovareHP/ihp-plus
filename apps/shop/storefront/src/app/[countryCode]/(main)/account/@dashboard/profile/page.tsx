@@ -5,6 +5,7 @@ import ProfileBillingAddress from "@modules/account/components/profile-billing-a
 import ProfileEmail from "@modules/account/components/profile-email"
 import ProfileName from "@modules/account/components/profile-name"
 import ProfilePassword from "@modules/account/components/profile-password"
+import CloseAccount from "@modules/account/components/close-account"
 
 import { notFound } from "next/navigation"
 import { listRegions } from "@lib/data/regions"
@@ -28,7 +29,8 @@ export default async function Profile() {
       <div className="mb-8 flex flex-col gap-y-4">
         <h1 className="text-2xl-semi">Profile</h1>
         <p className="text-base-regular">
-          Update your name, phone number, billing address and password.
+          Update your name, phone number, billing address and password, or close
+          your account.
         </p>
       </div>
       <div className="flex flex-col gap-y-8 w-full">
@@ -41,6 +43,8 @@ export default async function Profile() {
         <ProfilePassword />
         <Divider />
         <ProfileBillingAddress customer={customer} regions={regions} />
+        <Divider />
+        <CloseAccount />
       </div>
     </div>
   )

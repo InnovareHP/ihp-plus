@@ -264,3 +264,37 @@ export const updateCustomerAddress = async (
       return { success: false, error: err.toString() }
     })
 }
+
+export type CloseAccountState = { error: string | null }
+
+/** Closes the signed-in customer's account after a password check, then signs them out. */
+export async function closeAccount(
+  _state: CloseAccountState,
+  formData: FormData
+): Promise<CloseAccountState> {
+  const password = String(formData.get("password") ?? "")
+  const countryCode = String(formData.get("country_code") ?? "us")
+  if (!password) return { error: "Enter your password to confirm." }
+  try {
+    await sdk.client.fetch("/store/customers/me/close", {
+      method: "POST",
+      body: { password },
+      headers: { ...(await getAuthHeaders()) },
+      cache: "no-store",
+    })
+  } catch (error) {
+    const message = (error as { message?: unknown })?.message
+    return {
+      error:
+        typeof message === "string" && message
+          ? message
+          : "We couldn't close your account. Try again.",
+    }
+  }
+  // The sign-in behind this session no longer exists, so only the local cookies need clearing.
+  await removeAuthToken()
+  await removeCartId()
+  revalidateTag(await getCacheTag("customers"))
+  revalidateTag(await getCacheTag("carts"))
+  redirect(`/${countryCode}/account-closed`)
+}

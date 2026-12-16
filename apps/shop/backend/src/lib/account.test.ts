@@ -1,15 +1,27 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MedusaContainer } from '@medusajs/framework/types'
-import {
+const removeAccount = vi.hoisted(() => vi.fn(async () => ({ result: 'cus_1' })))
+vi.mock('@medusajs/medusa/core-flows', () => ({
+  removeCustomerAccountWorkflow: () => ({ run: removeAccount }),
+}))
+
+const {
+  accountClosedEmail,
+  accountClosedStaffEmail,
   changeCustomerPassword,
   passwordChangedEmail,
   passwordResetEmail,
   resetPasswordUrl,
+  closeCustomerAccount,
   welcomeEmail,
-} from './account'
+} = await import('./account')
 
 // The account's real password; authenticate succeeds only for it, like Medusa's emailpass.
-function container({ password = 'old-pass', updateOk = true } = {}) {
+function container({
+  password = 'old-pass',
+  updateOk = true,
+  openOrders = [] as { display_id: number }[],
+} = {}) {
   const auth = {
     authenticate: vi.fn(async (_provider: string, input: { body: { password: string } }) => ({
       success: input.body.password === password,
@@ -17,8 +29,9 @@ function container({ password = 'old-pass', updateOk = true } = {}) {
     updateProvider: vi.fn(async () => ({ success: updateOk })),
   }
   const customers = { retrieveCustomer: vi.fn(async () => ({ email: 'ana@example.com' })) }
-  const resolve = (key: string) => (key === 'auth' ? auth : customers)
-  return { auth, scope: { resolve } as unknown as MedusaContainer }
+  const query = { graph: vi.fn(async () => ({ data: openOrders })) }
+  const resolve = (key: string) => (key === 'auth' ? auth : key === 'query' ? query : customers)
+  return { auth, query, scope: { resolve } as unknown as MedusaContainer }
 }
 
 describe('changeCustomerPassword', () => {
@@ -111,5 +124,66 @@ describe('welcome email', () => {
 
   it('reads naturally without a name', () => {
     expect(welcomeEmail('ana@example.com', null).text).toMatch(/^Your IHP\+ Print Shop account/)
+  })
+})
+
+describe('closeCustomerAccount', () => {
+  it('closes the account once the password checks out', async () => {
+    removeAccount.mockClear()
+    const { query, scope } = container()
+    expect(await closeCustomerAccount(scope, 'cus_1', 'old-pass')).toEqual({
+      error: null,
+      email: 'ana@example.com',
+    })
+    expect(query.graph).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entity: 'order',
+        filters: { customer_id: 'cus_1', status: ['pending', 'requires_action'] },
+      }),
+    )
+    expect(removeAccount).toHaveBeenCalledWith({ input: { customerId: 'cus_1' } })
+  })
+
+  it('refuses a wrong password without closing anything', async () => {
+    removeAccount.mockClear()
+    const { scope } = container()
+    expect(await closeCustomerAccount(scope, 'cus_1', 'guess')).toEqual({
+      error: 'Your password is not right.',
+    })
+    expect(removeAccount).not.toHaveBeenCalled()
+  })
+
+  it('keeps the account while an order is still being made or shipped', async () => {
+    removeAccount.mockClear()
+    const one = container({ openOrders: [{ display_id: 10 }] })
+    expect((await closeCustomerAccount(one.scope, 'cus_1', 'old-pass')).error).toBe(
+      "Order #10 is still in progress. You can close your account once it is delivered, or email us and we'll help.",
+    )
+    const two = container({ openOrders: [{ display_id: 10 }, { display_id: 12 }] })
+    expect((await closeCustomerAccount(two.scope, 'cus_1', 'old-pass')).error).toMatch(
+      /^Orders #10, #12 are still in progress\. .* once they are delivered/,
+    )
+    expect(removeAccount).not.toHaveBeenCalled()
+  })
+})
+
+describe('account closed emails', () => {
+  it('tells the customer what went and what stays', () => {
+    const email = accountClosedEmail('ana@example.com')
+    expect(email.to).toBe('ana@example.com')
+    expect(email.subject).toBe('Your IHP+ Print Shop account is closed')
+    expect(email.text).toMatch(/keep your past orders and invoices/)
+  })
+
+  it("points staff at the customer's orders", () => {
+    const email = accountClosedStaffEmail(
+      'shop@example.com',
+      'ana+test@example.com',
+      new Date('2026-12-16T09:30:00Z'),
+    )
+    expect(email.to).toBe('shop@example.com')
+    expect(email.subject).toBe('Shop account closed: ana+test@example.com')
+    expect(email.text).toMatch(/on Dec 16, 2026, 9:30 AM UTC/)
+    expect(email.text).toMatch(/shop\/orders\?search=ana%2Btest%40example\.com/)
   })
 })

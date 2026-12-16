@@ -1,5 +1,6 @@
 import type { AuthenticationInput, MedusaContainer } from '@medusajs/framework/types'
-import { Modules } from '@medusajs/framework/utils'
+import { ContainerRegistrationKeys, Modules, OrderStatus } from '@medusajs/framework/utils'
+import { removeCustomerAccountWorkflow } from '@medusajs/medusa/core-flows'
 import { escape, layout } from './order-emails'
 import type { ShopEmail } from './email'
 
@@ -35,6 +36,42 @@ export async function changeCustomerPassword(
   return updated.success
     ? { error: null, email, changed: true }
     : { error: "We couldn't change your password. Try again." }
+}
+
+export type AccountClosure = { error: string } | { error: null; email: string }
+
+// Orders still being made or shipped; a closed account would strand the proof and the tracking.
+const OPEN_ORDER_STATUSES = [OrderStatus.PENDING, OrderStatus.REQUIRES_ACTION]
+
+/** Closes the customer's account after a password check; their orders stay for invoices and taxes. */
+export async function closeCustomerAccount(
+  container: MedusaContainer,
+  customerId: string,
+  password: string,
+): Promise<AccountClosure> {
+  const customers = container.resolve(Modules.CUSTOMER)
+  const auth = container.resolve(Modules.AUTH)
+  const { email } = await customers.retrieveCustomer(customerId)
+  const signedIn = await auth.authenticate('emailpass', {
+    body: { email, password },
+  } as AuthenticationInput)
+  if (!signedIn.success) return { error: 'Your password is not right.' }
+
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: open } = await query.graph({
+    entity: 'order',
+    fields: ['display_id'],
+    filters: { customer_id: customerId, status: OPEN_ORDER_STATUSES },
+  })
+  if (open.length) {
+    const numbers = open.map((order) => `#${order.display_id}`).join(', ')
+    return {
+      error: `${open.length === 1 ? 'Order' : 'Orders'} ${numbers} ${open.length === 1 ? 'is' : 'are'} still in progress. You can close your account once ${open.length === 1 ? 'it is' : 'they are'} delivered, or email us and we'll help.`,
+    }
+  }
+
+  await removeCustomerAccountWorkflow(container).run({ input: { customerId } })
+  return { error: null, email }
 }
 
 const storefront = () =>
@@ -113,5 +150,40 @@ export function welcomeEmail(email: string, firstName?: string | null): ShopEmai
     text: [...lines(name ?? ''), '', `Start an order: ${url}`, `Ask for a quote: ${quote}`].join(
       '\n',
     ),
+  }
+}
+
+export function accountClosedEmail(email: string): ShopEmail {
+  const lines = [
+    'Your IHP+ Print Shop account is closed, and your saved addresses and sign-in are gone.',
+    'We keep your past orders and invoices, because we need them for our records and taxes.',
+    "If you didn't close it, reply to this email straight away.",
+  ]
+  const url = `${storefront()}/us/account`
+  return {
+    to: email,
+    subject: 'Your IHP+ Print Shop account is closed',
+    html: layout('Your account is closed', lines, {
+      label: 'Open a new account',
+      url: escape(url),
+    }),
+    text: [...lines, '', `Open a new account: ${url}`].join('\n'),
+  }
+}
+
+/** Tells staff, so a closed account is not mistaken for a lost customer record. */
+export function accountClosedStaffEmail(staff: string, email: string, at: Date): ShopEmail {
+  const line = (who: string) =>
+    `${who} closed their shop account on ${whenFormat.format(at)}. Their past orders stay in the portal.`
+  const portal = (process.env.SHOP_PORTAL_URL ?? 'http://localhost/app').replace(/\/$/, '')
+  const url = `${portal}/shop/orders?${new URLSearchParams({ search: email })}`
+  return {
+    to: staff,
+    subject: `Shop account closed: ${email}`,
+    html: layout('A customer closed their account', [line(escape(email))], {
+      label: 'See their orders',
+      url: escape(url),
+    }),
+    text: [line(email), '', url].join('\n'),
   }
 }
