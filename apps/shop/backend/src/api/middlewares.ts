@@ -56,6 +56,11 @@ export default defineMiddlewares({
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },
     {
+      matcher: '/store/customers/me/close',
+      method: ['POST'],
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
+    {
       matcher: '/auth/customer/emailpass/reset-password',
       method: ['POST'],
       middlewares: [limitResets],
