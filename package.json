@@ -15,7 +15,7 @@
     "build": "dotenv -e .env -- turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "dotenv -e .env -- turbo run test",
+    "test": "dotenv -e .env -- turbo run test && pnpm shop:test",
     "clean": "turbo run clean && rm -rf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,astro,md,json,css}\"",
     "db:generate": "pnpm --filter @ihp/db db:generate",

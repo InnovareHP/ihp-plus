@@ -77,7 +77,7 @@ Change the entry port with `PROXY_PORT` in `.env`.
 | Script                  | Does                                                     |
 | ----------------------- | -------------------------------------------------------- |
 | `pnpm build`            | turbo build both apps                                    |
-| `pnpm test`             | vitest (web, graph, email, clock)                        |
+| `pnpm test`             | vitest (web, graph, email, clock), then the shop backend |
 | `pnpm lint`             | eslint (web)                                             |
 | `pnpm typecheck`        | `tsc --noEmit` + `astro check`                           |
 | `pnpm format`           | prettier, incl. `.astro`                                 |

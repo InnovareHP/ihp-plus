@@ -11,7 +11,7 @@ came from, the file wins — fix this table.
 | `pnpm dev:web`                                  | `turbo run dev --filter=@ihp/web`                                                 |
 | `pnpm dev:landing`                              | `turbo run dev --filter=@ihp/landing`                                             |
 | `pnpm build`                                    | `turbo run build`                                                                 |
-| `pnpm test`                                     | `turbo run test` — web, graph, email and clock define it (`vitest run`)           |
+| `pnpm test`                                     | `turbo run test` (web, graph, email, clock), then `pnpm shop:test`                |
 | `pnpm lint`                                     | `turbo run lint` — only `@ihp/web` defines it                                     |
 | `pnpm typecheck`                                | `tsc --noEmit` (web, ui, db) + `astro check` (landing)                            |
 | `pnpm format`                                   | prettier write, incl. `.astro` — repo-wide, rewrites unrelated files              |
