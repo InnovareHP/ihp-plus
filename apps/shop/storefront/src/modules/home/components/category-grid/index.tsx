@@ -1,6 +1,6 @@
 import { listCategories } from "@lib/data/categories"
 import { ArrowRight } from "@medusajs/icons"
-import Image from "next/image"
+import SafeImage from "@modules/common/components/safe-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
@@ -39,7 +39,12 @@ export default async function CategoryGrid() {
               >
                 <div className="relative aspect-[4/3] bg-ui-bg-subtle">
                   {image ? (
-                    <Image
+                    <SafeImage
+                      fallback={
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <PlaceholderImage size={24} />
+                        </div>
+                      }
                       src={image}
                       alt=""
                       fill

@@ -2,6 +2,7 @@
 
 import { Anchor, Group, Stack, Text } from '@mantine/core'
 import type { OrderDesign } from '../schema'
+import { ArtworkFile } from './artwork-file'
 
 export interface OrderLineDesignProps {
   design: OrderDesign
@@ -19,25 +20,17 @@ export function OrderLineDesign({ design }: OrderLineDesignProps) {
           {design.brief}
         </Text>
       ) : null}
-      {design.files.length || design.link ? (
-        <Group gap="xs">
-          {design.link ? (
-            <Anchor href={design.link} target="_blank" rel="noopener noreferrer" size="xs">
-              Design link
-            </Anchor>
-          ) : null}
+      {design.files.length ? (
+        <Group gap="sm" align="flex-start" mt={4}>
           {design.files.map((file) => (
-            <Anchor
-              key={file.url}
-              href={file.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              size="xs"
-            >
-              {file.name}
-            </Anchor>
+            <ArtworkFile key={file.url} url={file.url} name={file.name} />
           ))}
         </Group>
+      ) : null}
+      {design.link ? (
+        <Anchor href={design.link} target="_blank" rel="noopener noreferrer" size="xs">
+          Design link
+        </Anchor>
       ) : null}
     </Stack>
   )

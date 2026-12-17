@@ -1,6 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { Container } from "@medusajs/ui"
-import Image from "next/image"
+import SafeImage from "@modules/common/components/safe-image"
+import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
 type ImageGalleryProps = {
   images: HttpTypes.StoreProductImage[]
@@ -19,7 +20,12 @@ const ImageGallery = ({ images, title = "Product" }: ImageGalleryProps) => {
               id={image.id}
             >
               {!!image.url && (
-                <Image
+                <SafeImage
+                  fallback={
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <PlaceholderImage size={32} />
+                    </div>
+                  }
                   src={image.url}
                   priority={index <= 2 ? true : false}
                   className="absolute inset-0 rounded-rounded"
