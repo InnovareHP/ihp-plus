@@ -44,6 +44,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.pexels.com",
       },
+      // Uploads live in an S3 bucket in production, since Railway wipes the backend's disk.
+      {
+        protocol: "https",
+        hostname: "*.s3.*.amazonaws.com",
+      },
       // Images uploaded through the portal are served by the shop backend.
       ...(BACKEND_HOSTNAME ? [{ protocol: "https", hostname: BACKEND_HOSTNAME }] : []),
       {

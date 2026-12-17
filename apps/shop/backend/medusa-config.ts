@@ -1,4 +1,7 @@
 import { defineConfig } from '@medusajs/framework/utils'
+import { s3Uploads } from './src/lib/uploads'
+
+const uploads = s3Uploads()
 
 // With the public default anyone could sign session cookies, so the live server refuses to start
 // without real secrets; the Docker build stage has no NODE_ENV and still loads this file.
@@ -43,15 +46,35 @@ module.exports = defineConfig({
       resolve: '@medusajs/medusa/file',
       options: {
         providers: [
-          {
-            resolve: '@medusajs/medusa/file-local',
-            id: 'local',
-            // Image links are built from this; Medusa's default assumes port 9000, the S3 container here.
-            // shortcut: files live on this server's disk, which Railway wipes on deploy; switch to file-s3 there.
-            options: {
-              backend_url: `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static`,
-            },
-          },
+          uploads
+            ? {
+                resolve: '@medusajs/medusa/file-s3',
+                id: 's3',
+                options: {
+                  bucket: uploads.bucket,
+                  region: uploads.region,
+                  ...(uploads.keys
+                    ? {
+                        access_key_id: uploads.keys.accessKeyId,
+                        secret_access_key: uploads.keys.secretAccessKey,
+                      }
+                    : { authentication_method: 's3-iam-role' }),
+                  endpoint: uploads.endpoint,
+                  file_url: uploads.fileUrl,
+                  // New buckets refuse ACLs; a bucket policy grants public read instead.
+                  acl: false,
+                  // MinIO only answers path-style requests.
+                  additional_client_config: { forcePathStyle: Boolean(uploads.endpoint) },
+                },
+              }
+            : {
+                resolve: '@medusajs/medusa/file-local',
+                id: 'local',
+                // Image links are built from this; Medusa's default assumes port 9000, the S3 container here.
+                options: {
+                  backend_url: `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static`,
+                },
+              },
         ],
       },
     },

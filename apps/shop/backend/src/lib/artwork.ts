@@ -1,4 +1,5 @@
 import { MedusaError } from '@medusajs/framework/utils'
+import { uploadsBase } from './uploads'
 
 // Extension decides the served Content-Type, so only types a browser will not execute are allowed.
 export const ARTWORK_TYPES: Record<string, string> = {
@@ -28,9 +29,9 @@ export type Design = {
   ref?: string
 }
 
-const publicBase = () => `${process.env.SHOP_PUBLIC_URL ?? 'http://localhost:9100'}/static/`
-// The local file provider prefixes a timestamp to the name the upload route chose.
-const ARTWORK_NAME = /^\d+-artwork-[0-9a-f-]{36}\.[a-z]+$/
+// Local disk prefixes a timestamp to the name the upload route chose; S3 appends a ULID instead.
+const ARTWORK_NAME =
+  /^(\d+-artwork-[0-9a-f-]{36}|artwork-[0-9a-f-]{36}-[0-9A-HJKMNP-TV-Z]{26})\.[a-z]+$/
 
 export const LINK_MAX = 500
 // Five files, a full brief and a link come to about 4 KB, so anything far past that is stuffing.
@@ -60,7 +61,7 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
   if (files.length > MAX_ARTWORK_FILES) {
     throw invalid(`Attach up to ${MAX_ARTWORK_FILES} files per item.`)
   }
-  const base = publicBase()
+  const base = uploadsBase()
   for (const file of files) {
     const url = typeof file?.url === 'string' ? file.url : ''
     if (
