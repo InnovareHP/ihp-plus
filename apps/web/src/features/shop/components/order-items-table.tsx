@@ -1,8 +1,9 @@
 'use client'
 
-import { Group, Image, Stack, Table, Text } from '@mantine/core'
+import { Group, Stack, Table, Text } from '@mantine/core'
 import { formatMoney } from '../order-status'
 import type { OrderDetail } from '../schema'
+import { ItemThumbnail } from './item-thumbnail'
 import { OrderLineDesign } from './order-line-design'
 
 export interface OrderItemsTableProps {
@@ -50,10 +51,8 @@ export function OrderItemsTable({ order }: OrderItemsTableProps) {
           {order.items.map((item) => (
             <Table.Tr key={item.id}>
               <Table.Th scope="row" fw={400}>
-                <Group gap="sm" wrap="nowrap">
-                  {item.thumbnail ? (
-                    <Image src={item.thumbnail} alt="" w={44} h={44} radius="sm" fit="cover" />
-                  ) : null}
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <ItemThumbnail src={item.thumbnail} />
                   <Stack gap={0}>
                     <Text size="sm" fw={500}>
                       {item.title}

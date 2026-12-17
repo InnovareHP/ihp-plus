@@ -1,5 +1,5 @@
 import { Container, clx } from "@medusajs/ui"
-import Image from "next/image"
+import SafeImage from "@modules/common/components/safe-image"
 import React from "react"
 
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
@@ -50,8 +50,14 @@ const ImageOrPlaceholder = ({
   image,
   size,
 }: Pick<ThumbnailProps, "size"> & { image?: string }) => {
+  const placeholder = (
+    <div className="w-full h-full absolute inset-0 flex items-center justify-center">
+      <PlaceholderImage size={size === "small" ? 16 : 24} />
+    </div>
+  )
   return image ? (
-    <Image
+    <SafeImage
+      fallback={placeholder}
       src={image}
       // Every thumbnail sits next to its product's name, so it is decorative.
       alt=""
@@ -62,9 +68,7 @@ const ImageOrPlaceholder = ({
       fill
     />
   ) : (
-    <div className="w-full h-full absolute inset-0 flex items-center justify-center">
-      <PlaceholderImage size={size === "small" ? 16 : 24} />
-    </div>
+    placeholder
   )
 }
 
