@@ -24,7 +24,7 @@ RUN cd backend && pnpm exec medusa build && \
 FROM build AS runner
 ENV NODE_ENV=production PORT=9100
 WORKDIR /repo/apps/shop/backend/.medusa/server
-# Uploaded images land in ./static; mount a volume there so a redeploy keeps them.
+# Without SHOP_S3_BUCKET uploads land in ./static, which a redeploy wipes unless a volume is mounted there.
 RUN mkdir -p static
 EXPOSE 9100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

@@ -42,6 +42,27 @@ describe('assertDesign', () => {
     expect(() => assertDesign(full)).not.toThrow()
     expect(() => assertDesign({ ...full, junk: 'x'.repeat(20_000) })).toThrow(/too much extra/)
   })
+
+  it('accepts files stored in the S3 bucket once one is set', () => {
+    const before = { ...process.env }
+    Object.assign(process.env, {
+      SHOP_S3_BUCKET: 'ihp-shop',
+      SHOP_S3_ACCESS_KEY_ID: 'AKIA',
+      SHOP_S3_SECRET_ACCESS_KEY: 'secret',
+    })
+    try {
+      const s3 = 'https://ihp-shop.s3.us-east-1.amazonaws.com/'
+      const name = 'artwork-0f8e2b1c-1234-4abc-9def-0123456789ab-01KCQ5Z8M3X7R9T2V4W6Y8Z0AB.pdf'
+      expect(upload({ files: [{ url: `${s3}${name}`, name: 'a.pdf' }] })).not.toThrow()
+      expect(upload({ files: [{ url: ok, name: 'a.pdf' }] })).toThrow(/not uploaded here/)
+      expect(upload({ files: [{ url: `${s3}other-${name}`, name: 'a.pdf' }] })).toThrow(
+        /not uploaded here/,
+      )
+    } finally {
+      for (const key of ['SHOP_S3_BUCKET', 'SHOP_S3_ACCESS_KEY_ID', 'SHOP_S3_SECRET_ACCESS_KEY'])
+        if (!(key in before)) delete process.env[key]
+    }
+  })
 })
 
 describe('assertDesignFeesPaired', () => {
