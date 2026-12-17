@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { assertDesign, assertDesignFeesPaired } from './artwork'
 
 const base = 'http://localhost:9100/static/'
@@ -7,6 +7,19 @@ const upload = (design: Record<string, unknown>) => () =>
   assertDesign({ design: { kind: 'upload', files: [], ...design } })
 
 describe('assertDesign', () => {
+  // The developer's own .env may point uploads at a bucket, so each test pins where files live.
+  beforeEach(() => {
+    for (const key of [
+      'SHOP_S3_BUCKET',
+      'SHOP_S3_REGION',
+      'SHOP_S3_ENDPOINT',
+      'SHOP_S3_FILE_URL',
+      'SHOP_PUBLIC_URL',
+    ])
+      vi.stubEnv(key, undefined)
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
   it('accepts an uploaded file, a share link, or a described request', () => {
     expect(upload({ files: [{ url: ok, name: 'a.pdf' }] })).not.toThrow()
     expect(upload({ link: 'https://www.canva.com/design/x/view' })).not.toThrow()
@@ -44,24 +57,14 @@ describe('assertDesign', () => {
   })
 
   it('accepts files stored in the S3 bucket once one is set', () => {
-    const before = { ...process.env }
-    Object.assign(process.env, {
-      SHOP_S3_BUCKET: 'ihp-shop',
-      SHOP_S3_ACCESS_KEY_ID: 'AKIA',
-      SHOP_S3_SECRET_ACCESS_KEY: 'secret',
-    })
-    try {
-      const s3 = 'https://ihp-shop.s3.us-east-1.amazonaws.com/'
-      const name = 'artwork-0f8e2b1c-1234-4abc-9def-0123456789ab-01KCQ5Z8M3X7R9T2V4W6Y8Z0AB.pdf'
-      expect(upload({ files: [{ url: `${s3}${name}`, name: 'a.pdf' }] })).not.toThrow()
-      expect(upload({ files: [{ url: ok, name: 'a.pdf' }] })).toThrow(/not uploaded here/)
-      expect(upload({ files: [{ url: `${s3}other-${name}`, name: 'a.pdf' }] })).toThrow(
-        /not uploaded here/,
-      )
-    } finally {
-      for (const key of ['SHOP_S3_BUCKET', 'SHOP_S3_ACCESS_KEY_ID', 'SHOP_S3_SECRET_ACCESS_KEY'])
-        if (!(key in before)) delete process.env[key]
-    }
+    vi.stubEnv('SHOP_S3_BUCKET', 'ihp-shop')
+    const s3 = 'https://ihp-shop.s3.us-east-1.amazonaws.com/'
+    const name = 'artwork-0f8e2b1c-1234-4abc-9def-0123456789ab-01KCQ5Z8M3X7R9T2V4W6Y8Z0AB.pdf'
+    expect(upload({ files: [{ url: `${s3}${name}`, name: 'a.pdf' }] })).not.toThrow()
+    expect(upload({ files: [{ url: ok, name: 'a.pdf' }] })).toThrow(/not uploaded here/)
+    expect(upload({ files: [{ url: `${s3}other-${name}`, name: 'a.pdf' }] })).toThrow(
+      /not uploaded here/,
+    )
   })
 })
 
