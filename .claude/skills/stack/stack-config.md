@@ -5,23 +5,23 @@ came from, the file wins — fix this table.
 
 ## Commands (root `package.json`)
 
-| Script                                          | Runs                                                                              |
-| ----------------------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`                                      | `turbo run dev` (both apps, persistent, uncached)                                 |
-| `pnpm dev:web`                                  | `turbo run dev --filter=@ihp/web`                                                 |
-| `pnpm dev:landing`                              | `turbo run dev --filter=@ihp/landing`                                             |
-| `pnpm build`                                    | `turbo run build`                                                                 |
-| `pnpm test`                                     | `turbo run test` (web, graph, email, clock), then `pnpm shop:test`                |
-| `pnpm lint`                                     | `turbo run lint` — only `@ihp/web` defines it                                     |
-| `pnpm typecheck`                                | `tsc --noEmit` (web, ui, db) + `astro check` (landing)                            |
-| `pnpm format`                                   | prettier write, incl. `.astro` — repo-wide, rewrites unrelated files              |
-| `pnpm db:generate` / `db:migrate` / `db:studio` | `prisma` in `@ihp/db` (`migrate dev --create-only` / `migrate deploy` / `studio`) |
-| `pnpm db:auth-schema`                           | regenerates the Better Auth models in `prisma/schema.prisma`                      |
-| `pnpm clean`                                    | per-package clean + removes root `node_modules`                                   |
-| `pnpm infra:up` / `infra:down`                  | `infra/compose.dev.yml`, both services                                            |
-| `pnpm infra:pg` / `infra:pg:stop`               | same file, `postgres` only (additive)                                             |
-| `pnpm infra:redis` / `infra:redis:stop`         | same file, `redis` only (additive)                                                |
-| `pnpm stack:up` / `stack:down`                  | `infra/compose.yml` (`up --build`)                                                |
+| Script                                          | Runs                                                                                           |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                      | `turbo run dev` (both apps, persistent, uncached)                                              |
+| `pnpm dev:web`                                  | `turbo run dev --filter=@ihp/web`                                                              |
+| `pnpm dev:landing`                              | `turbo run dev --filter=@ihp/landing`                                                          |
+| `pnpm build`                                    | `turbo run build`                                                                              |
+| `pnpm test`                                     | `turbo run test` (web, graph, email, clock), then `pnpm shop:test` (shop backend + storefront) |
+| `pnpm lint`                                     | `turbo run lint` — only `@ihp/web` defines it                                                  |
+| `pnpm typecheck`                                | `tsc --noEmit` (web, ui, db) + `astro check` (landing)                                         |
+| `pnpm format`                                   | prettier write, incl. `.astro` — repo-wide, rewrites unrelated files                           |
+| `pnpm db:generate` / `db:migrate` / `db:studio` | `prisma` in `@ihp/db` (`migrate dev --create-only` / `migrate deploy` / `studio`)              |
+| `pnpm db:auth-schema`                           | regenerates the Better Auth models in `prisma/schema.prisma`                                   |
+| `pnpm clean`                                    | per-package clean + removes root `node_modules`                                                |
+| `pnpm infra:up` / `infra:down`                  | `infra/compose.dev.yml`, both services                                                         |
+| `pnpm infra:pg` / `infra:pg:stop`               | same file, `postgres` only (additive)                                                          |
+| `pnpm infra:redis` / `infra:redis:stop`         | same file, `redis` only (additive)                                                             |
+| `pnpm stack:up` / `stack:down`                  | `infra/compose.yml` (`up --build`)                                                             |
 
 Both compose scripts pass `--env-file .env`. `dev`, `dev:web`, `dev:landing`,
 `build`, and `test` are prefixed with `dotenv -e .env --`: turbo 2 does not read

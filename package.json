@@ -40,7 +40,7 @@
     "shop:business-invoice": "dotenv -e .env -- pnpm --dir apps/shop/backend business-invoice",
     "shop:track-now": "dotenv -e .env -- pnpm --dir apps/shop/backend track-now",
     "shop:portal-key": "dotenv -e .env -- pnpm --dir apps/shop/backend portal-key",
-    "shop:test": "pnpm --dir apps/shop/backend test",
+    "shop:test": "pnpm --dir apps/shop/backend test && pnpm --dir apps/shop/storefront test",
     "infra:up": "docker compose --env-file .env -f infra/compose.dev.yml up -d",
     "infra:down": "docker compose --env-file .env -f infra/compose.dev.yml down",
     "infra:pg": "docker compose --env-file .env -f infra/compose.dev.yml up -d postgres",
