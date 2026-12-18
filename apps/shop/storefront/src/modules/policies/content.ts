@@ -1,10 +1,10 @@
 // Business facts the policies quote; the owner confirms these before the pages go live.
 export const POLICY_FACTS = {
   shopName: "IHP+ Print Shop",
-  contactEmail: "shop@ihpplusglobal.com",
+  contactEmail: "info@innovarehp.com",
   mailingAddress: "4221 Bud Dr NE, Comstock Park, MI 49321, USA",
   reportWithinDays: 14,
-  updated: "December 15, 2026",
+  updated: "December 18, 2026",
 }
 
 export type PolicySection = { heading: string; paragraphs: string[] }
