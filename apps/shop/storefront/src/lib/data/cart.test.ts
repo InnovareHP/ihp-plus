@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { deleteLineItem, placeOrder, setShippingMethod } from "./cart"
+import {
+  deleteLineItem,
+  placeOrder,
+  setAddresses,
+  setShippingMethod,
+} from "./cart"
 
 const sdk = vi.hoisted(() => ({
   client: { fetch: vi.fn() },
   store: {
     cart: {
       deleteLineItem: vi.fn(),
+      update: vi.fn(),
       complete: vi.fn(),
       addShippingMethod: vi.fn(),
     },
@@ -156,6 +162,61 @@ describe("placeOrder", () => {
     })
     await expect(placeOrder()).rejects.toThrow(
       "NEXT_REDIRECT /us/order/order_2/confirmed"
+    )
+  })
+})
+
+describe("setAddresses", () => {
+  const form = (fields: Record<string, string>) => {
+    const data = new FormData()
+    const all: Record<string, string> = {
+      email: "buyer@example.com",
+      same_as_billing: "on",
+      "shipping_address.first_name": "Ana",
+      "shipping_address.last_name": "Cruz",
+      "shipping_address.address_1": "1 Main St",
+      "shipping_address.city": "Grand Rapids",
+      "shipping_address.postal_code": "49503",
+      "shipping_address.province": "MI",
+      "shipping_address.country_code": "us",
+      "shipping_address.phone": "616 555 0123",
+      ...fields,
+    }
+    for (const [key, value] of Object.entries(all)) data.set(key, value)
+    return data
+  }
+
+  it("saves the address with the phone in the house format and moves to delivery", async () => {
+    sdk.store.cart.update.mockResolvedValue({ cart: {} })
+    await expect(setAddresses(null, form({}))).rejects.toThrow(
+      "NEXT_REDIRECT /us/checkout?step=delivery"
+    )
+    const body = sdk.store.cart.update.mock.calls[0]?.[1]
+    expect(body.shipping_address.phone).toBe("(616) 555-0123")
+    expect(body.billing_address).toEqual(body.shipping_address)
+  })
+
+  it("asks for a phone the carrier can call", async () => {
+    await expect(
+      setAddresses(null, form({ "shipping_address.phone": "" }))
+    ).resolves.toBe(
+      "Enter a phone number so the carrier can reach you about the delivery."
+    )
+    expect(sdk.store.cart.update).not.toHaveBeenCalled()
+  })
+
+  it("explains a phone number that cannot be right", async () => {
+    await expect(
+      setAddresses(null, form({ "shipping_address.phone": "555" }))
+    ).resolves.toMatch(/Enter a 10-digit US number/)
+  })
+
+  it("passes on the shop's reason when the address is refused", async () => {
+    sdk.store.cart.update.mockRejectedValue(
+      new Error("Country gb is not part of the region")
+    )
+    await expect(setAddresses(null, form({}))).resolves.toBe(
+      "Country gb is not part of the region"
     )
   })
 })

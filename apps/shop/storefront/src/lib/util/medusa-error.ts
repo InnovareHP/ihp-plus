@@ -1,22 +1,18 @@
+import { actionMessage } from "./action-message"
+
 export default function medusaError(error: any): never {
-  if (error.response) {
-    // The request was made and the server responded with a status code
-    // that falls out of the range of 2xx
-    const u = new URL(error.config.url, error.config.baseURL)
-    console.error("Resource:", u.toString())
-    console.error("Response data:", error.response.data)
-    console.error("Status code:", error.response.status)
-    console.error("Headers:", error.response.headers)
-
-    // Extracting the error message from the response data
-    const message = error.response.data.message || error.response.data
-
+  if (error?.response) {
+    // An axios-style error, which the starter's older callers produce.
+    const message = error.response.data?.message || error.response.data
+    console.error(
+      "Status code:",
+      error.response.status,
+      "Response:",
+      error.response.data
+    )
     throw new Error(message.charAt(0).toUpperCase() + message.slice(1) + ".")
-  } else if (error.request) {
-    // The request was made but no response was received
-    throw new Error("No response received: " + error.request)
-  } else {
-    // Something happened in setting up the request that triggered an Error
-    throw new Error("Error setting up the request: " + error.message)
   }
+  // The js-sdk's FetchError already carries the shop's own reason, which is what the shopper should read.
+  console.error("[shop]", error)
+  throw new Error(actionMessage(error, "Something went wrong. Try again."))
 }
