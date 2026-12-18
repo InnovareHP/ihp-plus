@@ -8,6 +8,7 @@ import { OrderAddress } from '@/features/shop/components/order-address'
 import { OrderFulfillmentPanel } from '@/features/shop/components/order-fulfillment-panel'
 import { OrderItemsTable } from '@/features/shop/components/order-items-table'
 import { OrderProofPanel } from '@/features/shop/components/order-proof-panel'
+import { OrderRefundPanel } from '@/features/shop/components/order-refund-panel'
 import { OrderStatusBadge } from '@/features/shop/components/order-status-badge'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
 import {
@@ -77,6 +78,15 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
         >
           <OrderFulfillmentPanel order={order} />
         </PageSection>
+
+        {order.refunds ? (
+          <PageSection
+            title="Refund"
+            description="For a reprint, a late delivery or a goodwill credit, without canceling the order."
+          >
+            <OrderRefundPanel order={{ ...order, refunds: order.refunds }} />
+          </PageSection>
+        ) : null}
 
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
           <PageSection title="Customer">

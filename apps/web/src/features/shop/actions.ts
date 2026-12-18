@@ -9,6 +9,7 @@ import {
   orderQuerySchema,
   productFormSchema,
   proofFormSchema,
+  refundFormSchema,
   shipOrderSchema,
   shopSettingsSchema,
   discountFormSchema,
@@ -22,6 +23,7 @@ import {
   type OrderPage,
   type ProductFormInput,
   type ProductRow,
+  type RefundFormValues,
   type ShipOrderValues,
 } from './schema'
 import {
@@ -45,6 +47,7 @@ import {
   createDiscount,
   setDiscountActive,
   saveShopSettings,
+  refundOrder,
   shipOrder,
   startPrinting,
   updateProduct,
@@ -172,6 +175,21 @@ export async function markShopOrderDelivered(
 export async function cancelShopOrder(orderId: string): Promise<Result<void>> {
   if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
   return guarded(() => cancelOrder(orderId), 'Could not cancel the order.')
+}
+
+// One key per refund attempt, so a retried request after a lost answer never refunds twice.
+const ATTEMPT_KEY = /^[\w-]{8,100}$/
+
+export async function refundShopOrder(
+  orderId: string,
+  input: RefundFormValues,
+  attemptKey: string,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  if (!ATTEMPT_KEY.test(attemptKey)) return { ok: false, message: INVALID }
+  const parsed = refundFormSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? INVALID }
+  return guarded(() => refundOrder(orderId, parsed.data, attemptKey), 'Could not refund.')
 }
 
 export async function sendShopProof(orderId: string, formData: FormData): Promise<Result<void>> {

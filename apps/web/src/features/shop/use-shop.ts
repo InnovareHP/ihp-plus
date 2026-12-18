@@ -16,6 +16,7 @@ import {
   markShopOrderDelivered,
   sendShopProof,
   shipShopOrder,
+  refundShopOrder,
   startShopPrinting,
   addShopBusinessCustomer,
   createShopDiscount,
@@ -38,6 +39,7 @@ import type {
   OrderQuery,
   ProductFormInput,
   ProductRow,
+  RefundFormValues,
   ShipOrderValues,
   ShopSettingsValues,
 } from './schema'
@@ -152,6 +154,7 @@ export type OrderAction =
   | { kind: 'cancel' }
   | { kind: 'proof'; formData: FormData }
   | { kind: 'printing' }
+  | { kind: 'refund'; values: RefundFormValues; attemptKey: string }
 
 const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
   capture: 'Payment captured.',
@@ -160,6 +163,7 @@ const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
   cancel: 'Order canceled. Any payment taken is refunded, and the shop emails the customer.',
   proof: 'Proof sent. The shop emails the customer a link to approve it.',
   printing: 'Marked as printing. The customer sees it on their order page.',
+  refund: 'Refunded. The shop emails the customer.',
 }
 
 function runOrderAction(orderId: string, action: OrderAction) {
@@ -176,6 +180,8 @@ function runOrderAction(orderId: string, action: OrderAction) {
       return sendShopProof(orderId, action.formData)
     case 'printing':
       return startShopPrinting(orderId)
+    case 'refund':
+      return refundShopOrder(orderId, action.values, action.attemptKey)
   }
 }
 

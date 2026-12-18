@@ -8,6 +8,7 @@ import {
   type CategoryOption,
   type OrderAddress,
   type OrderDetail,
+  type OrderRefunds,
   orderProofSchema,
   carrierStatusSchema,
   type OrderPage,
@@ -16,6 +17,7 @@ import {
   type PriceTier,
   type ProductDetail,
   type ProductFormValues,
+  type RefundFormValues,
   type ProductOption,
   type ProductRow,
   type ShipOrderValues,
@@ -333,6 +335,8 @@ interface MedusaOrder {
               provider_id: string
               captured_at?: string | null
               canceled_at?: string | null
+              captures?: { amount?: number | null }[] | null
+              refunds?: { amount?: number | null }[] | null
             }[]
           | null
       }[]
@@ -355,7 +359,7 @@ interface MedusaFulfillment {
 const ORDER_LIST_FIELDS =
   'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,created_at,items.id,items.quantity,items.requires_shipping,fulfillments.shipped_at,fulfillments.delivered_at,fulfillments.canceled_at,fulfillments.items.line_item_id,fulfillments.items.quantity,shipping_address.first_name,shipping_address.last_name,shipping_address.company'
 const ORDER_DETAIL_FIELDS =
-  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,item_subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
+  'id,metadata,display_id,status,payment_status,fulfillment_status,email,currency_code,total,subtotal,item_subtotal,shipping_total,tax_total,discount_total,created_at,*items,*shipping_address,*billing_address,*shipping_methods,*payment_collections,*payment_collections.payments,*payment_collections.payments.captures,*payment_collections.payments.refunds,items.detail.fulfilled_quantity,*fulfillments,*fulfillments.labels,*fulfillments.items'
 
 function personOf(address: MedusaAddress | null | undefined) {
   return [address?.first_name, address?.last_name].filter(Boolean).join(' ').trim()
@@ -489,12 +493,40 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
         carrierStatusSchema.safeParse(fulfillment.metadata?.carrier_status).data ?? null,
     })),
     capturablePaymentId: capturablePaymentOf(order),
+    refunds: refundsOf(order),
     proof: orderProofSchema.safeParse(order.metadata?.proof).data ?? null,
     unfulfilledCount:
       order.status === 'canceled'
         ? 0
         : unfulfilledOf(order).reduce((sum, line) => sum + line.quantity, 0),
   }
+}
+
+const cents = (amount: number) => Math.round(amount * 100) / 100
+const total = (rows?: { amount?: number | null }[] | null) =>
+  cents((rows ?? []).reduce((sum, row) => sum + Number(row.amount ?? 0), 0))
+
+function refundsOf(order: MedusaOrder): OrderRefunds | null {
+  const payments = (order.payment_collections ?? [])
+    .flatMap((collection) => collection.payments ?? [])
+    .filter((payment) => !payment.canceled_at)
+  const captured = cents(payments.reduce((sum, p) => sum + total(p.captures), 0))
+  if (!captured) return null
+  const refunded = cents(payments.reduce((sum, p) => sum + total(p.refunds), 0))
+  return {
+    captured,
+    refunded,
+    refundable: cents(captured - refunded),
+    byInvoice: payments.every((p) => p.provider_id === 'pp_system_default'),
+  }
+}
+
+/** Refunds part or all of what was paid; the shop checks the amount and emails the customer. */
+export async function refundOrder(orderId: string, values: RefundFormValues, attemptKey: string) {
+  await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/refund`, {
+    method: 'POST',
+    body: { amount: values.amount, note: values.note, idempotency_key: attemptKey },
+  })
 }
 
 function capturablePaymentOf(order: MedusaOrder) {
