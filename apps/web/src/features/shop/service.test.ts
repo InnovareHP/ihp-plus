@@ -44,6 +44,7 @@ const {
   loadProduct,
   markDelivered,
   OrderStateError,
+  refundOrder,
   salesOverview,
   saveShopSettings,
   shipOrder,
@@ -390,6 +391,56 @@ describe('loadOrder', () => {
     medusa.admin.order.retrieve.mockRejectedValue(Object.assign(new Error('gone'), { status: 404 }))
 
     await expect(loadOrder('order_gone')).resolves.toBeUndefined()
+  })
+})
+
+describe('refunds', () => {
+  it('sums what was captured and refunded across live payments', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: {
+        ...ORDER,
+        payment_collections: [
+          {
+            payments: [
+              {
+                id: 'pay_1',
+                provider_id: 'pp_stripe_stripe',
+                captures: [{ amount: 100 }, { amount: 10.1 }],
+                refunds: [{ amount: 20.05 }],
+              },
+              {
+                id: 'pay_old',
+                provider_id: 'pp_stripe_stripe',
+                canceled_at: '2026-12-01',
+                captures: [{ amount: 999 }],
+              },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect((await loadOrder('order_1'))?.refunds).toEqual({
+      captured: 110.1,
+      refunded: 20.05,
+      refundable: 90.05,
+      byInvoice: false,
+    })
+  })
+
+  it('has nothing to refund before a payment is captured', async () => {
+    medusa.admin.order.retrieve.mockResolvedValue({
+      order: { ...ORDER, payment_collections: [{ payments: [{ id: 'p', provider_id: 'x' }] }] },
+    })
+    expect((await loadOrder('order_1'))?.refunds).toBeNull()
+  })
+
+  it('asks the shop to refund with the amount, note and attempt key', async () => {
+    await refundOrder('order_1', { amount: 12.5, note: 'Late' }, 'key-12345678')
+    expect(medusa.client.fetch).toHaveBeenLastCalledWith('/admin/orders/order_1/refund', {
+      method: 'POST',
+      body: { amount: 12.5, note: 'Late', idempotency_key: 'key-12345678' },
+    })
   })
 })
 

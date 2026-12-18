@@ -312,7 +312,27 @@ export interface OrderDetail extends OrderRow {
   capturablePaymentId: string | null
   /** Units not yet in any live fulfillment. */
   unfulfilledCount: number
+  /** What the customer paid and got back; null until a payment is taken. */
+  refunds: OrderRefunds | null
 }
+
+export interface OrderRefunds {
+  captured: number
+  refunded: number
+  refundable: number
+  /** Invoice payments are recorded only; the money goes back outside the shop. */
+  byInvoice: boolean
+}
+
+// Mirrors the shop's own check, which stays the source of truth for what is left to refund.
+export const refundFormSchema = z.object({
+  amount: z
+    .number({ error: 'Enter the amount to refund.' })
+    .positive('Enter an amount above zero.')
+    .multipleOf(0.01, 'Use whole cents.'),
+  note: z.string().trim().max(1000, 'Keep the note under 1,000 characters.'),
+})
+export type RefundFormValues = z.infer<typeof refundFormSchema>
 
 export interface OrderFulfillment {
   id: string
