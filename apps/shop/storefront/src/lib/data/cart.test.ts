@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { deleteLineItem, placeOrder, setShippingMethod } from "./cart"
+
+const sdk = vi.hoisted(() => ({
+  client: { fetch: vi.fn() },
+  store: {
+    cart: {
+      deleteLineItem: vi.fn(),
+      complete: vi.fn(),
+      addShippingMethod: vi.fn(),
+    },
+  },
+}))
+const redirect = vi.hoisted(() =>
+  vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT ${url}`)
+  })
+)
+const removeCartId = vi.hoisted(() => vi.fn())
+const trackShop = vi.hoisted(() => vi.fn())
+
+vi.mock("@lib/config", () => ({ sdk }))
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }))
+vi.mock("next/navigation", () => ({ redirect }))
+vi.mock("./cookies", () => ({
+  getAuthHeaders: async () => ({}),
+  getCacheOptions: async () => ({}),
+  getCacheTag: async (tag: string) => tag,
+  getCartId: async () => "cart_1",
+  removeCartId,
+  setCartId: vi.fn(),
+}))
+vi.mock("./regions", () => ({ getRegion: vi.fn() }))
+vi.mock("@lib/data/locale-actions", () => ({ getLocale: vi.fn() }))
+vi.mock("./analytics", () => ({ trackShop }))
+
+const cartWith = (
+  items: { id: string; metadata?: Record<string, unknown> }[]
+) => sdk.client.fetch.mockResolvedValue({ cart: { id: "cart_1", items } })
+
+beforeEach(() => vi.clearAllMocks())
+
+describe("deleteLineItem", () => {
+  it("removes a design request and its fee together", async () => {
+    cartWith([
+      {
+        id: "line_flyer",
+        metadata: { design: { kind: "request", ref: "r1" } },
+      },
+      { id: "line_fee", metadata: { design_fee_for: "r1" } },
+      { id: "line_other" },
+    ])
+    await deleteLineItem("line_fee")
+    const deleted = sdk.store.cart.deleteLineItem.mock.calls.map(
+      (call) => call[1]
+    )
+    expect(deleted).toEqual(["line_flyer", "line_fee"])
+  })
+
+  it("sends the deletes one at a time, because the shop locks the cart per change", async () => {
+    cartWith([
+      { id: "line_flyer", metadata: { design: { ref: "r1" } } },
+      { id: "line_fee", metadata: { design_fee_for: "r1" } },
+    ])
+    let open = 0
+    let most = 0
+    sdk.store.cart.deleteLineItem.mockImplementation(async () => {
+      most = Math.max(most, ++open)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      open--
+    })
+    await deleteLineItem("line_flyer")
+    expect(most).toBe(1)
+  })
+
+  it("removes only the line asked for when it has no design partner", async () => {
+    cartWith([{ id: "line_a" }, { id: "line_b" }])
+    await deleteLineItem("line_b")
+    expect(sdk.store.cart.deleteLineItem).toHaveBeenCalledTimes(1)
+    expect(sdk.store.cart.deleteLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      "line_b",
+      {},
+      {}
+    )
+  })
+
+  it("throws when the shop refuses, so the button can say so", async () => {
+    cartWith([{ id: "line_a" }])
+    sdk.store.cart.deleteLineItem.mockRejectedValue({ message: "locked" })
+    await expect(deleteLineItem("line_a")).rejects.toThrow()
+  })
+})
+
+describe("setShippingMethod", () => {
+  it("returns the shop's reason instead of throwing", async () => {
+    sdk.store.cart.addShippingMethod.mockRejectedValue(
+      new Error("Shipping option is not available")
+    )
+    await expect(
+      setShippingMethod({ cartId: "cart_1", shippingMethodId: "so_1" })
+    ).resolves.toEqual({ error: "Shipping option is not available" })
+  })
+
+  it("returns no error when the option is set", async () => {
+    sdk.store.cart.addShippingMethod.mockResolvedValue({})
+    await expect(
+      setShippingMethod({ cartId: "cart_1", shippingMethodId: "so_1" })
+    ).resolves.toEqual({ error: null })
+  })
+})
+
+describe("placeOrder", () => {
+  it("passes on a declined payment's message and keeps the cart", async () => {
+    sdk.store.cart.complete.mockResolvedValue({
+      type: "cart",
+      error: { message: "Your card was declined." },
+    })
+    await expect(placeOrder()).resolves.toEqual({
+      error: "Your card was declined.",
+    })
+    expect(removeCartId).not.toHaveBeenCalled()
+  })
+
+  it("explains a failed call in plain words", async () => {
+    sdk.store.cart.complete.mockRejectedValue(new Error(""))
+    const { error } = await placeOrder()
+    expect(error).toMatch(/couldn't place your order/)
+  })
+
+  it("clears the cart and lands on the confirmation page", async () => {
+    sdk.store.cart.complete.mockResolvedValue({
+      type: "order",
+      order: {
+        id: "order_1",
+        total: 50,
+        currency_code: "usd",
+        shipping_address: { country_code: "US" },
+      },
+    })
+    await expect(placeOrder()).rejects.toThrow(
+      "NEXT_REDIRECT /us/order/order_1/confirmed"
+    )
+    expect(removeCartId).toHaveBeenCalled()
+    expect(trackShop).toHaveBeenCalledWith("shop.order.placed", {
+      order_id: "order_1",
+      value: 50,
+      currency: "usd",
+    })
+  })
+
+  it("falls back to the billing country, then us, when there is no shipping address", async () => {
+    sdk.store.cart.complete.mockResolvedValue({
+      type: "order",
+      order: { id: "order_2", total: 0, currency_code: "usd" },
+    })
+    await expect(placeOrder()).rejects.toThrow(
+      "NEXT_REDIRECT /us/order/order_2/confirmed"
+    )
+  })
+})
