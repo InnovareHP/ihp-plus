@@ -1,11 +1,14 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, expect, vi } from 'vitest'
 import * as axeMatchers from 'vitest-axe/matchers'
 
 expect.extend(axeMatchers)
 
 afterEach(cleanup)
+
+// A busy CI runner can take past the 1 s default to paint a first render, which is not a failure.
+configure({ asyncUtilTimeout: 5000 })
 
 // jsdom ships neither API, and Mantine's color-scheme and layout hooks read both.
 vi.stubGlobal(

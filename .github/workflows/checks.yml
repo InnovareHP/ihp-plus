@@ -1,0 +1,61 @@
+# Runs on every pull request (and on main after a merge) so a broken change shows a red ✗ before
+# anyone clicks merge. Mirrors /verify: typecheck, test, lint, for the portal and the shop.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Prisma's config needs a connection string to generate the client; nothing connects to it.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      NEXT_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/shop/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # The shop has its own pnpm root and lockfile, so it installs separately.
+      - name: Install shop
+        run: pnpm --dir apps/shop install --frozen-lockfile
+
+      # Next and Medusa write route and query types when they run, which a fresh checkout lacks.
+      - name: Generate framework types
+        run: |
+          pnpm --filter @ihp/web exec next typegen
+          pnpm --dir apps/shop/backend exec medusa build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Typecheck shop
+        run: |
+          pnpm --dir apps/shop/backend typecheck
+          pnpm --dir apps/shop/storefront typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Lint
+        run: pnpm lint
