@@ -81,172 +81,235 @@ export default function DesignPicker({
       files: prev.files.filter((f) => f.key !== key),
     }))
 
-  return (
-    <fieldset className="min-w-0 flex flex-col gap-y-4" disabled={disabled}>
-      <legend className="text-small-regular text-ui-fg-base mb-3">
-        Your design
-      </legend>
-      <div className="grid grid-cols-1 small:grid-cols-2 gap-2">
-        {CHOICES.map((choice) => (
-          <label
-            key={choice.kind}
-            className={clx(
-              "flex items-start gap-x-3 rounded-rounded border p-3 cursor-pointer",
-              value.kind === choice.kind
-                ? "border-ui-border-interactive"
-                : "border-ui-border-base"
-            )}
-          >
-            <input
-              type="radio"
-              name={`${id}-kind`}
-              className="mt-1"
-              checked={value.kind === choice.kind}
-              onChange={() =>
-                onChange((prev) => ({ ...prev, kind: choice.kind }))
-              }
-            />
-            <span className="flex flex-col">
-              <span className="text-small-semi text-ui-fg-base">
-                {choice.title}
-              </span>
-              <span className="text-small-regular text-ui-fg-subtle">
-                {choice.detail}
-                {choice.kind === "request" && designFee
-                  ? ` Adds ${designFee} per design.`
-                  : ""}
-              </span>
-            </span>
-          </label>
-        ))}
-      </div>
+  const fieldClass =
+    "w-full rounded-[10px] border border-[#d9d9d9] bg-white px-4 py-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+  const labelClass = "text-base font-semibold leading-[23px] text-ink"
+  const helpClass = "text-sm leading-[23px] text-ink-muted"
 
-      {isRequest && (
-        <div className="flex flex-col gap-y-1">
-          <label htmlFor={`${id}-brief`} className="text-small-regular">
-            What should we design?
-          </label>
-          <p
-            id={`${id}-brief-help`}
-            className="text-small-regular text-ui-fg-subtle"
-          >
-            Include the wording, colors and any style you like.
-          </p>
-          <textarea
-            id={`${id}-brief`}
-            rows={4}
-            maxLength={BRIEF_MAX}
-            minLength={BRIEF_MIN}
-            required
-            aria-required
-            aria-describedby={`${id}-brief-help`}
-            className="rounded-rounded border border-ui-border-base p-2 text-small-regular bg-ui-bg-field"
-            value={value.brief}
-            onChange={(event) =>
-              onChange((prev) => ({ ...prev, brief: event.target.value }))
-            }
-          />
-        </div>
-      )}
-
-      <div className="flex flex-col gap-y-1">
-        <label htmlFor={`${id}-files`} className="text-small-regular">
-          {isRequest ? "Logo or photos to use (optional)" : "Design files"}
-        </label>
+  const uploader = (
+    <div className="flex flex-col gap-y-2">
+      <span className="flex flex-col">
+        <span className={labelClass} id={`${id}-files-label`}>
+          {isRequest ? "Got a logo? Drop it here." : "Your design files"}
+        </span>
+        <span id={`${id}-files-help`} className={helpClass}>
+          {isRequest
+            ? "Vector (AI, EPS, SVG, PDF) is best. A PNG works too."
+            : "Print-ready PDF, AI, EPS, PSD, PNG, JPG or TIFF."}{" "}
+          Up to {MAX_ARTWORK_FILES} files.
+        </span>
+      </span>
+      {/* The file input stays focusable inside its styled drop box. */}
+      <label className="relative flex min-h-[55px] cursor-pointer items-center justify-center gap-x-[10px] rounded-base border border-dashed border-brand-600 bg-canvas px-4 text-sm font-medium text-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/shop/product/icon-upload.svg"
+          alt=""
+          width={19}
+          height={20}
+        />
+        {isRequest ? "Upload your logo" : "Upload your design"}
         <input
           id={`${id}-files`}
           type="file"
           multiple
           accept={ARTWORK_ACCEPT}
           disabled={disabled || value.files.length >= MAX_ARTWORK_FILES}
+          aria-labelledby={`${id}-files-label`}
           aria-describedby={`${id}-files-help`}
-          className="w-full min-w-0 text-small-regular file:mr-3 file:rounded-rounded file:border file:border-ui-border-base file:bg-ui-bg-subtle file:px-4 file:py-2 file:cursor-pointer"
+          className="sr-only"
           onChange={(event) => {
             addFiles(event.target.files)
             event.target.value = ""
           }}
         />
-        <p
-          id={`${id}-files-help`}
-          className="text-small-regular text-ui-fg-subtle"
-        >
-          Up to {MAX_ARTWORK_FILES} files.
-        </p>
-        {value.files.length > 0 && (
-          <ul className="flex flex-col gap-y-1" aria-live="polite">
-            {value.files.map((file) => (
-              <li key={file.key} className="flex flex-col text-small-regular">
-                <span className="flex items-center justify-between gap-x-2">
-                  <span className="truncate">
-                    {file.name}
-                    <span
-                      className={clx(
-                        "ml-2",
-                        file.error ? "text-ui-fg-error" : "text-ui-fg-subtle"
-                      )}
-                    >
-                      {file.error ?? (file.url ? "Uploaded" : "Uploading…")}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    className="underline text-ui-fg-subtle"
-                    onClick={() => removeFile(file.key)}
-                    aria-label={`Remove ${file.name}`}
+      </label>
+      {value.files.length > 0 && (
+        <ul className="flex flex-col gap-y-1 text-sm" aria-live="polite">
+          {value.files.map((file) => (
+            <li key={file.key} className="flex flex-col">
+              <span className="flex items-center justify-between gap-x-2">
+                <span className="truncate text-ink">
+                  {file.name}
+                  <span
+                    className={clx(
+                      "ml-2",
+                      file.error ? "text-ui-fg-error" : "text-ink-muted"
+                    )}
                   >
-                    Remove
-                  </button>
-                </span>
-                {file.warnings?.map((warning) => (
-                  <span key={warning} className="text-ui-fg-subtle">
-                    ⚠ {warning}
+                    {file.error ?? (file.url ? "Uploaded" : "Uploading…")}
                   </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="flex flex-col gap-y-1">
-        <label htmlFor={`${id}-link`} className="text-small-regular">
+                </span>
+                <button
+                  type="button"
+                  className="rounded-soft text-ink-muted underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  onClick={() => removeFile(file.key)}
+                  aria-label={`Remove ${file.name}`}
+                >
+                  Remove
+                </button>
+              </span>
+              {file.warnings?.map((warning) => (
+                <span key={warning} className="text-ink-muted">
+                  ⚠ {warning}
+                </span>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+
+  const linkField = (
+    <div className="flex flex-col gap-y-2">
+      <span className="flex flex-col">
+        <label htmlFor={`${id}-link`} className={labelClass}>
           {isRequest
-            ? "Link to your logo or references (optional)"
+            ? "Seen something you love?"
             : "Or paste a link to your design"}
         </label>
+        <span id={`${id}-link-help`} className={helpClass}>
+          {isRequest
+            ? "Share a link to examples of the look you want, or to your logo."
+            : "A share link from Canva, Google Drive, OneDrive or similar."}{" "}
+          Set it so anyone with the link can view it.
+        </span>
+      </span>
+      <input
+        id={`${id}-link`}
+        type="url"
+        inputMode="url"
+        autoComplete="url"
+        placeholder="Paste a link (Canva, Google Drive, OneDrive or any site)"
+        maxLength={LINK_MAX}
+        aria-describedby={`${id}-link-help${
+          linkInvalid ? ` ${id}-link-error` : ""
+        }`}
+        aria-invalid={linkInvalid}
+        className={fieldClass}
+        value={value.link}
+        onChange={(event) =>
+          onChange((prev) => ({ ...prev, link: event.target.value }))
+        }
+      />
+      {linkInvalid && (
         <p
-          id={`${id}-link-help`}
-          className="text-small-regular text-ui-fg-subtle"
+          id={`${id}-link-error`}
+          role="alert"
+          className="text-sm text-ui-fg-error"
         >
-          A share link from Canva, Google Drive, Dropbox or similar. Set it so
-          anyone with the link can view it.
+          Paste the full link, starting with https://.
         </p>
-        <input
-          id={`${id}-link`}
-          type="url"
-          inputMode="url"
-          autoComplete="url"
-          placeholder="https://"
-          maxLength={LINK_MAX}
-          aria-describedby={`${id}-link-help${
-            linkInvalid ? ` ${id}-link-error` : ""
-          }`}
-          aria-invalid={linkInvalid}
-          className="rounded-rounded border border-ui-border-base p-2 text-small-regular bg-ui-bg-field"
-          value={value.link}
-          onChange={(event) =>
-            onChange((prev) => ({ ...prev, link: event.target.value }))
-          }
-        />
-        {linkInvalid && (
-          <p
-            id={`${id}-link-error`}
-            role="alert"
-            className="text-small-regular text-ui-fg-error"
-          >
-            Paste the full link, starting with https://.
-          </p>
-        )}
+      )}
+    </div>
+  )
+
+  return (
+    <fieldset
+      className="flex min-w-0 flex-col gap-y-6 small:gap-y-9"
+      disabled={disabled}
+    >
+      <legend className="mb-2 text-base font-semibold text-ink small:mb-4">
+        Design
+        <span aria-hidden="true" className="ml-[3px] text-[#f03e3e]">
+          *
+        </span>
+      </legend>
+      <div className="grid grid-cols-1 gap-[19px] xsmall:grid-cols-2">
+        {CHOICES.map((choice) => {
+          const selected = value.kind === choice.kind
+          return (
+            <label
+              key={choice.kind}
+              className={clx(
+                "flex min-h-[103px] cursor-pointer items-start gap-x-2 rounded-[10px] p-5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 has-[:focus-visible]:ring-offset-2",
+                selected
+                  ? "border-2 border-brand-600 bg-canvas"
+                  : "border border-[#d9d9d9] bg-white"
+              )}
+            >
+              <input
+                type="radio"
+                name={`${id}-kind`}
+                className="mt-0 size-5 shrink-0 accent-brand-600 focus-visible:outline-none"
+                checked={selected}
+                onChange={() =>
+                  onChange((prev) => ({ ...prev, kind: choice.kind }))
+                }
+              />
+              <span className="flex flex-col gap-y-1">
+                <span className="text-sm font-semibold leading-5 text-black">
+                  {choice.title}
+                </span>
+                <span className="text-xs text-ink-muted">
+                  {choice.detail}
+                  {choice.kind === "request" && designFee
+                    ? ` Adds ${designFee} per design.`
+                    : ""}
+                </span>
+              </span>
+            </label>
+          )
+        })}
       </div>
+
+      {isRequest ? (
+        <div className="flex flex-col gap-y-[30px] rounded-[10px] border border-[#d9d9d9] p-5 small:px-[26px] small:py-10">
+          <div className="flex flex-col gap-y-3">
+            <h2 className="font-display text-[32px] font-semibold leading-[25px] tracking-[-0.01em] text-ink">
+              Tell us what you&apos;re picturing.
+            </h2>
+            <p className="text-sm text-ink">
+              The more you share, the closer our first draft gets. Don&apos;t
+              have it all? Send what you have.
+            </p>
+          </div>
+          {uploader}
+          <div className="flex flex-col gap-y-2">
+            <span className="flex flex-col">
+              <label htmlFor={`${id}-brief`} className={labelClass}>
+                What should it say?
+              </label>
+              <span id={`${id}-brief-help`} className={helpClass}>
+                Headlines, services and contact details, plus the colors that
+                say &ldquo;you&rdquo; (hex codes or just &ldquo;navy and
+                gold&rdquo;).
+              </span>
+            </span>
+            <textarea
+              id={`${id}-brief`}
+              rows={5}
+              maxLength={BRIEF_MAX}
+              minLength={BRIEF_MIN}
+              required
+              aria-required
+              aria-describedby={`${id}-brief-help`}
+              className={fieldClass}
+              value={value.brief}
+              onChange={(event) =>
+                onChange((prev) => ({ ...prev, brief: event.target.value }))
+              }
+            />
+          </div>
+          {linkField}
+          <div className="flex flex-col gap-y-2 rounded-[10px] border border-brand-100 bg-canvas px-6 py-4">
+            <h3 className="text-base font-semibold leading-[23px] text-ink">
+              Here&apos;s what happens next
+            </h3>
+            <ol className="flex list-inside list-decimal flex-col gap-y-1 text-xs text-ink-muted">
+              <li>A designer from our creative team starts on your brief.</li>
+              <li>You get a digital proof. Revisions are included.</li>
+              <li>We print only after you approve.</li>
+            </ol>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-y-6">
+          {uploader}
+          {linkField}
+        </div>
+      )}
     </fieldset>
   )
 }

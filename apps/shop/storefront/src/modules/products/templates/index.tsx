@@ -32,13 +32,14 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
   return (
     <>
       <div
-        className="content-container grid grid-cols-1 small:grid-cols-2 small:grid-rows-[auto_1fr] items-start gap-y-6 small:gap-x-12 medium:gap-x-20 py-8 small:py-12"
+        className="shop-container grid grid-cols-1 items-start gap-y-8 pt-8 small:grid-cols-[433px_1fr] small:gap-x-[52px] small:pt-[61px]"
         data-testid="product-container"
       >
-        <div className="min-w-0 w-full max-w-[560px] mx-auto">
+        <div className="flex min-w-0 flex-col gap-y-8 small:pt-2">
           <ImageGallery images={images} title={product.title} />
+          <ProductTabs product={product} />
         </div>
-        <div className="min-w-0 flex flex-col gap-y-6 small:row-span-2">
+        <div className="flex min-w-0 flex-col gap-y-6">
           <ProductInfo product={product} />
           <Suspense
             fallback={
@@ -52,13 +53,10 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
             <ProductActionsWrapper id={product.id} region={region} />
           </Suspense>
         </div>
-        <div className="min-w-0 w-full max-w-[560px] mx-auto">
-          <ProductTabs product={product} />
-        </div>
       </div>
       <CustomerReviews key={product.id} product={product.id} />
       <div
-        className="content-container my-16 small:my-32"
+        className="shop-container pb-16 small:pb-[90px]"
         data-testid="related-products-container"
       >
         <Suspense fallback={<SkeletonRelatedProducts />}>

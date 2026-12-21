@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import BulkCta from "@modules/common/components/bulk-cta"
 import InteractiveLink from "@modules/common/components/interactive-link"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import RefinementList from "@modules/store/components/refinement-list"
@@ -37,37 +38,49 @@ export default function CategoryTemplate({
   getParents(category)
 
   return (
-    <div
-      className="flex flex-col small:flex-row small:items-start py-6 content-container"
-      data-testid="category-container"
-    >
-      <RefinementList sortBy={sort} data-testid="sort-by-container" />
-      <div className="w-full">
-        <div className="flex flex-row mb-8 text-2xl-semi gap-4">
-          {parents &&
-            parents.map((parent) => (
-              <span key={parent.id} className="text-ui-fg-subtle">
-                <LocalizedClientLink
-                  className="mr-4 hover:text-black"
-                  href={`/categories/${parent.handle}`}
-                  data-testid="sort-by-link"
-                >
-                  {parent.name}
-                </LocalizedClientLink>
-                /
-              </span>
-            ))}
-          <h1 data-testid="category-page-title">{category.name}</h1>
+    <>
+      <div
+        className="shop-container pb-4 pt-12 small:pt-16"
+        data-testid="category-container"
+      >
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-2">
+            {parents.length > 0 && (
+              <nav aria-label="Breadcrumb">
+                <ol className="flex flex-wrap gap-2 text-sm text-ink-muted">
+                  {[...parents].reverse().map((parent) => (
+                    <li key={parent.id} className="flex gap-2">
+                      <LocalizedClientLink
+                        className="hover:text-brand-600"
+                        href={`/categories/${parent.handle}`}
+                        data-testid="sort-by-link"
+                      >
+                        {parent.name}
+                      </LocalizedClientLink>
+                      <span aria-hidden="true">/</span>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            <h1
+              className="shop-display text-[48px] text-black small:text-[64px]"
+              data-testid="category-page-title"
+            >
+              {category.name}
+            </h1>
+          </div>
+          <RefinementList sortBy={sort} data-testid="sort-by-container" />
         </div>
         {category.description && (
-          <div className="mb-8 text-base-regular">
-            <p>{category.description}</p>
-          </div>
+          <p className="mb-8 max-w-prose text-base text-ink">
+            {category.description}
+          </p>
         )}
-        {category.category_children && (
-          <div className="mb-8 text-base-large">
-            <ul className="grid grid-cols-1 gap-2">
-              {category.category_children?.map((c) => (
+        {category.category_children &&
+          category.category_children.length > 0 && (
+            <ul className="mb-8 flex flex-wrap gap-x-6 gap-y-2 text-base">
+              {category.category_children.map((c) => (
                 <li key={c.id}>
                   <InteractiveLink href={`/categories/${c.handle}`}>
                     {c.name}
@@ -75,8 +88,7 @@ export default function CategoryTemplate({
                 </li>
               ))}
             </ul>
-          </div>
-        )}
+          )}
         <Suspense
           fallback={
             <SkeletonProductGrid
@@ -92,6 +104,7 @@ export default function CategoryTemplate({
           />
         </Suspense>
       </div>
-    </div>
+      <BulkCta />
+    </>
   )
 }

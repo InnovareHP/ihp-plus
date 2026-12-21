@@ -1,53 +1,42 @@
-import {
-  ArrowPath,
-  BoltSolid,
-  CheckCircle,
-  PencilSquare,
-} from "@medusajs/icons"
-
-const points = (rushDays: string) => [
+const POINTS = [
   {
-    Icon: CheckCircle,
-    title: "Proof before print",
-    body: "You approve every design before we print it.",
+    icon: "/shop/icon-proof.svg",
+    size: [17, 19],
+    title: "Free proof included.",
+    body: "Nothing prints until you approve.",
   },
   {
-    Icon: ArrowPath,
-    title: "We reprint our mistakes",
-    body: "If an error is ours, we reprint it at no cost.",
+    icon: "/shop/icon-design.svg",
+    size: [20, 20],
+    title: "Your file or our designers.",
+    body: "Upload artwork or let our team design it.",
   },
   {
-    Icon: PencilSquare,
-    title: "Your file or our designers",
-    body: "Upload artwork, share a link, or let our team design it.",
-  },
-  {
-    Icon: BoltSolid,
-    title: "Fast when you need it",
-    body: `Rush delivery in ${rushDays} after approval.`,
+    icon: "/shop/icon-price.svg",
+    size: [20, 20],
+    title: "Upfront prices, no setup fee.",
+    body: "Pay for art fixes only if needed.",
   },
 ]
 
-export default function TrustStrip({ rushDays }: { rushDays: string }) {
+export default function TrustStrip() {
   return (
-    <section
-      aria-label="Why order from IHP+"
-      className="border-b border-ui-border-base bg-white"
-    >
-      <ul className="content-container grid grid-cols-1 xsmall:grid-cols-2 medium:grid-cols-4 gap-6 py-8">
-        {points(rushDays).map(({ Icon, title, body }) => (
-          <li key={title} className="flex items-start gap-x-3">
+    <section aria-label="Why order from IHP+" className="bg-canvas">
+      <ul className="shop-container flex flex-col gap-6 py-8 small:flex-row small:justify-between small:py-7">
+        {POINTS.map(({ icon, size, title, body }) => (
+          <li key={title} className="flex items-center gap-x-4">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600"
+              className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-[url('/shop/icon-circle.svg')]"
             >
-              <Icon />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={icon} alt="" width={size[0]} height={size[1]} />
             </span>
-            <span className="flex flex-col gap-y-1">
-              <span className="text-base-semi text-ui-fg-base">{title}</span>
-              <span className="text-small-regular text-ui-fg-subtle">
-                {body}
+            <span className="flex flex-col gap-y-1 text-ink">
+              <span className="text-lg font-semibold leading-[23px]">
+                {title}
               </span>
+              <span className="text-base">{body}</span>
             </span>
           </li>
         ))}

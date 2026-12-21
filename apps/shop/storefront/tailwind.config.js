@@ -23,7 +23,9 @@ module.exports = {
       colors: {
         // IHP+ brand palette, same hexes as .claude/rules/brand.md.
         brand: { 100: "#DCE7FF", 600: "#1346C5", 800: "#0B286B" },
-        mint: { 100: "#E3F8F5", 300: "#95E5DC" },
+        mint: { 100: "#E3F8F5", 300: "#95E5DC", 700: "#008E88" },
+        ink: { DEFAULT: "#222222", muted: "#6B6666" },
+        canvas: "#F7F9FC",
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -62,6 +64,7 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
+        display: ["Big Shoulders Variable", "Impact", "sans-serif"],
         sans: [
           "Poppins",
           "-apple-system",
@@ -74,6 +77,17 @@ module.exports = {
         ],
       },
       keyframes: {
+        // Seven taglines plus a copy of the first, so the loop restarts without a jump.
+        "headline-cycle": {
+          "0%, 11.43%": { transform: "translateY(0)" },
+          "14.29%, 25.71%": { transform: "translateY(-12.5%)" },
+          "28.57%, 40%": { transform: "translateY(-25%)" },
+          "42.86%, 54.29%": { transform: "translateY(-37.5%)" },
+          "57.14%, 68.57%": { transform: "translateY(-50%)" },
+          "71.43%, 82.86%": { transform: "translateY(-62.5%)" },
+          "85.71%, 97.14%": { transform: "translateY(-75%)" },
+          "100%": { transform: "translateY(-87.5%)" },
+        },
         ring: {
           "0%": { transform: "rotate(0deg)" },
           "100%": { transform: "rotate(360deg)" },
@@ -145,6 +159,7 @@ module.exports = {
         },
       },
       animation: {
+        "headline-cycle": "headline-cycle 17.5s ease-in-out infinite",
         ring: "ring 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite",
         "fade-in-right":
           "fade-in-right 0.3s cubic-bezier(0.5, 0, 0.5, 1) forwards",

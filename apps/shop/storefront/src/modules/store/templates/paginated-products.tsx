@@ -1,5 +1,6 @@
 import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -12,6 +13,7 @@ type PaginatedProductsParams = {
   category_id?: string[]
   id?: string[]
   order?: string
+  q?: string
 }
 
 export default async function PaginatedProducts({
@@ -20,6 +22,7 @@ export default async function PaginatedProducts({
   collectionId,
   categoryId,
   productsIds,
+  query,
   countryCode,
 }: {
   sortBy?: SortOptions
@@ -27,6 +30,7 @@ export default async function PaginatedProducts({
   collectionId?: string
   categoryId?: string
   productsIds?: string[]
+  query?: string
   countryCode: string
 }) {
   const queryParams: PaginatedProductsParams = {
@@ -43,6 +47,10 @@ export default async function PaginatedProducts({
 
   if (productsIds) {
     queryParams["id"] = productsIds
+  }
+
+  if (query) {
+    queryParams["q"] = query
   }
 
   if (sortBy === "created_at") {
@@ -66,10 +74,22 @@ export default async function PaginatedProducts({
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
+  if (query && !products.length) {
+    return (
+      <p role="status" className="text-base-regular text-ui-fg-subtle">
+        No products match &ldquo;{query}&rdquo;. Try another word or{" "}
+        <LocalizedClientLink href="/store" className="text-brand-600 underline">
+          see all products
+        </LocalizedClientLink>
+        .
+      </p>
+    )
+  }
+
   return (
     <>
       <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+        className="grid w-full grid-cols-2 gap-x-4 gap-y-10 xsmall:grid-cols-3 small:grid-cols-4 small:gap-x-[18px]"
         data-testid="products-list"
       >
         {products.map((p) => {

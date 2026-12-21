@@ -6,23 +6,25 @@ export default function PromoBar({
   currencyCode,
   shipping,
 }: {
-  currencyCode: string
+  currencyCode?: string
   shipping?: ShopSettings["shipping"] | null
 }) {
   // Only the US store has these delivery options.
   const freeOver = shipping?.standard?.free_over
-  if (currencyCode.toLowerCase() !== "usd" || freeOver == null) {
+  if (currencyCode?.toLowerCase() !== "usd" || freeOver == null) {
     return null
   }
   return (
-    <p className="bg-ui-fg-interactive text-ui-fg-on-color text-center text-small-plus py-2 px-4">
+    <p className="bg-mint-300 px-4 py-3 text-center text-sm font-semibold uppercase text-ink small:py-[10px] small:text-lg small:leading-[30px]">
       First kg ships free on US standard orders of{" "}
-      {convertToLocale({
-        amount: freeOver,
-        currency_code: "usd",
-        minimumFractionDigits: 0,
-      })}
-      {" or more"}
+      <span className="text-brand-600">
+        {convertToLocale({
+          amount: freeOver,
+          currency_code: "usd",
+          minimumFractionDigits: 0,
+        })}
+        {" or more"}
+      </span>
       {shipping?.rush &&
         ` · Rush delivery in ${deliveryDays(shipping.rush, "rush")}`}
     </p>

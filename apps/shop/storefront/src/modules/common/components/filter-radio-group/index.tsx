@@ -1,14 +1,11 @@
-import { EllipseMiniSolid } from "@medusajs/icons"
-import { Label, RadioGroup, Text, clx } from "@medusajs/ui"
-
 type FilterRadioGroupProps = {
   title: string
   items: {
     value: string
     label: string
   }[]
-  value: any
-  handleChange: (...args: any[]) => void
+  value: string
+  handleChange: (value: string) => void
   "data-testid"?: string
 }
 
@@ -20,40 +17,45 @@ const FilterRadioGroup = ({
   "data-testid": dataTestId,
 }: FilterRadioGroupProps) => {
   return (
-    <div className="flex gap-x-3 flex-col gap-y-3">
-      <Text className="txt-compact-small-plus text-ui-fg-muted">{title}</Text>
-      <RadioGroup data-testid={dataTestId} onValueChange={handleChange}>
-        {items?.map((i) => (
-          <div
-            key={i.value}
-            className={clx("flex gap-x-2 items-center", {
-              "ml-[-23px]": i.value === value,
-            })}
-          >
-            {i.value === value && <EllipseMiniSolid />}
-            <RadioGroup.Item
-              checked={i.value === value}
-              className="hidden peer"
-              id={i.value}
-              value={i.value}
-            />
-            <Label
-              htmlFor={i.value}
-              className={clx(
-                "!txt-compact-small !transform-none text-ui-fg-subtle hover:cursor-pointer",
-                {
-                  "text-ui-fg-base": i.value === value,
-                }
-              )}
+    <fieldset data-testid={dataTestId}>
+      {/* A legend can't sit in a flex row, so the visible label is a twin and the legend stays for screen readers. */}
+      <legend className="sr-only">{title}</legend>
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="mr-1 text-sm font-semibold text-ink"
+        >
+          {title}
+        </span>
+        {items.map((item) => {
+          const checked = item.value === value
+          return (
+            <label
+              key={item.value}
+              className={[
+                "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors",
+                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 has-[:focus-visible]:ring-offset-2",
+                checked
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-grey-50 text-ink hover:border-brand-600 hover:text-brand-600",
+              ].join(" ")}
               data-testid="radio-label"
-              data-active={i.value === value}
+              data-active={checked}
             >
-              {i.label}
-            </Label>
-          </div>
-        ))}
-      </RadioGroup>
-    </div>
+              <input
+                type="radio"
+                name={title}
+                value={item.value}
+                checked={checked}
+                onChange={() => handleChange(item.value)}
+                className="sr-only"
+              />
+              {item.label}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 

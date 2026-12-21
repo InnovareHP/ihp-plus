@@ -1,97 +1,77 @@
-import { ArrowRight } from "@medusajs/icons"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
-
 const STEPS = [
-  { title: "Pick a product", body: "Choose what to print and how many." },
   {
-    title: "Add your design",
-    body: "Upload it, share a link, or ask our team to design it.",
+    title: "Pick a product.",
+    body: "Choose a product and quantity. Your total updates live.",
+    card: "/shop/step-card-1.svg",
+    badge: "/shop/step-badge.svg",
   },
   {
-    title: "Approve the proof",
-    body: "Check the proof we send you before anything prints.",
-    // The proof is the shop's promise, so it wears the hero business card's ink and print colors.
-    promise: true,
+    title: "Upload & check out.",
+    body: "Upload your design or let us do it for you. Check out securely.",
+    card: "/shop/step-card-2.svg",
+    badge: "/shop/step-badge-alt.svg",
   },
   {
-    title: "We print and ship",
-    body: "Delivered to your door, rush if needed.",
+    title: "Approve your proof.",
+    body: "We email a digital proof. Request changes or approve.",
+    card: "/shop/step-card-3.svg",
+    badge: "/shop/step-badge.svg",
+  },
+  {
+    title: "We print & ship.",
+    body: "Track your order all the way to your door.",
+    card: "/shop/step-card-2.svg",
+    badge: "/shop/step-badge-alt.svg",
   },
 ]
 
 export default function HowItWorks() {
   return (
-    <section aria-labelledby="how-it-works-heading" className="py-12">
-      {/* Same width, radius and gradient family as the hero so the page opens and closes alike. */}
-      <div className="mx-auto max-w-[1250px] overflow-hidden rounded-large bg-[radial-gradient(ellipse_at_12%_15%,#c0f5eb,transparent_45%),linear-gradient(115deg,#f8faff,#dce7ff)] px-6 py-10 small:px-12 small:py-14">
-        <p className="text-[11px] font-bold tracking-[1.6px] text-brand-600">
-          HOW IT WORKS
-        </p>
+    <section
+      id="how-it-works"
+      aria-labelledby="how-it-works-heading"
+      className="scroll-mt-24 bg-canvas py-[90px]"
+    >
+      <div className="shop-container">
         <h2
           id="how-it-works-heading"
-          className="mt-3 max-w-3xl scroll-mt-24 text-3xl font-bold leading-tight tracking-tight text-brand-800 small:text-[2.5rem]"
+          className="shop-display text-[44px] text-brand-600 small:text-[64px]"
         >
-          Nothing prints{" "}
-          <em className="font-[Georgia,serif] font-normal italic text-brand-600">
-            until you say yes.
-          </em>
+          How it works
         </h2>
-
-        <ol className="mt-10 grid grid-cols-1 gap-3 xsmall:grid-cols-2 xsmall:gap-4 medium:grid-cols-4">
+        <ol className="mt-14 grid grid-cols-1 gap-6 xsmall:grid-cols-2 medium:grid-cols-4 medium:gap-[23px]">
           {STEPS.map((step, index) => (
             <li
               key={step.title}
-              className={[
-                "flex items-baseline gap-x-4 rounded-large p-4 xsmall:flex-col xsmall:gap-y-2 xsmall:p-6",
-                step.promise ? "bg-[#163eb6]" : "bg-white",
-              ].join(" ")}
+              className="relative mx-auto aspect-[255.571/251] w-full max-w-[340px] medium:max-w-none"
             >
+              {/* The card art notches its top-left corner, so it is mirrored to sit the badge top-right as designed. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={step.card}
+                alt=""
+                width={255.571}
+                height={251}
+                className="absolute inset-0 h-full w-full -scale-x-100"
+              />
               <span
                 aria-hidden="true"
-                className={[
-                  "w-6 shrink-0 font-[Georgia,serif] text-3xl italic leading-none xsmall:w-auto xsmall:text-[2.5rem]",
-                  step.promise ? "text-[#b6ffdf]" : "text-brand-600",
-                ].join(" ")}
+                className="absolute -right-[10px] -top-[10px] flex h-[60px] w-[61.337px] items-center justify-center bg-contain font-display text-[40px] font-medium text-mint-300"
+                style={{ backgroundImage: `url(${step.badge})` }}
               >
                 {index + 1}
               </span>
-              <div className="flex flex-col gap-y-1">
-                <h3
-                  className={[
-                    "text-base-semi",
-                    step.promise ? "text-[#b6ffdf]" : "text-brand-800",
-                  ].join(" ")}
-                >
+              <div className="relative flex flex-col gap-y-3 px-7 pt-6">
+                <h3 className="max-w-[180px] font-display text-[40px] font-semibold leading-[45px] text-mint-300">
                   {step.title}
                 </h3>
-                <p
-                  className={[
-                    "text-small-regular",
-                    step.promise ? "text-white" : "text-ui-fg-subtle",
-                  ].join(" ")}
-                >
+                <p className="max-w-[211px] text-base text-white">
                   {step.body}
                 </p>
               </div>
             </li>
           ))}
         </ol>
-
-        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <LocalizedClientLink
-            href="/store"
-            className="inline-flex min-h-[44px] items-center gap-x-2 rounded-rounded bg-brand-600 px-6 text-base-semi text-white transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-          >
-            Start an order
-            <ArrowRight aria-hidden="true" />
-          </LocalizedClientLink>
-          <LocalizedClientLink
-            href="/quote"
-            className="inline-flex min-h-[44px] items-center rounded-rounded text-base-semi text-brand-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-          >
-            Need something custom? Get a quote
-          </LocalizedClientLink>
-        </div>
       </div>
     </section>
   )

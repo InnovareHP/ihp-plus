@@ -1,6 +1,4 @@
 import { HttpTypes } from "@medusajs/types"
-import { CheckMini } from "@medusajs/icons"
-import { clx } from "@medusajs/ui"
 import React from "react"
 
 type OptionSelectProps = {
@@ -23,36 +21,39 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   const filteredOptions = (option.values ?? []).map((v) => v.value)
 
   return (
-    <div className="flex flex-col gap-y-3">
-      <span className="text-sm" id={`option-${option.id}`}>
-        Select {title.toLowerCase()}
+    <div className="flex flex-col gap-y-2">
+      <span
+        className="text-base font-semibold text-ink"
+        id={`option-${option.id}`}
+      >
+        {title}
+        <span aria-hidden="true" className="ml-[3px] text-[#f03e3e]">
+          *
+        </span>
       </span>
       <div
-        className="flex flex-wrap justify-between gap-2"
+        className="grid grid-cols-2 gap-[19px] xsmall:grid-cols-3"
         role="group"
         aria-labelledby={`option-${option.id}`}
         data-testid={dataTestId}
       >
         {filteredOptions.map((v) => {
+          const selected = v === current
           return (
             <button
               type="button"
-              aria-pressed={v === current}
+              aria-pressed={selected}
               onClick={() => updateOption(option.id, v)}
               key={v}
-              className={clx(
-                "border-ui-border-base bg-ui-bg-subtle border text-small-regular min-h-10 rounded-rounded p-2 flex-1 min-w-[120px] flex items-center justify-center gap-x-1",
-                {
-                  "border-ui-border-interactive border-2 font-semibold":
-                    v === current,
-                  "hover:shadow-elevation-card-rest transition-shadow ease-in-out duration-150":
-                    v !== current,
-                }
-              )}
+              className={[
+                "flex min-h-[77px] items-center justify-center rounded-[10px] p-3 text-sm text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
+                selected
+                  ? "border-2 border-brand-600 bg-canvas font-semibold"
+                  : "border border-[#d9d9d9] bg-white hover:border-ink-muted",
+              ].join(" ")}
               disabled={disabled}
               data-testid="option-button"
             >
-              {v === current && <CheckMini aria-hidden />}
               {v}
             </button>
           )

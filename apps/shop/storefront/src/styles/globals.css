@@ -65,6 +65,15 @@
     @apply max-w-[1440px] w-full mx-auto px-6;
   }
 
+  /* The shop design's 1088px column: 96px gutters on a 1280px frame. */
+  .shop-container {
+    @apply max-w-[1136px] w-full mx-auto px-6;
+  }
+
+  .shop-display {
+    @apply font-display font-semibold uppercase leading-[1.17] tracking-[-0.01em];
+  }
+
   .contrast-btn {
     @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
   }
