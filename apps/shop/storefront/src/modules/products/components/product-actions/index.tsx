@@ -4,10 +4,13 @@ import { trackShop } from "@lib/data/analytics"
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
-import Divider from "@modules/common/components/divider"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { getPriceQuote, getQuantityLimits } from "@lib/util/ihp-pricing"
+import {
+  getIhpPricing,
+  getPriceQuote,
+  getQuantityLimits,
+} from "@lib/util/ihp-pricing"
+import { getQuantityChoices } from "@lib/util/quantity-choices"
 import { convertToLocale } from "@lib/util/money"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
@@ -25,6 +28,8 @@ import {
   emptyDesign,
 } from "@lib/util/design"
 import MobileActions from "./mobile-actions"
+import OrderSummary from "./order-summary"
+import QuantitySelect from "./quantity-select"
 import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
@@ -60,9 +65,7 @@ export default function ProductActions({
   const [addError, setAddError] = useState<string | null>(null)
   const limits = getQuantityLimits(product)
   const minQuantity = limits.min
-  // Kept as typed text so the field can be empty mid-edit; parsed and clamped where used.
-  const [quantityInput, setQuantityInput] = useState(String(minQuantity))
-  const [quantityNote, setQuantityNote] = useState<string | null>(null)
+  const [quantity, setQuantity] = useState(minQuantity)
   const [design, setDesign] = useState<DesignDraft>(emptyDesign)
   const designMissing = designBlocker(design)
   const countryCode = useParams().countryCode as string
@@ -156,31 +159,13 @@ export default function ProductActions({
           minQuantity
         )
       : limits.max
-  const typedQuantity = Math.floor(Number(quantityInput))
-  const clampedQuantity = Math.max(
-    Math.min(typedQuantity || minQuantity, maxQuantity),
-    minQuantity
-  )
-
-  const setQuantity = (value: number) => {
-    setQuantityNote(null)
-    setQuantityInput(String(value))
-  }
-
-  const commitQuantity = () => {
-    if (quantityInput !== "" && typedQuantity !== clampedQuantity) {
-      setQuantityNote(
-        typedQuantity < minQuantity
-          ? `Changed to the minimum order of ${minQuantity.toLocaleString(
-              "en-US"
-            )}.`
-          : `Changed to the most you can order, ${maxQuantity.toLocaleString(
-              "en-US"
-            )}.`
-      )
-    }
-    setQuantityInput(String(clampedQuantity))
-  }
+  const clampedQuantity = Math.max(Math.min(quantity, maxQuantity), minQuantity)
+  const quantityChoices = getQuantityChoices({
+    min: minQuantity,
+    max: maxQuantity,
+    bandStarts: getIhpPricing(product)?.tiers.map((tier) => tier.min),
+    current: clampedQuantity,
+  })
 
   const optionValues = Object.fromEntries(
     (product.options ?? []).map((option) => [
@@ -203,10 +188,10 @@ export default function ProductActions({
       ? `Choose ${missingOptions.join(" and ")}`
       : "Choose another combination"
     : !quote
-      ? "Not available in your region"
-      : !inStock
-        ? "Out of stock"
-        : (designMissing ?? "Add to cart")
+    ? "Not available in your region"
+    : !inStock
+    ? "Out of stock"
+    : designMissing ?? "Add to cart"
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -214,7 +199,7 @@ export default function ProductActions({
 
   // add the selected variant to the cart
   const handleAddToCart = async () => {
-    if (!selectedVariant?.id) return null
+    if (!selectedVariant?.id) return false
 
     setIsAdding(true)
     setAddError(null)
@@ -226,21 +211,53 @@ export default function ProductActions({
         countryCode,
         metadata: { design: designOf(design) },
       })
+      return true
     } catch {
       // Next hides server action messages in production, so the shopper gets a plain one.
       setAddError(
         "We couldn't add this to your cart. Check the quantity and try again."
       )
+      return false
     } finally {
       setIsAdding(false)
     }
   }
 
+  const handleCheckout = async () => {
+    if (await handleAddToCart()) {
+      router.push(`/${countryCode}/checkout?step=address`)
+    }
+  }
+
+  const blocked =
+    !!designMissing ||
+    !inStock ||
+    !selectedVariant ||
+    !quote ||
+    !!disabled ||
+    !isValidVariant
+
   return (
     <>
-      <div className="flex flex-col gap-y-4" ref={actionsRef}>
+      <div className="flex flex-col gap-y-6" ref={actionsRef}>
+        <ProductPrice quote={quote} isFrom={!selectedVariant} />
+        <div className="flex flex-col gap-y-2">
+          <QuantitySelect
+            value={clampedQuantity}
+            choices={quantityChoices}
+            onChange={setQuantity}
+            disabled={!!disabled || isAdding}
+          />
+          <LocalizedClientLink
+            href={`/quote?product=${encodeURIComponent(product.title ?? "")}`}
+            className="self-start rounded-soft text-sm font-semibold text-brand-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            Need more than {maxQuantity.toLocaleString("en-US")} or a custom
+            size? Get a quote
+          </LocalizedClientLink>
+        </div>
         {(product.variants?.length ?? 0) > 1 && (
-          <div className="flex flex-col gap-y-4">
+          <div className="flex flex-col gap-y-6">
             {(product.options || []).map((option) => {
               return (
                 <div key={option.id}>
@@ -258,92 +275,6 @@ export default function ProductActions({
           </div>
         )}
 
-        <ProductPrice quote={quote} isFrom={!selectedVariant} />
-
-        <div className="flex items-center justify-between">
-          <span
-            className="text-small-regular text-ui-fg-base"
-            id="quantity-label"
-          >
-            Quantity
-          </span>
-          <div
-            className="flex items-center border border-ui-border-base rounded-md"
-            role="group"
-            aria-labelledby="quantity-label"
-          >
-            <button
-              type="button"
-              className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
-              onClick={() =>
-                setQuantity(Math.max(clampedQuantity - 1, minQuantity))
-              }
-              disabled={clampedQuantity <= minQuantity || isAdding}
-              aria-label="Decrease quantity"
-            >
-              −
-            </button>
-            {/* Print runs are in the hundreds, so the amount is typed as well as stepped. */}
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              className="w-20 h-10 text-center bg-transparent"
-              value={quantityInput}
-              onChange={(event) => {
-                setQuantityNote(null)
-                setQuantityInput(event.target.value.replace(/\D/g, ""))
-              }}
-              onBlur={commitQuantity}
-              onKeyDown={(event) => event.key === "Enter" && commitQuantity()}
-              aria-labelledby="quantity-label"
-              aria-describedby="quantity-help"
-              data-testid="product-quantity"
-            />
-            <button
-              type="button"
-              className="h-10 w-10 text-ui-fg-base disabled:text-ui-fg-disabled"
-              onClick={() =>
-                setQuantity(Math.min(clampedQuantity + 1, maxQuantity))
-              }
-              disabled={clampedQuantity >= maxQuantity || isAdding}
-              aria-label="Increase quantity"
-            >
-              +
-            </button>
-          </div>
-        </div>
-        <p
-          id="quantity-help"
-          className="text-small-regular text-ui-fg-subtle"
-          aria-live="polite"
-        >
-          Minimum order {minQuantity.toLocaleString("en-US")}
-          {Number(selectedVariant?.weight) > 0 && (
-            <span className="block">
-              Estimated weight:{" "}
-              {Number(selectedVariant?.weight).toLocaleString("en-US", {
-                maximumFractionDigits: 2,
-              })}{" "}
-              g each,{" "}
-              {(
-                (Number(selectedVariant?.weight) * clampedQuantity) /
-                1000
-              ).toLocaleString("en-US", { maximumFractionDigits: 2 })}{" "}
-              kg total
-            </span>
-          )}
-          {quantityNote && <span className="block">{quantityNote}</span>}
-        </p>
-        <LocalizedClientLink
-          href={`/quote?product=${encodeURIComponent(product.title ?? "")}`}
-          className="text-small-regular underline text-ui-fg-interactive"
-        >
-          Need more than {maxQuantity.toLocaleString("en-US")} or a custom size?
-          Get a quote
-        </LocalizedClientLink>
-
-        <Divider />
         <DesignPicker
           value={design}
           onChange={setDesign}
@@ -358,27 +289,24 @@ export default function ProductActions({
           }
         />
 
-        <Button
-          onClick={handleAddToCart}
-          disabled={
-            !!designMissing ||
-            !inStock ||
-            !selectedVariant ||
-            !quote ||
-            !!disabled ||
-            isAdding ||
-            !isValidVariant
-          }
-          variant="primary"
-          className="w-full h-10"
-          isLoading={isAdding}
-          data-testid="add-product-button"
-        >
-          {actionLabel}
-        </Button>
+        <OrderSummary
+          title={product.title ?? ""}
+          quantity={clampedQuantity}
+          choices={Object.values(options).filter(
+            (value): value is string => !!value
+          )}
+          total={quote?.total ?? null}
+          designFee={design.kind === "request" ? designFee ?? null : null}
+          currencyCode={region.currency_code}
+          actionLabel={actionLabel}
+          blocked={blocked}
+          isAdding={isAdding}
+          onAdd={handleAddToCart}
+          onCheckout={handleCheckout}
+        />
         <ErrorMessage error={addError} data-testid="add-to-cart-error" />
         <DeliveryInfo currencyCode={region.currency_code} shipping={shipping} />
-        <p className="text-small-regular text-ui-fg-subtle">
+        <p className="text-sm text-ink-muted">
           You approve a proof before we print. If we make a mistake, choose a
           free reprint or a refund for affected items.
         </p>
