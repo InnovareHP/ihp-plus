@@ -33,7 +33,10 @@ const STEPS: Omit<StepRowProps, "number">[] = [
       "Low-res logo? We'll quote the fix first.",
       "Pay securely in a few clicks.",
     ],
-    image: { src: "/catalog/postcard.webp", alt: "A printed postcard" },
+    image: {
+      src: "/catalog/postcard.webp",
+      alt: "A holiday postcard, front and back",
+    },
     imageFirst: true,
   },
   {
