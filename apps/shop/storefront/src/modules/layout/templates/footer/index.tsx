@@ -1,159 +1,102 @@
 import { listCategories } from "@lib/data/categories"
-import { listCollections } from "@lib/data/collections"
-import { Text, clx } from "@medusajs/ui"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { POLICIES } from "@modules/policies/content"
-import BrandLogo from "@modules/common/components/brand-logo"
+
+const HELP = [
+  { label: "Track your order", href: "/track-order" },
+  { label: "Ordering & production", href: "/policies/ordering" },
+  { label: "Shipping & delivery", href: "/policies/shipping" },
+  { label: "Order issues & refunds", href: "/policies/returns" },
+]
+
+const LEGAL = [
+  { label: "Cookie policy", href: "/policies/cookies" },
+  { label: "Intellectual property", href: "/policies/artwork-rights" },
+]
+
+const linkClass =
+  "inline-flex min-h-[44px] items-center small:min-h-0 rounded-soft hover:text-mint-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-300"
+
+function FooterColumn({
+  heading,
+  links,
+}: {
+  heading: string
+  links: { label: string; href: string }[]
+}) {
+  return (
+    <div className="flex flex-col gap-y-3">
+      <h2 className="font-display text-base font-medium uppercase tracking-[0.1em] text-mint-300">
+        {heading}
+      </h2>
+      <ul className="flex flex-col small:gap-y-2">
+        {links.map((link) => (
+          <li key={link.href}>
+            <LocalizedClientLink href={link.href} className={linkClass}>
+              {link.label}
+            </LocalizedClientLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export default async function Footer() {
-  const { collections } = await listCollections({
-    fields: "*products",
-  })
-  const productCategories = await listCategories()
+  const categories = (await listCategories().catch(() => []))
+    .filter((category) => !category.parent_category)
+    .slice(0, 6)
 
   return (
-    <footer className="border-t border-ui-border-base w-full">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
-            >
-              <BrandLogo />
-            </LocalizedClientLink>
-          </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3">
-            {productCategories && productCategories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
-                >
-                  {productCategories?.slice(0, 6).map((c) => {
-                    if (c.parent_category) {
-                      return
-                    }
-
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
-                          {c.name}
-                        </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">IHP+</span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <LocalizedClientLink
-                    href="/track-order"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Track your order
-                  </LocalizedClientLink>
-                </li>
-                {POLICIES.map((policy) => (
-                  <li key={policy.slug}>
-                    <LocalizedClientLink
-                      href={`/policies/${policy.slug}`}
-                      className="hover:text-ui-fg-base"
-                    >
-                      {policy.title}
-                    </LocalizedClientLink>
-                  </li>
-                ))}
-                <li>
-                  <a
-                    href="https://www.ihpplusglobal.com"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Main site
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.ihpplusglobal.com/careers"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Careers
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+    <footer className="w-full bg-[linear-gradient(172deg,#232323_44%,#000000_152%)] text-xs text-white">
+      <div className="shop-container grid grid-cols-1 gap-10 py-12 small:grid-cols-[1fr_295px_233px] small:gap-x-0 small:pb-10 small:pt-[43px]">
+        <div className="flex flex-col gap-y-5 small:pt-[26px]">
+          <LocalizedClientLink
+            href="/"
+            className="self-start rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-300"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-on-dark.svg"
+              alt="IHP+ Print Shop"
+              width={78}
+              height={47}
+            />
+          </LocalizedClientLink>
+          <p className="max-w-[270px]">
+            Branded print and corporate swag by IHP+. Powered by possibilities.
+          </p>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
-          <Text className="txt-compact-small">
+        {categories.length > 0 && (
+          <FooterColumn
+            heading="Our products"
+            links={categories.map((category) => ({
+              label: category.name,
+              href: `/categories/${category.handle}`,
+            }))}
+          />
+        )}
+        <FooterColumn heading="Help" links={HELP} />
+      </div>
+      <div className="border-t border-white/80">
+        <div className="shop-container flex flex-col gap-4 py-6 small:flex-row small:items-center small:justify-between">
+          <p>
             © {new Date().getFullYear()} IHP+ Print Shop. All rights reserved.
-          </Text>
+          </p>
+          <ul className="flex flex-wrap gap-x-10 small:gap-y-2">
+            {LEGAL.map((link) => (
+              <li key={link.href}>
+                <LocalizedClientLink href={link.href} className={linkClass}>
+                  {link.label}
+                </LocalizedClientLink>
+              </li>
+            ))}
+            <li>
+              <a href="https://www.ihpplusglobal.com" className={linkClass}>
+                IHP+ main site
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

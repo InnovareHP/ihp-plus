@@ -1,102 +1,98 @@
-import BrandLogo from "@modules/common/components/brand-logo"
 import { Suspense } from "react"
 
-import { listCategories } from "@lib/data/categories"
 import { listRegions } from "@lib/data/regions"
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
+import CartLabel from "@modules/layout/components/cart-label"
+import SearchForm from "@modules/layout/components/search-form"
 import SideMenu from "@modules/layout/components/side-menu"
 
+const LINKS = [
+  { label: "Products", href: "/store" },
+  { label: "Design service", href: "/design-service" },
+  { label: "How it works", href: "/how-it-works" },
+]
+
+const linkClass =
+  "rounded-soft font-medium text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+
 export default async function Nav() {
-  const [regions, locales, currentLocale, categories] = await Promise.all([
+  const [regions, locales, currentLocale] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
-    listCategories()
-      .then((all) => all.filter((category) => !category.parent_category))
-      .catch(() => []),
   ])
 
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
-            <div className="h-full">
+      <header className="border-b-[0.5px] border-[#d9d9d9] bg-white">
+        <nav className="shop-container grid h-[72px] grid-cols-[1fr_auto_1fr] items-center small:h-[92px]">
+          <div className="flex h-full items-center">
+            <div className="h-full small:hidden">
               <SideMenu
                 regions={regions}
                 locales={locales}
                 currentLocale={currentLocale}
               />
             </div>
+            <ul className="hidden items-center gap-x-8 small:flex">
+              {LINKS.map((link) => (
+                <li key={link.href}>
+                  <LocalizedClientLink href={link.href} className={linkClass}>
+                    {link.label}
+                  </LocalizedClientLink>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="flex items-center h-full">
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
-              data-testid="nav-store-link"
-            >
-              <BrandLogo />
-            </LocalizedClientLink>
-          </div>
+          <LocalizedClientLink
+            href="/"
+            className="rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            data-testid="nav-store-link"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo.svg"
+              alt="IHP+ Print Shop"
+              width={86}
+              height={52}
+              className="h-10 w-auto small:h-[52px]"
+            />
+          </LocalizedClientLink>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                Account
-              </LocalizedClientLink>
+          <div className="flex h-full items-center justify-end gap-x-6">
+            <div className="hidden small:block">
+              <SearchForm />
             </div>
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                >
-                  Cart (0)
-                </LocalizedClientLink>
-              }
+            <LocalizedClientLink
+              className={"hidden small:block " + linkClass}
+              href="/account"
+              data-testid="nav-account-link"
             >
-              <CartButton />
-            </Suspense>
+              Account
+            </LocalizedClientLink>
+            <div className="h-full font-medium text-ink-muted">
+              <Suspense
+                fallback={
+                  <LocalizedClientLink
+                    className="flex h-full items-center hover:text-ink"
+                    href="/cart"
+                    data-testid="nav-cart-link"
+                  >
+                    <CartLabel count={0} />
+                  </LocalizedClientLink>
+                }
+              >
+                <CartButton />
+              </Suspense>
+            </div>
           </div>
         </nav>
       </header>
-      {categories.length > 0 && (
-        <nav
-          aria-label="Product categories"
-          className="hidden small:block border-b border-ui-border-base bg-white"
-        >
-          <ul className="content-container flex gap-x-8 h-10 items-center text-small-regular text-ui-fg-subtle overflow-x-auto">
-            <li>
-              <LocalizedClientLink
-                href="/store"
-                className="hover:text-ui-fg-base"
-              >
-                All products
-              </LocalizedClientLink>
-            </li>
-            {categories.map((category) => (
-              <li key={category.id} className="whitespace-nowrap">
-                <LocalizedClientLink
-                  href={`/categories/${category.handle}`}
-                  className="hover:text-ui-fg-base"
-                >
-                  {category.name}
-                </LocalizedClientLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
     </div>
   )
 }
