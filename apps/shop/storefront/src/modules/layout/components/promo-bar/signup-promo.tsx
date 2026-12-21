@@ -2,7 +2,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 export default function SignupPromo() {
   return (
-    <p className="bg-mint-300 px-4 py-3 text-center text-sm font-semibold uppercase text-ink small:text-base">
+    <p className="bg-mint-300 px-4 py-3 text-center text-sm font-semibold uppercase text-ink small:py-[10px] small:text-lg small:leading-[30px]">
       Get 5% off on your first order when you{" "}
       <LocalizedClientLink
         href="/account"
