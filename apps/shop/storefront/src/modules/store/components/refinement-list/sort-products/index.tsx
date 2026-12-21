@@ -13,15 +13,15 @@ type SortProductsProps = {
 const sortOptions = [
   {
     value: "created_at",
-    label: "Latest Arrivals",
+    label: "Newest",
   },
   {
     value: "price_asc",
-    label: "Price: Low -> High",
+    label: "Price: low to high",
   },
   {
     value: "price_desc",
-    label: "Price: High -> Low",
+    label: "Price: high to low",
   },
 ]
 
@@ -30,8 +30,8 @@ const SortProducts = ({
   sortBy,
   setQueryParams,
 }: SortProductsProps) => {
-  const handleChange = (value: SortOptions) => {
-    setQueryParams("sortBy", value)
+  const handleChange = (value: string) => {
+    setQueryParams("sortBy", value as SortOptions)
   }
 
   return (

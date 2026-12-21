@@ -1,13 +1,12 @@
-import { Container } from "@medusajs/ui"
-
 const SkeletonProductPreview = () => {
   return (
-    <div className="animate-pulse">
-      <Container className="aspect-[9/16] w-full bg-gray-100 bg-ui-bg-subtle" />
-      <div className="flex justify-between text-base-regular mt-2">
-        <div className="w-2/5 h-6 bg-gray-100"></div>
-        <div className="w-1/5 h-6 bg-gray-100"></div>
+    <div className="animate-pulse motion-reduce:animate-none">
+      <div className="aspect-[19/20] w-full rounded-[10px] bg-grey-10" />
+      <div className="mt-3 flex justify-between">
+        <div className="h-6 w-2/5 rounded-soft bg-grey-10" />
+        <div className="h-6 w-1/5 rounded-soft bg-grey-10" />
       </div>
+      <div className="mt-1 h-4 w-3/5 rounded-soft bg-grey-10" />
     </div>
   )
 }

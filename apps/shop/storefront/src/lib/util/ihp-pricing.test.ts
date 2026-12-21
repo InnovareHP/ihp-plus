@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   getPriceQuote,
   getQuantityLimits,
+  getStartingQuote,
   MAX_ORDER_QUANTITY,
 } from "./ihp-pricing"
 
@@ -107,5 +108,19 @@ describe("getPriceQuote", () => {
         currencyCode: "usd",
       })
     ).toBeNull()
+  })
+})
+
+describe("getStartingQuote", () => {
+  it("prices the smallest order the first band allows", () => {
+    expect(getStartingQuote(product(), "usd")).toMatchObject({
+      quantity: 100,
+      unit: 0.1,
+      total: 10,
+    })
+  })
+
+  it("has no price for a product with neither bands nor a Medusa price", () => {
+    expect(getStartingQuote(product(null), "usd")).toBeNull()
   })
 })

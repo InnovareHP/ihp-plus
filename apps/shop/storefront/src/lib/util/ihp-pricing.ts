@@ -111,3 +111,15 @@ export const getPriceQuote = ({
     bands,
   }
 }
+
+// A listing quotes the smallest order a shopper can place, so its headline price is one they can actually pay.
+export const getStartingQuote = (
+  product: HttpTypes.StoreProduct,
+  currencyCode: string
+) =>
+  getPriceQuote({
+    product,
+    quantity: getQuantityLimits(product).min,
+    optionValues: {},
+    currencyCode,
+  })

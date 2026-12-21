@@ -1,114 +1,95 @@
 "use client"
 
-import { clx } from "@medusajs/ui"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { ChevronLeft, ChevronRight } from "@medusajs/icons"
+import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
+
+const box =
+  "inline-flex h-11 min-w-[44px] items-center justify-center rounded-base px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
+const idle =
+  "border border-grey-50 text-ink hover:border-brand-600 hover:text-brand-600"
+
+const range = (start: number, stop: number) =>
+  Array.from({ length: stop - start + 1 }, (_, index) => start + index)
+
+/** The page numbers to show, with null where a gap is collapsed into an ellipsis. */
+export function pageList(page: number, totalPages: number): (number | null)[] {
+  if (totalPages <= 7) return range(1, totalPages)
+  if (page <= 4) return [...range(1, 5), null, totalPages]
+  if (page >= totalPages - 3)
+    return [1, null, ...range(totalPages - 4, totalPages)]
+  return [1, null, page - 1, page, page + 1, null, totalPages]
+}
 
 export function Pagination({
   page,
   totalPages,
-  'data-testid': dataTestid
+  "data-testid": dataTestid,
 }: {
   page: number
   totalPages: number
-  'data-testid'?: string
+  "data-testid"?: string
 }) {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // Helper function to generate an array of numbers within a range
-  const arrayRange = (start: number, stop: number) =>
-    Array.from({ length: stop - start + 1 }, (_, index) => start + index)
-
-  // Function to handle page changes
-  const handlePageChange = (newPage: number) => {
+  // Real links, so a page can be opened in a new tab and the browser's back button works.
+  const hrefFor = (p: number) => {
     const params = new URLSearchParams(searchParams)
-    params.set("page", newPage.toString())
-    router.push(`${pathname}?${params.toString()}`)
+    params.set("page", p.toString())
+    return `${pathname}?${params.toString()}`
   }
 
-  // Function to render a page button
-  const renderPageButton = (
-    p: number,
-    label: string | number,
-    isCurrent: boolean
-  ) => (
-    <button
-      key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
-      disabled={isCurrent}
-      onClick={() => handlePageChange(p)}
-    >
-      {label}
-    </button>
-  )
+  const step = (target: number, label: string, icon: React.ReactNode) =>
+    target < 1 || target > totalPages ? (
+      <span
+        aria-disabled="true"
+        className={`${box} border border-grey-10 text-grey-40`}
+      >
+        {icon}
+        <span className="sr-only">{label}</span>
+      </span>
+    ) : (
+      <Link href={hrefFor(target)} className={`${box} ${idle}`}>
+        {icon}
+        <span className="sr-only">{label}</span>
+      </Link>
+    )
 
-  // Function to render ellipsis
-  const renderEllipsis = (key: string) => (
-    <span
-      key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
-    >
-      ...
-    </span>
-  )
-
-  // Function to render page buttons based on the current page and total pages
-  const renderPageButtons = () => {
-    const buttons = []
-
-    if (totalPages <= 7) {
-      // Show all pages
-      buttons.push(
-        ...arrayRange(1, totalPages).map((p) =>
-          renderPageButton(p, p, p === page)
-        )
-      )
-    } else {
-      // Handle different cases for displaying pages and ellipses
-      if (page <= 4) {
-        // Show 1, 2, 3, 4, 5, ..., lastpage
-        buttons.push(
-          ...arrayRange(1, 5).map((p) => renderPageButton(p, p, p === page))
-        )
-        buttons.push(renderEllipsis("ellipsis1"))
-        buttons.push(
-          renderPageButton(totalPages, totalPages, totalPages === page)
-        )
-      } else if (page >= totalPages - 3) {
-        // Show 1, ..., lastpage - 4, lastpage - 3, lastpage - 2, lastpage - 1, lastpage
-        buttons.push(renderPageButton(1, 1, 1 === page))
-        buttons.push(renderEllipsis("ellipsis2"))
-        buttons.push(
-          ...arrayRange(totalPages - 4, totalPages).map((p) =>
-            renderPageButton(p, p, p === page)
-          )
-        )
-      } else {
-        // Show 1, ..., page - 1, page, page + 1, ..., lastpage
-        buttons.push(renderPageButton(1, 1, 1 === page))
-        buttons.push(renderEllipsis("ellipsis3"))
-        buttons.push(
-          ...arrayRange(page - 1, page + 1).map((p) =>
-            renderPageButton(p, p, p === page)
-          )
-        )
-        buttons.push(renderEllipsis("ellipsis4"))
-        buttons.push(
-          renderPageButton(totalPages, totalPages, totalPages === page)
-        )
-      }
-    }
-
-    return buttons
-  }
-
-  // Render the component
   return (
-    <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
-    </div>
+    <nav
+      aria-label="Product pages"
+      className="mt-12 flex w-full justify-center"
+      data-testid={dataTestid}
+    >
+      <ul className="flex flex-wrap items-center justify-center gap-2">
+        <li>{step(page - 1, "Previous page", <ChevronLeft />)}</li>
+        {pageList(page, totalPages).map((p, index) => (
+          <li key={p ?? `gap-${index}`}>
+            {p === null ? (
+              <span aria-hidden="true" className="px-1 text-ink-muted">
+                …
+              </span>
+            ) : p === page ? (
+              <span
+                aria-current="page"
+                className={`${box} bg-brand-600 text-white`}
+              >
+                {p}
+              </span>
+            ) : (
+              <Link
+                href={hrefFor(p)}
+                aria-label={`Page ${p}`}
+                className={`${box} ${idle}`}
+              >
+                {p}
+              </Link>
+            )}
+          </li>
+        ))}
+        <li>{step(page + 1, "Next page", <ChevronRight />)}</li>
+      </ul>
+    </nav>
   )
 }
