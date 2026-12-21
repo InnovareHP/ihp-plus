@@ -28,7 +28,8 @@ export default async function PageLayout(props: {
     getShopSettings(),
   ])
   return (
-    <>
+    // Short pages such as an empty cart would otherwise leave a blank band under the footer.
+    <div className="flex min-h-screen flex-col">
       <RoutePromo
         shipping={
           <PromoBar
@@ -43,8 +44,8 @@ export default async function PageLayout(props: {
         <CartMismatchBanner customer={customer} cart={cart} />
       )}
 
-      {props.children}
+      <div className="flex-1">{props.children}</div>
       <Footer />
-    </>
+    </div>
   )
 }
