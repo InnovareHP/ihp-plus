@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { getStartingQuote } from "@lib/util/ihp-pricing"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 interface MinPricedProduct extends HttpTypes.StoreProduct {
@@ -18,17 +19,17 @@ export function sortProducts(
   let sortedProducts = products as MinPricedProduct[]
 
   if (["price_asc", "price_desc"].includes(sortBy)) {
-    // Precompute the minimum price for each product
+    // Rank by the same smallest-order total the product cards show, not the bare unit price.
+    const currencyCode =
+      products
+        .flatMap((product) => product.variants ?? [])
+        .find((variant) => variant?.calculated_price?.currency_code)
+        ?.calculated_price?.currency_code ?? ""
     sortedProducts.forEach((product) => {
-      if (product.variants && product.variants.length > 0) {
-        product._minPrice = Math.min(
-          ...product.variants.map(
-            (variant) => variant?.calculated_price?.calculated_amount || 0
-          )
-        )
-      } else {
-        product._minPrice = Infinity
-      }
+      const quote = currencyCode
+        ? getStartingQuote(product, currencyCode)
+        : null
+      product._minPrice = quote ? quote.total : Infinity
     })
 
     // Sort products based on the precomputed minimum prices

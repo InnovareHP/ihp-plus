@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { actionMessage } from "@lib/util/action-message"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
@@ -78,11 +79,7 @@ export async function signup(_currentState: unknown, formData: FormData) {
       ...(await getAuthHeaders()),
     }
 
-    const { customer: createdCustomer } = await sdk.store.customer.create(
-      customerForm,
-      {},
-      headers
-    )
+    await sdk.store.customer.create(customerForm, {}, headers)
 
     const loginToken = await sdk.auth.login("customer", "emailpass", {
       email: customerForm.email,
@@ -96,9 +93,9 @@ export async function signup(_currentState: unknown, formData: FormData) {
 
     await transferCart()
 
-    return createdCustomer
+    return null
   } catch (error: any) {
-    return error.toString()
+    return actionMessage(error, "We couldn't create your account. Try again.")
   }
 }
 
@@ -115,13 +112,16 @@ export async function login(_currentState: unknown, formData: FormData) {
         revalidateTag(customerCacheTag)
       })
   } catch (error: any) {
-    return error.toString()
+    return actionMessage(error, "We couldn't sign you in. Try again.")
   }
 
   try {
     await transferCart()
   } catch (error: any) {
-    return error.toString()
+    return actionMessage(
+      error,
+      "You're signed in, but we couldn't move your cart. Try again."
+    )
   }
 }
 
@@ -201,7 +201,10 @@ export const addCustomerAddress = async (
       return { success: true, error: null }
     })
     .catch((err) => {
-      return { success: false, error: err.toString() }
+      return {
+        success: false,
+        error: actionMessage(err, "We couldn't save that address. Try again."),
+      }
     })
 }
 
@@ -228,7 +231,13 @@ export const deleteCustomerAddress = async (
       return { success: true, error: null }
     })
     .catch((err) => {
-      return { success: false, error: err.toString() }
+      return {
+        success: false,
+        error: actionMessage(
+          err,
+          "We couldn't delete that address. Try again."
+        ),
+      }
     })
 }
 
@@ -291,7 +300,13 @@ export const updateCustomerAddress = async (
       return { success: true, error: null }
     })
     .catch((err) => {
-      return { success: false, error: err.toString() }
+      return {
+        success: false,
+        error: actionMessage(
+          err,
+          "We couldn't update that address. Try again."
+        ),
+      }
     })
 }
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { retrieveCustomer, signout, transferCart } from "./customer"
+import { login, retrieveCustomer, signout, transferCart } from "./customer"
 
 const sdk = vi.hoisted(() => ({
-  auth: { logout: vi.fn() },
+  auth: { login: vi.fn(), logout: vi.fn() },
   client: { fetch: vi.fn() },
   store: { cart: { transferCart: vi.fn() } },
 }))
@@ -86,5 +86,27 @@ describe("retrieveCustomer", () => {
   it("returns the signed-in customer", async () => {
     sdk.client.fetch.mockResolvedValue({ customer: { id: "cus_1" } })
     await expect(retrieveCustomer()).resolves.toEqual({ id: "cus_1" })
+  })
+})
+
+describe("login", () => {
+  const form = () => {
+    const data = new FormData()
+    data.set("email", "shopper@example.com")
+    data.set("password", "wrong")
+    return data
+  }
+
+  it("shows the shop's reason without a technical prefix", async () => {
+    sdk.auth.login.mockRejectedValue(new Error("Invalid email or password"))
+    await expect(login(null, form())).resolves.toBe("Invalid email or password")
+    expect(cookies.setAuthToken).not.toHaveBeenCalled()
+  })
+
+  it("falls back to a plain message when the shop gives no reason", async () => {
+    sdk.auth.login.mockRejectedValue({})
+    await expect(login(null, form())).resolves.toBe(
+      "We couldn't sign you in. Try again."
+    )
   })
 })
