@@ -7,7 +7,6 @@ import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import {
   getAuthHeaders,
-  getCacheOptions,
   getCacheTag,
   getCartId,
   removeAuthToken,
@@ -26,10 +25,6 @@ export const retrieveCustomer =
       ...authHeaders,
     }
 
-    const next = {
-      ...(await getCacheOptions("customers")),
-    }
-
     return await sdk.client
       .fetch<{ customer: HttpTypes.StoreCustomer }>(`/store/customers/me`, {
         method: "GET",
@@ -37,8 +32,8 @@ export const retrieveCustomer =
           fields: "*orders",
         },
         headers,
-        next,
-        cache: "force-cache",
+        // Next keeps serving a cached answer when a refresh is refused, so an expired sign-in would never show.
+        cache: "no-store",
       })
       .then(({ customer }) => customer)
       .catch(() => null)
@@ -131,7 +126,8 @@ export async function login(_currentState: unknown, formData: FormData) {
 }
 
 export async function signout(countryCode: string) {
-  await sdk.auth.logout()
+  // An expired token makes the logout call fail, and the shopper must still end up signed out.
+  await sdk.auth.logout().catch(() => null)
 
   await removeAuthToken()
 
@@ -155,7 +151,15 @@ export async function transferCart() {
 
   const headers = await getAuthHeaders()
 
-  await sdk.store.cart.transferCart(cartId, {}, headers)
+  try {
+    await sdk.store.cart.transferCart(cartId, {}, headers)
+  } catch (error) {
+    // A cached account can outlive its token, so a refused token signs the shopper out instead of failing forever.
+    if ((error as { status?: number })?.status !== 401) throw error
+    await removeAuthToken()
+    revalidateTag(await getCacheTag("customers"))
+    return
+  }
 
   const cartCacheTag = await getCacheTag("carts")
   revalidateTag(cartCacheTag)

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import medusaError from "./medusa-error"
 
-vi.spyOn(console, "error").mockImplementation(() => {})
+const logged = vi.spyOn(console, "error").mockImplementation(() => {})
 
 describe("medusaError", () => {
   it("passes the shop's own reason through without a technical prefix", () => {
@@ -20,5 +20,13 @@ describe("medusaError", () => {
         response: { status: 400, data: { message: "invalid code" } },
       })
     ).toThrow("Invalid code.")
+  })
+
+  it("stays quiet about a refused sign-in, which only means signed out", () => {
+    logged.mockClear()
+    expect(() =>
+      medusaError(Object.assign(new Error("Unauthorized"), { status: 401 }))
+    ).toThrow("Unauthorized")
+    expect(logged).not.toHaveBeenCalled()
   })
 })
