@@ -15,15 +15,27 @@ const TAGLINES = [
 const TILES = [
   {
     src: "/catalog/business-card.webp",
-    alt: "A stack of printed business cards",
+    alt: "Business cards, front and back",
     large: true,
   },
-  { src: "/catalog/flyer.webp", alt: "A printed flyer", large: false },
-  { src: "/catalog/stickers.webp", alt: "Die-cut stickers", large: true },
-  { src: "/catalog/notepad.webp", alt: "A branded notepad", large: false },
+  {
+    src: "/catalog/flyer.webp",
+    alt: "Printed flyers, front and back",
+    large: false,
+  },
+  {
+    src: "/catalog/postcard.webp",
+    alt: "A holiday postcard, front and back",
+    large: true,
+  },
+  {
+    src: "/catalog/name-badge.webp",
+    alt: "Two printed name badges",
+    large: false,
+  },
   {
     src: "/catalog/trifold-brochure.webp",
-    alt: "A trifold brochure",
+    alt: "Trifold brochures, open and folded",
     large: true,
   },
 ]
@@ -60,7 +72,7 @@ export default function Hero() {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-[18px] small:mt-[29px]">
           <ShopButton href="/store">Shop now</ShopButton>
-          <ShopButton href="/store" variant="outline">
+          <ShopButton href="/design-service" variant="outline">
             Get it designed for you
           </ShopButton>
         </div>

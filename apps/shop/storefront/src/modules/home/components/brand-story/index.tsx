@@ -4,7 +4,7 @@ import ShopButton from "@modules/common/components/shop-button"
 
 const STRIP = [
   { src: "/catalog/folder.webp", alt: "A presentation folder" },
-  { src: "/catalog/name-badge.webp", alt: "A name badge on a lanyard" },
+  { src: "/catalog/name-badge.webp", alt: "Two printed name badges" },
   { src: "/catalog/wooden-coaster.webp", alt: "An engraved wooden coaster" },
   { src: "/catalog/leaflets.webp", alt: "Printed leaflets" },
 ]
