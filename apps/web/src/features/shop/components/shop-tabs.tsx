@@ -7,10 +7,12 @@ import {
   IconPackage,
   IconReceipt,
   IconSettings,
+  IconTruckDelivery,
 } from '@tabler/icons-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ScrollingTabsList } from '@/components/scrolling-tabs-list'
 import { SHOP_TABS, type ShopTab } from '@/lib/routes'
+import { SuppliersPanel } from '@/features/suppliers/components/suppliers-panel'
 import { DiscountsPanel } from './discounts-panel'
 import { ResolutionCenter } from './resolution-center'
 import { OrdersTable } from './orders-table'
@@ -50,6 +52,9 @@ export function ShopTabs() {
         <Tabs.Tab value="discounts" leftSection={<IconDiscount size={16} aria-hidden />}>
           Discounts
         </Tabs.Tab>
+        <Tabs.Tab value="suppliers" leftSection={<IconTruckDelivery size={16} aria-hidden />}>
+          Suppliers
+        </Tabs.Tab>
         <Tabs.Tab value="settings" leftSection={<IconSettings size={16} aria-hidden />}>
           Settings
         </Tabs.Tab>
@@ -70,6 +75,9 @@ export function ShopTabs() {
       </Tabs.Panel>
       <Tabs.Panel value="discounts">
         <DiscountsPanel />
+      </Tabs.Panel>
+      <Tabs.Panel value="suppliers">
+        <SuppliersPanel />
       </Tabs.Panel>
       <Tabs.Panel value="settings">
         <ShopSettingsPanel />

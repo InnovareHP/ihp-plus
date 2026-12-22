@@ -48,6 +48,8 @@ export default defineMiddlewares({
       bodyParser: { sizeLimit: '512kb' },
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },
+    // A 10 MB contract arrives as base64, about a third larger.
+    { matcher: '/admin/supplier-contracts', method: ['POST'], bodyParser: { sizeLimit: '15mb' } },
     // The artwork route streams the raw file itself, so no parser may buffer it first.
     { matcher: '/store/artwork', method: ['POST'], bodyParser: false },
     {

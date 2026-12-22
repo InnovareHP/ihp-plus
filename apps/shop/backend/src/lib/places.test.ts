@@ -29,6 +29,13 @@ describe('suggestAddresses', () => {
     expect(command.input.Filter?.IncludeCountries).toEqual(['PHL'])
   })
 
+  it('searches both shop countries for a supplier address', async () => {
+    const places = sender({ ResultItems: [] })
+    await suggestAddresses(places, 'Ayala Ave', 'any')
+    const command = places.send.mock.calls[0]?.[0] as unknown as AutocompleteCommand
+    expect(command.input.Filter?.IncludeCountries).toEqual(['USA', 'PHL'])
+  })
+
   it('asks nothing for a country the shop does not ship to', async () => {
     const places = sender({ ResultItems: [] })
     expect(await suggestAddresses(places, 'Main St', 'ca')).toEqual([])
