@@ -9,6 +9,7 @@ const actions = vi.hoisted(() => ({
   recordCheck: vi.fn(),
   editCheckTime: vi.fn(),
   saveShiftCheck: vi.fn(),
+  markPagesButtons: vi.fn(),
   loadExpiry: vi.fn(),
   listClientOptions: vi.fn(),
   createWebsite: vi.fn(),
@@ -114,6 +115,25 @@ describe('ChecklistPanel list', () => {
     )
   })
 
+  it('names the sites that need a look and opens one from the summary', async () => {
+    const down = {
+      ...SITE,
+      id: 'site-2',
+      name: 'Harbor site',
+      checks: { clock_in: { ...SITE.checks.clock_in, status: 'down' as const, httpStatus: 503 } },
+    }
+    actions.loadChecklist.mockResolvedValue(checklist([SITE, down]))
+    const user = userEvent.setup()
+    render(<ChecklistPanel canCheck canManage canEditTimes={false} userName="Ada Lovelace" />)
+
+    expect(await screen.findByText('1/2 running')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Harbor site' }))
+
+    await waitFor(() =>
+      expect(nav.replace).toHaveBeenCalledWith('/websites?site=site-2', { scroll: false }),
+    )
+  })
+
   it('gives an IT member the list to read, without the controls', async () => {
     render(
       <ChecklistPanel
@@ -202,6 +222,87 @@ describe('ChecklistPanel list', () => {
     actions.loadChecklist.mockResolvedValue(checklist([SITE]))
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('rowheader', { name: /Riverside site/ })).toBeInTheDocument()
+  })
+})
+
+describe('ChecklistPanel pages and buttons for every site', () => {
+  const FAILED = {
+    ...SITE,
+    id: 'site-2',
+    name: 'Harbor site',
+    shift: { pagesButtons: 'fail' as const, findings: 'Menu broken', action: '' },
+  }
+  const BLANK = { ...SITE, id: 'site-3', name: 'Lakeside site' }
+
+  it('passes only the unchecked sites at once and offers an undo', async () => {
+    actions.loadChecklist.mockResolvedValue(checklist([SITE, FAILED, BLANK]))
+    let answer: (value: unknown) => void = () => undefined
+    actions.markPagesButtons.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const user = userEvent.setup()
+    const { container } = render(
+      <ChecklistPanel canCheck canManage canEditTimes={false} userName="Ada Lovelace" />,
+    )
+
+    expect(await screen.findByText('1/3 checked')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark passed (2 unchecked sites)' }))
+
+    expect(actions.markPagesButtons).toHaveBeenCalledWith({
+      websiteIds: ['site-1', 'site-3'],
+      pagesButtons: 'pass',
+    })
+    // The list shows the passes before the server answers.
+    expect(screen.getByText('2/3 passed')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Mark passed/ })).not.toBeInTheDocument()
+    expect(toast.show).toHaveBeenCalledWith(
+      expect.objectContaining({ id: expect.stringMatching(/^undo-/) }),
+    )
+    answer({ ok: true, data: { count: 2 } })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('clears those passes again on undo', async () => {
+    actions.loadChecklist.mockResolvedValue(checklist([SITE, FAILED]))
+    actions.markPagesButtons.mockResolvedValue({ ok: true, data: { count: 1 } })
+    const user = userEvent.setup()
+    render(<ChecklistPanel canCheck canManage canEditTimes={false} userName="Ada Lovelace" />)
+
+    await user.click(await screen.findByRole('button', { name: 'Mark passed (1 unchecked site)' }))
+    const offer = toast.show.mock.calls.find(([options]) =>
+      String((options as { id?: string }).id).startsWith('undo-'),
+    )?.[0] as { message: React.ReactElement }
+    const undo = render(offer.message)
+    await user.click(within(undo.container).getByRole('button', { name: 'Undo' }))
+
+    expect(actions.markPagesButtons).toHaveBeenLastCalledWith({ websiteIds: ['site-1'] })
+  })
+
+  it('puts the blanks back and says why when saving fails', async () => {
+    actions.loadChecklist.mockResolvedValue(checklist([SITE]))
+    let answer: (value: unknown) => void = () => undefined
+    actions.markPagesButtons.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const user = userEvent.setup()
+    render(<ChecklistPanel canCheck canManage canEditTimes={false} userName="Ada Lovelace" />)
+
+    await user.click(await screen.findByRole('button', { name: 'Mark passed (1 unchecked site)' }))
+    expect(screen.getByText('1/1 passed')).toBeInTheDocument()
+
+    answer({ ok: false, message: 'Could not save — try again.' })
+
+    await waitFor(() => expect(screen.queryByText('1/1 passed')).not.toBeInTheDocument())
+    expect(
+      screen.getByRole('button', { name: 'Mark passed (1 unchecked site)' }),
+    ).toBeInTheDocument()
+    expect(toast.show).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Could not save — try again.' }),
+    )
+  })
+
+  it('offers no bulk pass to an IT member or on a past day', async () => {
+    actions.loadChecklist.mockResolvedValue(checklist([SITE]))
+    render(<ChecklistPanel canCheck={false} canManage={false} canEditTimes={false} userName="" />)
+
+    expect(await screen.findByText('Not checked yet')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Mark passed/ })).not.toBeInTheDocument()
   })
 })
 
@@ -427,8 +528,9 @@ describe('ChecklistPanel check times', () => {
       clock_in: '20:30',
       clock_out: '04:15',
     })
-    expect(await screen.findAllByText(/8:30 PM/)).toHaveLength(2)
-    expect(await screen.findAllByText(/4:15 AM/)).toHaveLength(2)
+    // Both sites' rows, plus the summary saying when the round ran.
+    expect(await screen.findAllByText(/8:30 PM/)).toHaveLength(3)
+    expect(await screen.findAllByText(/4:15 AM/)).toHaveLength(3)
   })
 
   it('offers no day-wide time edit before any site is checked', async () => {

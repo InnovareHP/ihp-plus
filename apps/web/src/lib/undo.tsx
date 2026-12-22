@@ -50,8 +50,12 @@ export function offerUndo({ message, undoLabel, onUndo, onCommit }: UndoOffer) {
     autoClose: UNDO_WINDOW_MS,
     message: (
       <Group justify="space-between" wrap="nowrap" gap="md">
-        <Text size="sm">{message}</Text>
+        <Text size="sm" flex={1}>
+          {message}
+        </Text>
+        {/* Without this a long message squeezes the button until its label is cut off. */}
         <Button
+          flex="none"
           size="compact-sm"
           variant="subtle"
           className={touch.target}

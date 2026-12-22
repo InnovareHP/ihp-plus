@@ -22,6 +22,8 @@ const prisma = vi.hoisted(() => ({
       async () => [],
     ),
     upsert: vi.fn(),
+    updateMany: vi.fn(async () => ({ count: 0 })),
+    createMany: vi.fn(async () => ({ count: 0 })),
   },
   websiteSettings: { upsert: vi.fn() },
   client: { findMany: vi.fn(async (): Promise<unknown[]> => []), findFirst: vi.fn() },
@@ -71,6 +73,7 @@ const {
   exportMonth,
   loadChecklist,
   loadExpiry,
+  markPagesButtons,
   recordCheck,
   runRound,
   saveItTeam,
@@ -442,6 +445,80 @@ describe('saveShiftCheck', () => {
     prisma.website.findFirst.mockResolvedValue(null)
 
     expect(await saveShiftCheck({ websiteId: 'gone', findings: 'x' })).toEqual({
+      ok: false,
+      message: 'That website is no longer on the list.',
+    })
+  })
+})
+
+describe('markPagesButtons', () => {
+  it('passes only the blank sites still on the list, never over a Fail', async () => {
+    prisma.website.findMany.mockResolvedValueOnce([{ id: 'site-1' }, { id: 'site-2' }])
+    prisma.websiteShiftCheck.updateMany.mockResolvedValueOnce({ count: 1 })
+    prisma.websiteShiftCheck.createMany.mockResolvedValueOnce({ count: 1 })
+
+    const result = await markPagesButtons({
+      websiteIds: ['site-1', 'site-2', 'gone'],
+      pagesButtons: 'pass',
+    })
+
+    expect(result).toEqual({ ok: true, data: { count: 2 } })
+    expect(prisma.website.findMany.mock.calls[0]?.[0].where).toMatchObject({
+      id: { in: ['site-1', 'site-2', 'gone'] },
+      organizationId: 'org-1',
+      archivedAt: null,
+    })
+    const update = prisma.websiteShiftCheck.updateMany.mock.calls[0] as unknown as [
+      { where: Record<string, unknown>; data: Record<string, unknown> },
+    ]
+    expect(update[0].where).toMatchObject({
+      organizationId: 'org-1',
+      websiteId: { in: ['site-1', 'site-2'] },
+      pagesButtons: '',
+    })
+    expect(update[0].data).toEqual({
+      pagesButtons: 'pass',
+      checkedById: 'user-1',
+      checkedByName: 'Ada Lovelace',
+    })
+    const create = prisma.websiteShiftCheck.createMany.mock.calls[0] as unknown as [
+      { data: { websiteId: string; workDate: Date }[]; skipDuplicates: boolean },
+    ]
+    expect(create[0].skipDuplicates).toBe(true)
+    expect(create[0].data.map((row) => row.websiteId)).toEqual(['site-1', 'site-2'])
+    expect(create[0].data[0]?.workDate.toISOString().slice(0, 10)).toBe(today)
+  })
+
+  it('takes back only the passes when undone', async () => {
+    prisma.website.findMany.mockResolvedValueOnce([{ id: 'site-1' }])
+    prisma.websiteShiftCheck.updateMany.mockResolvedValueOnce({ count: 1 })
+
+    expect(await markPagesButtons({ websiteIds: ['site-1'] })).toEqual({
+      ok: true,
+      data: { count: 1 },
+    })
+    const update = prisma.websiteShiftCheck.updateMany.mock.calls[0] as unknown as [
+      { where: Record<string, unknown>; data: Record<string, unknown> },
+    ]
+    expect(update[0].where).toMatchObject({ pagesButtons: 'pass' })
+    expect(update[0].data).toMatchObject({ pagesButtons: '' })
+    expect(prisma.websiteShiftCheck.createMany).not.toHaveBeenCalled()
+  })
+
+  it('leaves the hand checks to the IT lead', async () => {
+    access.websitesAccess.mockResolvedValue({ ...LEAD, canCheck: false })
+
+    expect(await markPagesButtons({ websiteIds: ['site-1'], pagesButtons: 'pass' })).toEqual({
+      ok: false,
+      message: 'Only the IT lead runs the time-in and time-out checks.',
+    })
+    expect(prisma.websiteShiftCheck.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('refuses when none of the sites are on the list any more', async () => {
+    prisma.website.findMany.mockResolvedValueOnce([])
+
+    expect(await markPagesButtons({ websiteIds: ['gone'], pagesButtons: 'pass' })).toEqual({
       ok: false,
       message: 'That website is no longer on the list.',
     })

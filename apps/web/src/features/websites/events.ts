@@ -10,6 +10,8 @@ export const websiteEvents = {
   checkTimeEditFailed: 'websites.check.time_edit_failed',
   shiftCheckSaved: 'websites.shift_check.saved',
   shiftCheckSaveFailed: 'websites.shift_check.save_failed',
+  pagesButtonsMarked: 'websites.pages_buttons.marked',
+  pagesButtonsMarkFailed: 'websites.pages_buttons.mark_failed',
   panelOpened: 'websites.panel.opened',
   snapshotViewed: 'websites.snapshot.viewed',
   created: 'websites.website.created',

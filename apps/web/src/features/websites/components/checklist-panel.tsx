@@ -1,10 +1,23 @@
 'use client'
 
-import { Alert, Button, Card, Drawer, Group, Modal, Skeleton, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Card,
+  Drawer,
+  Group,
+  Modal,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  VisuallyHidden,
+} from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { IconWorldCheck } from '@tabler/icons-react'
+import { IconChecks, IconWorldCheck } from '@tabler/icons-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
+import touch from '@/components/touch-target.module.css'
 import { useUrlQueryParam } from '@/lib/use-url-query-param'
 import { offerUndo } from '@/lib/undo'
 import { track } from '@/lib/analytics'
@@ -13,6 +26,7 @@ import {
   useEditCheckTime,
   useExpiry,
   useExportDayReport,
+  useMarkPagesButtons,
   useRecordCheck,
   useRunRound,
   useSaveShiftCheck,
@@ -33,12 +47,14 @@ import {
   type WebsiteRow,
 } from '../schema'
 import { awaitsSnapshots } from '../utils/snapshot-state'
+import { formatTime } from '../utils/day-report'
+import { pagesButtonsStep, roundStep } from '../utils/step-summary'
 import { shiftClock } from '../utils/work-day'
 import { CheckTimeForm } from './check-time-form'
 import { ChecklistActions } from './checklist-actions'
 import { CheckVerdictForm } from './check-verdict-form'
 import { DayNav } from './day-nav'
-import { RoundSummary } from './round-summary'
+import { ChecklistStep } from './checklist-step'
 import { WebsitePanel } from './website-panel'
 import { WebsiteTable } from './website-table'
 import { WebsiteForm } from './website-form'
@@ -75,6 +91,7 @@ export function ChecklistPanel({
   const run = useRunRound(day.value)
   const record = useRecordCheck(day.value, userName)
   const saveShift = useSaveShiftCheck(day.value)
+  const markPages = useMarkPagesButtons(day.value)
   const editTime = useEditCheckTime(day.value, list?.timeZone ?? 'UTC')
   const report = useExportDayReport()
   // The open site is URL state, so a link to it opens the panel and Back is never lost.
@@ -148,6 +165,21 @@ export function ChecklistPanel({
   const nextRound = CHECK_ROUNDS.find((round) =>
     list.websites.some((website) => !website.checks[round]),
   )
+  const unmarkedIds = list.websites
+    .filter((website) => !website.shift.pagesButtons)
+    .map((website) => website.id)
+
+  // Fills only the blanks, so every Fail the lead marked by hand stays a Fail.
+  function passUnmarked() {
+    const websiteIds = unmarkedIds
+    markPages.mutate({ websiteIds, pagesButtons: 'pass' })
+    offerUndo({
+      message: `${websiteIds.length} ${websiteIds.length === 1 ? 'site' : 'sites'} marked passed.`,
+      undoLabel: 'Undo',
+      onUndo: () => markPages.mutate({ websiteIds }),
+      onCommit: () => undefined,
+    })
+  }
 
   return (
     <Stack gap="md">
@@ -173,47 +205,74 @@ export function ChecklistPanel({
       </Group>
 
       {list.websites.length > 0 ? (
-        <Card withBorder padding="md">
-          <Stack gap="sm">
-            {CHECK_ROUNDS.map((round) => (
-              <Group key={round} justify="space-between" wrap="wrap" gap="sm">
-                <RoundSummary round={round} websites={list.websites} />
-                <Group gap="sm" wrap="wrap" w={{ base: '100%', sm: 'auto' }}>
-                  {canAct ? (
-                    <Button
-                      leftSection={<IconWorldCheck size={18} aria-hidden />}
-                      // Only the round still to run stands out, so the next step is obvious.
-                      variant={round === nextRound ? 'filled' : 'default'}
-                      fullWidth={narrow}
-                      loading={runningRound === round}
-                      disabled={run.isPending && runningRound !== round}
-                      onClick={() => run.mutate({ round })}
-                    >
-                      {runningRound === round
-                        ? 'Checking every site…'
-                        : `Run ${CHECK_ROUND_LABELS[round].toLowerCase()} check`}
-                    </Button>
-                  ) : null}
-                </Group>
-              </Group>
-            ))}
-            {!isToday && list.snapshotsEnabled ? (
-              <Text size="sm" c="dimmed">
-                Snapshots are kept for the day they are taken, so past days show none.
-              </Text>
-            ) : null}
-            {canCheck && !isToday ? (
-              <Text size="sm" c="dimmed">
-                Past days are a record and stay as they were left. Go to today to check.
-              </Text>
-            ) : null}
-            {!canCheck ? (
-              <Text size="sm" c="dimmed">
-                The IT lead runs these checks when they clock in and again when they clock out.
-              </Text>
-            ) : null}
-          </Stack>
-        </Card>
+        <Stack gap="xs">
+          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm" verticalSpacing="sm">
+            {CHECK_ROUNDS.map((round) => {
+              const label = CHECK_ROUND_LABELS[round]
+              const step = roundStep(list.websites, round)
+              return (
+                <ChecklistStep
+                  key={round}
+                  label={label}
+                  {...step}
+                  meta={step.ranAt ? formatTime(step.ranAt, list.timeZone) : undefined}
+                  onOpen={openSite}
+                  action={
+                    canAct ? (
+                      <Button
+                        className={touch.target}
+                        leftSection={<IconWorldCheck size={18} aria-hidden />}
+                        // Only the round still to run stands out, so the next step is obvious.
+                        variant={round === nextRound ? 'filled' : 'default'}
+                        loading={runningRound === round}
+                        disabled={run.isPending && runningRound !== round}
+                        onClick={() => run.mutate({ round })}
+                      >
+                        {/* The tile already names the round, so the button says only what it does. */}
+                        Run <VisuallyHidden>{`${label.toLowerCase()} check`}</VisuallyHidden>
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )
+            })}
+            <ChecklistStep
+              label="Pages and buttons"
+              {...pagesButtonsStep(list.websites)}
+              onOpen={openSite}
+              action={
+                canAct && unmarkedIds.length > 0 ? (
+                  <Button
+                    className={touch.target}
+                    variant="default"
+                    leftSection={<IconChecks size={18} aria-hidden />}
+                    onClick={passUnmarked}
+                  >
+                    Mark passed{' '}
+                    <VisuallyHidden>
+                      {`(${unmarkedIds.length} unchecked ${unmarkedIds.length === 1 ? 'site' : 'sites'})`}
+                    </VisuallyHidden>
+                  </Button>
+                ) : undefined
+              }
+            />
+          </SimpleGrid>
+          {!isToday && list.snapshotsEnabled ? (
+            <Text size="sm" c="dimmed">
+              Snapshots are kept for the day they are taken, so past days show none.
+            </Text>
+          ) : null}
+          {canCheck && !isToday ? (
+            <Text size="sm" c="dimmed">
+              Past days are a record and stay as they were left. Go to today to check.
+            </Text>
+          ) : null}
+          {!canCheck ? (
+            <Text size="sm" c="dimmed">
+              The IT lead runs these checks when they clock in and again when they clock out.
+            </Text>
+          ) : null}
+        </Stack>
       ) : null}
 
       {list.websites.length === 0 ? (
