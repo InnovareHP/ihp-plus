@@ -21,6 +21,7 @@ import {
   editCheckTimesSchema,
   exportDayReportSchema,
   MANUAL_RESULTS,
+  markPagesButtonsSchema,
   saveShiftCheckSchema,
   itTeamSchema,
   exportMonthSchema,
@@ -35,6 +36,7 @@ import {
   type EditCheckTimesValues,
   type ExportDayReportValues,
   type ManualResult,
+  type MarkPagesButtonsValues,
   type SaveShiftCheckValues,
   type ExportMonthValues,
   type ItTeamValues,
@@ -632,6 +634,64 @@ export async function saveShiftCheck(input: SaveShiftCheckValues): Promise<Resul
 
   const row = await savedRow(caller, site.id)
   return row ? { ok: true, data: row } : { ok: false, message: GONE }
+}
+
+/** Passes pages and buttons on every listed site still unmarked today, or takes those passes back. */
+export async function markPagesButtons(
+  input: MarkPagesButtonsValues,
+): Promise<Result<{ count: number }>> {
+  const caller = await viewer()
+  if (!caller) return { ok: false, message: NOT_FOUND }
+  if (!caller.canCheck) return { ok: false, message: NOT_LEAD }
+
+  const parsed = markPagesButtonsSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  const values = parsed.data
+
+  const sites = await db.website.findMany({
+    where: {
+      id: { in: values.websiteIds },
+      organizationId: caller.organizationId,
+      archivedAt: null,
+    },
+    select: { id: true },
+  })
+  const websiteIds = sites.map((site) => site.id)
+  if (websiteIds.length === 0) return { ok: false, message: GONE }
+
+  const organizationId = caller.organizationId
+  const timeZone = await timeZoneOf(organizationId)
+  const workDate = dateOf(websiteDayKey(new Date(), timeZone))
+  const by = { checkedById: caller.userId, checkedByName: caller.userName }
+  const scope = { organizationId, workDate, websiteId: { in: websiteIds } }
+
+  if (!values.pagesButtons) {
+    // Only passes are taken back, so a Fail marked since is never wiped.
+    const cleared = await db.websiteShiftCheck.updateMany({
+      where: { ...scope, pagesButtons: 'pass' },
+      data: { pagesButtons: '', ...by },
+    })
+    return { ok: true, data: { count: cleared.count } }
+  }
+
+  // Blank only, so a Fail the lead already marked is never overwritten.
+  const [updated, created] = await db.$transaction([
+    db.websiteShiftCheck.updateMany({
+      where: { ...scope, pagesButtons: '' },
+      data: { pagesButtons: 'pass', ...by },
+    }),
+    db.websiteShiftCheck.createMany({
+      data: websiteIds.map((websiteId) => ({
+        organizationId,
+        websiteId,
+        workDate,
+        pagesButtons: 'pass',
+        ...by,
+      })),
+      skipDuplicates: true,
+    }),
+  ])
+  return { ok: true, data: { count: updated.count + created.count } }
 }
 
 /** When the site's domain and https certificate run out, read live from the registry and the site. */

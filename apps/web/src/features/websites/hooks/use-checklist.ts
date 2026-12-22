@@ -9,6 +9,7 @@ import {
   exportDayReport,
   loadChecklist,
   loadExpiry,
+  markPagesButtons,
   recordCheck,
   runRound,
   saveShiftCheck,
@@ -20,6 +21,7 @@ import {
   type CheckRound,
   type Checklist,
   type EditCheckTimesValues,
+  type MarkPagesButtonsValues,
   type RecordCheckValues,
   type SaveShiftCheckValues,
 } from '../schema'
@@ -255,6 +257,52 @@ export function useSaveShiftCheck(date: string) {
     onError: (error: Error, _values, context) => {
       queryClient.setQueryData(key, context?.previous)
       track(websiteEvents.shiftCheckSaveFailed, { reason: error.message })
+      announceFailure(error.message)
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: websiteKeys.checklists() })
+    },
+  })
+}
+
+export function useMarkPagesButtons(date: string) {
+  const queryClient = useQueryClient()
+  const key = websiteKeys.checklist(date)
+
+  return useMutation({
+    mutationFn: async (values: MarkPagesButtonsValues) => {
+      const result = await markPagesButtons(values)
+      if (!result.ok) throw new Error(result.message)
+      return result.data
+    },
+    onMutate: async (values) => {
+      // An in-flight refetch would land on top of the optimistic passes.
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<Checklist>(key)
+      const ids = new Set(values.websiteIds)
+      queryClient.setQueryData<Checklist>(key, (list) =>
+        list
+          ? {
+              ...list,
+              websites: list.websites.map((site) =>
+                ids.has(site.id)
+                  ? { ...site, shift: { ...site.shift, pagesButtons: values.pagesButtons } }
+                  : site,
+              ),
+            }
+          : list,
+      )
+      return { previous }
+    },
+    onSuccess: (data, values) => {
+      track(websiteEvents.pagesButtonsMarked, {
+        count: data.count,
+        undone: !values.pagesButtons,
+      })
+    },
+    onError: (error: Error, _values, context) => {
+      queryClient.setQueryData(key, context?.previous)
+      track(websiteEvents.pagesButtonsMarkFailed, { reason: error.message })
       announceFailure(error.message)
     },
     onSettled: () => {

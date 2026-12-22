@@ -99,6 +99,13 @@ export const saveShiftCheckSchema = z.object({
 })
 export type SaveShiftCheckValues = z.output<typeof saveShiftCheckSchema>
 
+// No result clears those sites again, which is how the bulk pass is undone.
+export const markPagesButtonsSchema = z.object({
+  websiteIds: z.array(z.string().min(1)).min(1).max(500),
+  pagesButtons: z.literal('pass').optional(),
+})
+export type MarkPagesButtonsValues = z.output<typeof markPagesButtonsSchema>
+
 export const findingsFormSchema = z.object({
   findings: z.string().trim().max(1000, 'Keep findings under 1,000 characters.'),
   action: z.string().trim().max(1000, 'Keep this under 1,000 characters.'),
