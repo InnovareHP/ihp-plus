@@ -275,6 +275,22 @@ export const orderProofSchema = z.object({
 })
 export type OrderProof = z.infer<typeof orderProofSchema>
 
+// Written by the shop's supplier route; a snapshot of the supplier as it was when picked.
+export const orderSupplierSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  picked_at: z.string(),
+  picked_by: z.string(),
+  sent_at: z.string().nullish(),
+})
+export type OrderSupplier = z.infer<typeof orderSupplierSchema>
+
+export const pickSupplierSchema = z.object({
+  supplierId: z.string().min(1, 'Choose a supplier.'),
+})
+export type PickSupplierValues = z.infer<typeof pickSupplierSchema>
+
 export const MAX_PROOF_FILES = 5
 export const MAX_PROOF_BYTES = 20 * 1024 * 1024
 export const PROOF_TYPES = ['application/pdf', 'image/png', 'image/jpeg'] as const
@@ -299,6 +315,7 @@ export type ProofFormValues = z.infer<typeof proofFormSchema>
 export interface OrderDetail extends OrderRow {
   items: OrderLine[]
   proof: OrderProof | null
+  supplier: OrderSupplier | null
   subtotal: number
   shippingTotal: number
   taxTotal: number

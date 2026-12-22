@@ -10,6 +10,7 @@ import { OrderItemsTable } from '@/features/shop/components/order-items-table'
 import { OrderProofPanel } from '@/features/shop/components/order-proof-panel'
 import { OrderRefundPanel } from '@/features/shop/components/order-refund-panel'
 import { OrderStatusBadge } from '@/features/shop/components/order-status-badge'
+import { OrderSupplierPanel } from '@/features/shop/components/order-supplier-panel'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
 import {
   fulfillmentStatusLook,
@@ -68,6 +69,13 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
 
         <PageSection title="Proof">
           <OrderProofPanel order={order} />
+        </PageSection>
+
+        <PageSection
+          title="Supplier"
+          description="Who makes this order once the customer approves the proof."
+        >
+          <OrderSupplierPanel order={order} />
         </PageSection>
 
         <PageSection

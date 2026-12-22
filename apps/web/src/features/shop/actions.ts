@@ -50,6 +50,7 @@ import {
   refundOrder,
   shipOrder,
   startPrinting,
+  assignSupplier,
   updateProduct,
   uploadImages,
 } from './service'
@@ -210,6 +211,23 @@ export async function sendShopProof(orderId: string, formData: FormData): Promis
 export async function startShopPrinting(orderId: string): Promise<Result<void>> {
   if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
   return guarded(() => startPrinting(orderId), 'Could not mark the order as printing.')
+}
+
+const SUPPLIER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export async function assignShopSupplier(
+  orderId: string,
+  supplierId: string | null,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  if (supplierId !== null && !SUPPLIER_ID.test(supplierId)) {
+    return { ok: false, message: 'Choose a supplier from the list.' }
+  }
+  const { user } = await requireOnboarded()
+  return guarded(
+    () => assignSupplier(orderId, supplierId, user.name || user.email),
+    'Could not save the supplier on this order.',
+  )
 }
 
 export async function getShopSettings(): Promise<Result<ShopSettingsValues | null>> {

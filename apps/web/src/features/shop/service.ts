@@ -10,6 +10,7 @@ import {
   type OrderDetail,
   type OrderRefunds,
   orderProofSchema,
+  orderSupplierSchema,
   carrierStatusSchema,
   type OrderPage,
   type OrderQuery,
@@ -495,6 +496,7 @@ export async function loadOrder(orderId: string): Promise<OrderDetail | undefine
     capturablePaymentId: capturablePaymentOf(order),
     refunds: refundsOf(order),
     proof: orderProofSchema.safeParse(order.metadata?.proof).data ?? null,
+    supplier: orderSupplierSchema.safeParse(order.metadata?.supplier).data ?? null,
     unfulfilledCount:
       order.status === 'canceled'
         ? 0
@@ -674,6 +676,14 @@ export async function sendProof(orderId: string, files: File[], note: string) {
       files: uploaded.map(({ url }, index) => ({ url, name: files[index]?.name ?? 'Proof' })),
       note,
     },
+  })
+}
+
+/** Has the shop record the supplier picked for an order, or clear the pick with null. */
+export async function assignSupplier(orderId: string, supplierId: string | null, actor: string) {
+  await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/supplier`, {
+    method: 'POST',
+    body: { supplier_id: supplierId, actor },
   })
 }
 
