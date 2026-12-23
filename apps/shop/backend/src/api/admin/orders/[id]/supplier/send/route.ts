@@ -35,9 +35,13 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
   const sent = await withProofLock(req.scope, req.params.id, async () => {
     const { order, picked, supplier } = await supplierOrderToSend(req)
     const pdf = await supplierOrderPdf(order, supplier)
+    const base = supplierOrderEmail(order, supplier, note)
     const email = {
-      ...supplierOrderEmail(order, supplier, note),
-      attachments: [{ name: orderPdfName(order), mime: 'application/pdf', content: pdf }],
+      ...base,
+      attachments: [
+        ...(base.attachments ?? []),
+        { name: orderPdfName(order), mime: 'application/pdf', content: pdf },
+      ],
     }
     if (!(await sendShopEmail(email))) {
       throw new MedusaError(

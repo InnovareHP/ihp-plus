@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils'
 import type { Design } from './artwork'
 import type { ShopEmail } from './email'
 import type { OrderSupplier } from './order-supplier'
-import { letterheadLayout } from './letterhead'
+import { letterheadImages, letterheadLayout } from './letterhead'
 import { escape } from './order-emails'
 import type { Proof } from './proof'
 import type { Supplier } from './suppliers'
@@ -243,5 +243,12 @@ export function supplierOrderEmail(
     ...(design ? ['', `Approved design: ${design.url}`] : []),
   ].join('\n')
 
-  return { to: supplier.email, cc: supplierCc(supplier), subject, html, text }
+  return {
+    to: supplier.email,
+    cc: supplierCc(supplier),
+    subject,
+    html,
+    text,
+    attachments: letterheadImages(),
+  }
 }
