@@ -77,11 +77,17 @@ describe('supplierOrderEmail', () => {
     expect(html).toContain('href="https://shop.test/static/proof-v2.pdf"')
   })
 
-  it('sits on the IHP+ letterhead, with its art served by the shop', () => {
-    const { html } = supplierOrderEmail(order, supplier, '')
-    expect(html).toContain('src="http://localhost:9100/email-assets/letterhead/header"')
-    expect(html).toContain('src="http://localhost:9100/email-assets/letterhead/footer"')
+  it('sits on the IHP+ letterhead, with its art sent inside the email so it shows at once', () => {
+    const { html, attachments } = supplierOrderEmail(order, supplier, '')
+    expect(html).toContain('src="cid:ihp-letterhead-header"')
+    expect(html).toContain('src="cid:ihp-letterhead-footer"')
     expect(html).toContain('alt="IHP+"')
+    // A blocked picture keeps the band's height, so the email does not open on a blank page.
+    expect(html).toContain('<td height="83"')
+    expect(attachments?.map((file) => [file.name, file.inline])).toEqual([
+      ['letterhead-header.png', 'ihp-letterhead-header'],
+      ['letterhead-footer.png', 'ihp-letterhead-footer'],
+    ])
   })
 
   it('leaves out sections the order or supplier has nothing for', () => {

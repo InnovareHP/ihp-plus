@@ -9,7 +9,8 @@ export interface ShopEmail {
   text: string
   // Where the recipient's Reply goes; without it, EMAIL_REPLY_TO.
   replyTo?: string
-  attachments?: { name: string; mime: string; content: Uint8Array }[]
+  // An inline file carries the content id the HTML shows it by, such as a letterhead image.
+  attachments?: { name: string; mime: string; content: Uint8Array; inline?: string }[]
 }
 
 let client: SESv2Client | undefined
@@ -63,7 +64,8 @@ export async function sendShopEmail({
                   FileName: file.name,
                   ContentType: file.mime,
                   RawContent: file.content,
-                  ContentDisposition: 'ATTACHMENT' as const,
+                  ContentDisposition: file.inline ? ('INLINE' as const) : ('ATTACHMENT' as const),
+                  ContentId: file.inline,
                   ContentTransferEncoding: 'BASE64' as const,
                 }))
               : undefined,
