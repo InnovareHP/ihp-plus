@@ -246,6 +246,11 @@ export function supplierContractUrl(contractId: string) {
   return withBasePath(`/api/suppliers/contracts/${encodeURIComponent(contractId)}`)
 }
 
+/** The order PDF a supplier would get, served to admins only; a plain href, so basePath is written in. */
+export function supplierOrderPdfUrl(orderId: string) {
+  return withBasePath(`/api/shop/orders/${encodeURIComponent(orderId)}/supplier-pdf`)
+}
+
 /**
  * A task file's permanent link: the route signs a fresh storage URL on every open, so the link
  * never expires the way a presigned one does. A plain href, so basePath is written in here.

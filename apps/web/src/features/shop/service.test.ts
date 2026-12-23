@@ -507,6 +507,27 @@ describe('fulfillment badge', () => {
     ).toBe('printing')
   })
 
+  it('reads processing once a supplier is picked and sent once the order went out, until printing', async () => {
+    const supplier = {
+      id: 's1',
+      name: 'ABC Prints',
+      email: 'orders@abc.example',
+      picked_at: '2026-12-22T00:00:00Z',
+      picked_by: 'Ana',
+    }
+    expect(await stageOf({ metadata: { proof, supplier }, fulfillments: [] })).toBe('processing')
+    const sent = { ...supplier, sent_at: '2026-12-23T00:00:00Z' }
+    expect(await stageOf({ metadata: { proof, supplier: sent }, fulfillments: [] })).toBe(
+      'sent_to_supplier',
+    )
+    expect(
+      await stageOf({
+        metadata: { proof: { ...proof, printing_at: '2026-12-24T00:00:00Z' }, supplier: sent },
+        fulfillments: [],
+      }),
+    ).toBe('printing')
+  })
+
   it('marks a canceled order canceled, not still to print', async () => {
     expect(await stageOf({ status: 'canceled', fulfillments: [] })).toBe('canceled')
   })

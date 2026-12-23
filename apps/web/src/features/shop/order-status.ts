@@ -30,6 +30,8 @@ const FULFILLMENT: Record<string, StatusLook> = {
   proof_sent: { label: 'Proof sent', color: 'yellow' },
   proof_changes: { label: 'Changes asked', color: 'orange' },
   not_fulfilled: { label: 'To print', color: 'yellow' },
+  processing: { label: 'Processing', color: 'grape' },
+  sent_to_supplier: { label: 'Order sent', color: 'violet' },
   printing: { label: 'Printing', color: 'indigo' },
   partially_fulfilled: { label: 'Partly packed', color: 'yellow' },
   fulfilled: { label: 'Packed', color: 'blue' },

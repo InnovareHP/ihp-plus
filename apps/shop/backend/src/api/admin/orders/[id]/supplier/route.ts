@@ -3,6 +3,7 @@ import { Modules } from '@medusajs/framework/utils'
 import { db, invalid } from '../../../../../lib/claims'
 import { pickSupplier, type OrderSupplier } from '../../../../../lib/order-supplier'
 import { loadProofOrder, withProofLock } from '../../../../../lib/proof'
+import { loadSupplierOrder } from '../../../../../lib/supplier-email'
 import { isUuid } from '../../../../../lib/suppliers'
 
 type Body = { supplier_id?: unknown; actor?: unknown }
@@ -25,7 +26,8 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
   const picked = await withProofLock(req.scope, req.params.id, async () => {
     const order = await loadProofOrder(req.scope, req.params.id)
     const current = (order.metadata.supplier as OrderSupplier | undefined) ?? null
-    const next = pickSupplier(order.proof, current, supplier ?? null, actor, new Date())
+    const shipped = (await loadSupplierOrder(req.scope, order.id))?.shipped ?? false
+    const next = pickSupplier(order.proof, current, supplier ?? null, actor, new Date(), shipped)
     const rest = Object.fromEntries(
       Object.entries(order.metadata).filter(([key]) => key !== 'supplier'),
     )

@@ -283,6 +283,7 @@ export const orderSupplierSchema = z.object({
   picked_at: z.string(),
   picked_by: z.string(),
   sent_at: z.string().nullish(),
+  sends: z.array(z.object({ at: z.string(), by: z.string() })).nullish(),
 })
 export type OrderSupplier = z.infer<typeof orderSupplierSchema>
 
@@ -290,6 +291,22 @@ export const pickSupplierSchema = z.object({
   supplierId: z.string().min(1, 'Choose a supplier.'),
 })
 export type PickSupplierValues = z.infer<typeof pickSupplierSchema>
+
+export const sendSupplierSchema = z.object({
+  note: z.string().trim().max(2000, 'Keep the note under 2,000 characters.'),
+})
+export type SendSupplierValues = z.infer<typeof sendSupplierSchema>
+
+/** The email a supplier would get, as the shop built it. */
+export interface SupplierEmailPreview {
+  subject: string
+  to: string
+  cc: string[]
+  html: string
+  text: string
+  /** The PDF's file name, as the supplier will see it attached. */
+  attachment: string
+}
 
 export const MAX_PROOF_FILES = 5
 export const MAX_PROOF_BYTES = 20 * 1024 * 1024

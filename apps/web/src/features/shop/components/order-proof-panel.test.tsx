@@ -14,6 +14,7 @@ const ORDER: OrderProofPanelProps['order'] = {
   status: 'pending',
   proof: null,
   fulfillments: [],
+  supplier: null,
 }
 const SENT = {
   status: 'sent' as const,
@@ -84,12 +85,34 @@ describe('OrderProofPanel', () => {
     expect(screen.getByRole('button', { name: 'Send new proof' })).toBeInTheDocument()
   })
 
-  it('marks an approved proof as printing', async () => {
+  it('waits for the order to go to a supplier before offering printing', () => {
+    render(
+      <OrderProofPanel
+        order={{ ...ORDER, proof: { ...SENT, status: 'approved', approved_at: SENT.sent_at } }}
+      />,
+    )
+
+    expect(screen.getByText(/pick a supplier and send them the order/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Mark as printing' })).not.toBeInTheDocument()
+  })
+
+  it('marks an approved proof as printing once the supplier has the order', async () => {
     actions.startShopPrinting.mockResolvedValue({ ok: true, data: undefined })
     const user = userEvent.setup()
     render(
       <OrderProofPanel
-        order={{ ...ORDER, proof: { ...SENT, status: 'approved', approved_at: SENT.sent_at } }}
+        order={{
+          ...ORDER,
+          proof: { ...SENT, status: 'approved', approved_at: SENT.sent_at },
+          supplier: {
+            id: 's1',
+            name: 'ABC Prints',
+            email: 'orders@abc.example',
+            picked_at: '2026-12-02T00:00:00Z',
+            picked_by: 'Ana',
+            sent_at: '2026-12-02T01:00:00Z',
+          },
+        }}
       />,
     )
 

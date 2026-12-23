@@ -25,6 +25,8 @@ const service = vi.hoisted(() => ({
   markDelivered: vi.fn(async () => undefined),
   cancelOrder: vi.fn(async (): Promise<void> => undefined),
   assignSupplier: vi.fn(async (): Promise<void> => undefined),
+  previewSupplierEmail: vi.fn(async () => ({ subject: 's', to: 't', cc: [], html: '', text: '' })),
+  sendSupplierEmail: vi.fn(async (): Promise<void> => undefined),
 }))
 
 vi.mock('@/lib/auth-guard', () => guard)
@@ -34,6 +36,8 @@ vi.mock('./service', () => service)
 const {
   assignShopSupplier,
   cancelShopOrder,
+  previewShopSupplierEmail,
+  sendShopSupplierEmail,
   createShopProduct,
   deleteShopProduct,
   listShopOrders,
@@ -73,6 +77,29 @@ describe('assignShopSupplier', () => {
     guard.canManageOrganization.mockReturnValue(false)
     await expect(assignShopSupplier('order_1', SUPPLIER)).resolves.toMatchObject({ ok: false })
     expect(service.assignSupplier).not.toHaveBeenCalled()
+  })
+})
+
+describe('supplier email', () => {
+  it('previews without a note and sends under the admin who sent it', async () => {
+    await expect(previewShopSupplierEmail('order_1')).resolves.toMatchObject({ ok: true })
+    expect(service.previewSupplierEmail).toHaveBeenCalledWith('order_1', '')
+    await expect(sendShopSupplierEmail('order_1', { note: ' Friday ' })).resolves.toMatchObject({
+      ok: true,
+    })
+    expect(service.sendSupplierEmail).toHaveBeenCalledWith('order_1', 'Friday', 'Ana Cruz')
+  })
+
+  it('refuses a bad order id, an overlong note or a non-admin before calling the shop', async () => {
+    await expect(sendShopSupplierEmail('../x', { note: '' })).resolves.toMatchObject({ ok: false })
+    await expect(
+      sendShopSupplierEmail('order_1', { note: 'x'.repeat(2001) }),
+    ).resolves.toMatchObject({ ok: false })
+    guard.canManageOrganization.mockReturnValue(false)
+    await expect(sendShopSupplierEmail('order_1', { note: '' })).resolves.toMatchObject({
+      ok: false,
+    })
+    expect(service.sendSupplierEmail).not.toHaveBeenCalled()
   })
 })
 

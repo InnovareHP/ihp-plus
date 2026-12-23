@@ -11,6 +11,8 @@ import {
   proofFormSchema,
   refundFormSchema,
   shipOrderSchema,
+  sendSupplierSchema,
+  type SupplierEmailPreview,
   shopSettingsSchema,
   discountFormSchema,
   type DiscountFormValues,
@@ -51,6 +53,8 @@ import {
   shipOrder,
   startPrinting,
   assignSupplier,
+  previewSupplierEmail,
+  sendSupplierEmail,
   updateProduct,
   uploadImages,
 } from './service'
@@ -227,6 +231,27 @@ export async function assignShopSupplier(
   return guarded(
     () => assignSupplier(orderId, supplierId, user.name || user.email),
     'Could not save the supplier on this order.',
+  )
+}
+
+export async function previewShopSupplierEmail(
+  orderId: string,
+): Promise<Result<SupplierEmailPreview>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  return guarded(() => previewSupplierEmail(orderId, ''), 'Could not build the supplier email.')
+}
+
+export async function sendShopSupplierEmail(
+  orderId: string,
+  input: unknown,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  const parsed = sendSupplierSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  const { user } = await requireOnboarded()
+  return guarded(
+    () => sendSupplierEmail(orderId, parsed.data.note, user.name || user.email),
+    'Could not send the order to the supplier.',
   )
 }
 

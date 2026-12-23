@@ -11,6 +11,7 @@ import {
   type OrderRefunds,
   orderProofSchema,
   orderSupplierSchema,
+  type SupplierEmailPreview,
   carrierStatusSchema,
   type OrderPage,
   type OrderQuery,
@@ -406,6 +407,10 @@ function fulfillmentStageOf(order: MedusaOrder): string {
   const proof = orderProofSchema.safeParse(order.metadata?.proof).data
   if (!proof) return 'needs_proof'
   if (proof.printing_at) return 'printing'
+  const supplier = orderSupplierSchema.safeParse(order.metadata?.supplier).data
+  if (proof.status === 'approved' && supplier) {
+    return supplier.sent_at ? 'sent_to_supplier' : 'processing'
+  }
   return { sent: 'proof_sent', changes: 'proof_changes', approved: 'not_fulfilled' }[proof.status]
 }
 
@@ -684,6 +689,30 @@ export async function assignSupplier(orderId: string, supplierId: string | null,
   await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/supplier`, {
     method: 'POST',
     body: { supplier_id: supplierId, actor },
+  })
+}
+
+/** The order PDF the supplier would get, so staff can check it before it goes out. */
+export async function readSupplierPdf(orderId: string) {
+  const { name, data } = await shop.client.fetch<{ name: string; data: string }>(
+    `/admin/orders/${encodeURIComponent(orderId)}/supplier/pdf`,
+    { cache: 'no-store' },
+  )
+  return { name, content: Buffer.from(data, 'base64') }
+}
+
+export async function previewSupplierEmail(orderId: string, note: string) {
+  return shop.client.fetch<SupplierEmailPreview>(
+    `/admin/orders/${encodeURIComponent(orderId)}/supplier/send`,
+    { method: 'POST', body: { preview: true, note } },
+  )
+}
+
+/** Emails the order summary to the picked supplier; the shop records the send on the order. */
+export async function sendSupplierEmail(orderId: string, note: string, actor: string) {
+  await shop.client.fetch(`/admin/orders/${encodeURIComponent(orderId)}/supplier/send`, {
+    method: 'POST',
+    body: { note, actor },
   })
 }
 
