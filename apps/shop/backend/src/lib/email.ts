@@ -2,11 +2,14 @@ import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2'
 
 export interface ShopEmail {
   to: string
+  // Copied on the email, such as a supplier's other contacts.
+  cc?: string[]
   subject: string
   html: string
   text: string
   // Where the recipient's Reply goes; without it, EMAIL_REPLY_TO.
   replyTo?: string
+  attachments?: { name: string; mime: string; content: Uint8Array }[]
 }
 
 let client: SESv2Client | undefined
@@ -23,7 +26,15 @@ function sesClient() {
 }
 
 /** Sends one customer email, or logs it when EMAIL_FROM is unset; never throws. */
-export async function sendShopEmail({ to, subject, html, text, replyTo }: ShopEmail) {
+export async function sendShopEmail({
+  to,
+  cc,
+  subject,
+  html,
+  text,
+  replyTo,
+  attachments,
+}: ShopEmail) {
   const from = process.env.EMAIL_FROM
   const reply = replyTo ?? process.env.EMAIL_REPLY_TO
   if (!from) {
@@ -34,7 +45,10 @@ export async function sendShopEmail({ to, subject, html, text, replyTo }: ShopEm
     await sesClient().send(
       new SendEmailCommand({
         FromEmailAddress: from,
-        Destination: { ToAddresses: to.split(',').map((address) => address.trim()) },
+        Destination: {
+          ToAddresses: to.split(',').map((address) => address.trim()),
+          CcAddresses: cc?.length ? cc : undefined,
+        },
         ReplyToAddresses: reply ? [reply] : undefined,
         ConfigurationSetName: process.env.SES_CONFIGURATION_SET || undefined,
         Content: {
@@ -44,6 +58,15 @@ export async function sendShopEmail({ to, subject, html, text, replyTo }: ShopEm
               Html: { Data: html, Charset: 'UTF-8' },
               Text: { Data: text, Charset: 'UTF-8' },
             },
+            Attachments: attachments?.length
+              ? attachments.map((file) => ({
+                  FileName: file.name,
+                  ContentType: file.mime,
+                  RawContent: file.content,
+                  ContentDisposition: 'ATTACHMENT' as const,
+                  ContentTransferEncoding: 'BASE64' as const,
+                }))
+              : undefined,
           },
         },
       }),

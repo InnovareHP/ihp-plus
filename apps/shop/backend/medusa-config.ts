@@ -32,6 +32,7 @@ module.exports = defineConfig({
   modules: [
     { resolve: './src/modules/resolutions' },
     { resolve: './src/modules/reviews' },
+    { resolve: './src/modules/suppliers' },
     {
       resolve: '@medusajs/medusa/fulfillment',
       options: {

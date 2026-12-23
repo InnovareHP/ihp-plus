@@ -9,4 +9,5 @@ export const shopKeys = {
   discounts: () => [...shopKeys.all, 'discounts'] as const,
   sales: () => [...shopKeys.all, 'sales'] as const,
   businessCustomers: () => [...shopKeys.all, 'business-customers'] as const,
+  supplierEmail: (orderId: string) => [...shopKeys.all, 'supplier-email', orderId] as const,
 }

@@ -45,14 +45,15 @@ const withoutCountry = (label: string) => label.replace(/,\s*(United States|Phil
 // Autocomplete drops a typed house number and answers street-level, so a full address is geocoded instead.
 const startsWithNumber = (text: string) => /^\s*\d/.test(text)
 
-/** Addresses matching what the customer has typed so far, in their checkout country. */
+/** Addresses matching what has been typed so far, in one shop country or ('any') in both. */
 export async function suggestAddresses(
   places: Sender,
   text: string,
   country: string,
 ): Promise<AddressSuggestion[]> {
-  const code = COUNTRIES[country]
-  if (!code) return []
+  const codes =
+    country === 'any' ? Object.values(COUNTRIES) : COUNTRIES[country] ? [COUNTRIES[country]] : []
+  if (!codes.length) return []
   const common = {
     QueryText: text,
     MaxResults: 5,
@@ -60,12 +61,12 @@ export async function suggestAddresses(
     IntendedUse: 'SingleUse' as const,
   }
   const { ResultItems } = startsWithNumber(text)
-    ? await places.send(new GeocodeCommand({ ...common, Filter: { IncludeCountries: [code] } }))
+    ? await places.send(new GeocodeCommand({ ...common, Filter: { IncludeCountries: codes } }))
     : await places.send(
         new AutocompleteCommand({
           ...common,
           Filter: {
-            IncludeCountries: [code],
+            IncludeCountries: codes,
             IncludePlaceTypes: ['PointAddress', 'InterpolatedAddress', 'Street'],
           },
         }),

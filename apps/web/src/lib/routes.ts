@@ -110,7 +110,15 @@ export function shopProductRoute(productId: string) {
   return `/shop/${encodeURIComponent(productId)}`
 }
 
-export const SHOP_TABS = ['products', 'orders', 'resolutions', 'sales', 'discounts', 'settings'] as const
+export const SHOP_TABS = [
+  'products',
+  'orders',
+  'resolutions',
+  'sales',
+  'discounts',
+  'suppliers',
+  'settings',
+] as const
 export type ShopTab = (typeof SHOP_TABS)[number]
 
 /** The shop page's orders tab, where the order list lives. */
@@ -232,6 +240,16 @@ export function withBasePath(route: string) {
 }
 
 export const AUTH_BASE_PATH = withBasePath('/api/auth')
+
+/** A supplier contract, served to admins only by the portal; a plain href, so basePath is written in. */
+export function supplierContractUrl(contractId: string) {
+  return withBasePath(`/api/suppliers/contracts/${encodeURIComponent(contractId)}`)
+}
+
+/** The order PDF a supplier would get, served to admins only; a plain href, so basePath is written in. */
+export function supplierOrderPdfUrl(orderId: string) {
+  return withBasePath(`/api/shop/orders/${encodeURIComponent(orderId)}/supplier-pdf`)
+}
 
 /**
  * A task file's permanent link: the route signs a fresh storage URL on every open, so the link

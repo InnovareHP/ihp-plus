@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EMPTY_PRODUCT } from './schema'
 
 const guard = vi.hoisted(() => ({
-  requireOnboarded: vi.fn(async () => ({ user: { id: 'user-1' }, profile: {} })),
+  requireOnboarded: vi.fn(async () => ({
+    user: { id: 'user-1', name: 'Ana Cruz', email: 'ana@ihp.example' },
+    profile: {},
+  })),
   membershipOf: vi.fn(() => ({ organizationId: 'org-1' })),
   canManageOrganization: vi.fn(() => true),
 }))
@@ -21,6 +24,9 @@ const service = vi.hoisted(() => ({
   shipOrder: vi.fn(async () => undefined),
   markDelivered: vi.fn(async () => undefined),
   cancelOrder: vi.fn(async (): Promise<void> => undefined),
+  assignSupplier: vi.fn(async (): Promise<void> => undefined),
+  previewSupplierEmail: vi.fn(async () => ({ subject: 's', to: 't', cc: [], html: '', text: '' })),
+  sendSupplierEmail: vi.fn(async (): Promise<void> => undefined),
 }))
 
 vi.mock('@/lib/auth-guard', () => guard)
@@ -28,7 +34,10 @@ vi.mock('@/lib/shop', () => config)
 vi.mock('./service', () => service)
 
 const {
+  assignShopSupplier,
   cancelShopOrder,
+  previewShopSupplierEmail,
+  sendShopSupplierEmail,
   createShopProduct,
   deleteShopProduct,
   listShopOrders,
@@ -50,6 +59,48 @@ beforeEach(() => {
   guard.canManageOrganization.mockReturnValue(true)
   config.isShopConfigured.mockReturnValue(true)
   vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+describe('assignShopSupplier', () => {
+  const SUPPLIER = '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b'
+
+  it('records the pick under the admin who made it, and clears it with null', async () => {
+    await expect(assignShopSupplier('order_1', SUPPLIER)).resolves.toMatchObject({ ok: true })
+    expect(service.assignSupplier).toHaveBeenCalledWith('order_1', SUPPLIER, 'Ana Cruz')
+    await assignShopSupplier('order_1', null)
+    expect(service.assignSupplier).toHaveBeenLastCalledWith('order_1', null, 'Ana Cruz')
+  })
+
+  it('refuses a bad order or supplier id, or a non-admin, before calling the shop', async () => {
+    await expect(assignShopSupplier('../x', SUPPLIER)).resolves.toMatchObject({ ok: false })
+    await expect(assignShopSupplier('order_1', 'nope')).resolves.toMatchObject({ ok: false })
+    guard.canManageOrganization.mockReturnValue(false)
+    await expect(assignShopSupplier('order_1', SUPPLIER)).resolves.toMatchObject({ ok: false })
+    expect(service.assignSupplier).not.toHaveBeenCalled()
+  })
+})
+
+describe('supplier email', () => {
+  it('previews without a note and sends under the admin who sent it', async () => {
+    await expect(previewShopSupplierEmail('order_1')).resolves.toMatchObject({ ok: true })
+    expect(service.previewSupplierEmail).toHaveBeenCalledWith('order_1', '')
+    await expect(sendShopSupplierEmail('order_1', { note: ' Friday ' })).resolves.toMatchObject({
+      ok: true,
+    })
+    expect(service.sendSupplierEmail).toHaveBeenCalledWith('order_1', 'Friday', 'Ana Cruz')
+  })
+
+  it('refuses a bad order id, an overlong note or a non-admin before calling the shop', async () => {
+    await expect(sendShopSupplierEmail('../x', { note: '' })).resolves.toMatchObject({ ok: false })
+    await expect(
+      sendShopSupplierEmail('order_1', { note: 'x'.repeat(2001) }),
+    ).resolves.toMatchObject({ ok: false })
+    guard.canManageOrganization.mockReturnValue(false)
+    await expect(sendShopSupplierEmail('order_1', { note: '' })).resolves.toMatchObject({
+      ok: false,
+    })
+    expect(service.sendSupplierEmail).not.toHaveBeenCalled()
+  })
 })
 
 describe('shop actions', () => {

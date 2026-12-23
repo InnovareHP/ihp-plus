@@ -18,6 +18,9 @@ import {
   shipShopOrder,
   refundShopOrder,
   startShopPrinting,
+  assignShopSupplier,
+  previewShopSupplierEmail,
+  sendShopSupplierEmail,
   addShopBusinessCustomer,
   createShopDiscount,
   listShopBusinessCustomers,
@@ -42,6 +45,7 @@ import type {
   RefundFormValues,
   ShipOrderValues,
   ShopSettingsValues,
+  SendSupplierValues,
 } from './schema'
 
 async function unwrap<T>(result: Promise<{ ok: true; data: T } | { ok: false; message: string }>) {
@@ -154,6 +158,8 @@ export type OrderAction =
   | { kind: 'cancel' }
   | { kind: 'proof'; formData: FormData }
   | { kind: 'printing' }
+  | { kind: 'supplier'; supplierId: string | null }
+  | { kind: 'sendSupplier'; values: SendSupplierValues }
   | { kind: 'refund'; values: RefundFormValues; attemptKey: string }
 
 const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
@@ -163,6 +169,8 @@ const ORDER_ACTION_DONE: Record<OrderAction['kind'], string> = {
   cancel: 'Order canceled. Any payment taken is refunded, and the shop emails the customer.',
   proof: 'Proof sent. The shop emails the customer a link to approve it.',
   printing: 'Marked as printing. The customer sees it on their order page.',
+  supplier: 'Supplier saved on this order.',
+  sendSupplier: 'Order PDF emailed to the supplier. Their reply comes to the shop inbox.',
   refund: 'Refunded. The shop emails the customer.',
 }
 
@@ -180,6 +188,10 @@ function runOrderAction(orderId: string, action: OrderAction) {
       return sendShopProof(orderId, action.formData)
     case 'printing':
       return startShopPrinting(orderId)
+    case 'supplier':
+      return assignShopSupplier(orderId, action.supplierId)
+    case 'sendSupplier':
+      return sendShopSupplierEmail(orderId, action.values)
     case 'refund':
       return refundShopOrder(orderId, action.values, action.attemptKey)
   }
@@ -350,5 +362,15 @@ export function useRemoveBusinessCustomer() {
     },
     onSuccess: (_data, id) => track(shopEvents.businessCustomerRemoved, { customerId: id }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
+/** The supplier email as the shop would send it, built fresh each time the preview opens. */
+export function useSupplierEmailPreview(orderId: string) {
+  return useQuery({
+    queryKey: shopKeys.supplierEmail(orderId),
+    queryFn: () => unwrap(previewShopSupplierEmail(orderId)),
+    staleTime: 0,
+    gcTime: 0,
   })
 }

@@ -11,6 +11,8 @@ import {
   proofFormSchema,
   refundFormSchema,
   shipOrderSchema,
+  sendSupplierSchema,
+  type SupplierEmailPreview,
   shopSettingsSchema,
   discountFormSchema,
   type DiscountFormValues,
@@ -50,6 +52,9 @@ import {
   refundOrder,
   shipOrder,
   startPrinting,
+  assignSupplier,
+  previewSupplierEmail,
+  sendSupplierEmail,
   updateProduct,
   uploadImages,
 } from './service'
@@ -210,6 +215,44 @@ export async function sendShopProof(orderId: string, formData: FormData): Promis
 export async function startShopPrinting(orderId: string): Promise<Result<void>> {
   if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
   return guarded(() => startPrinting(orderId), 'Could not mark the order as printing.')
+}
+
+const SUPPLIER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export async function assignShopSupplier(
+  orderId: string,
+  supplierId: string | null,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  if (supplierId !== null && !SUPPLIER_ID.test(supplierId)) {
+    return { ok: false, message: 'Choose a supplier from the list.' }
+  }
+  const { user } = await requireOnboarded()
+  return guarded(
+    () => assignSupplier(orderId, supplierId, user.name || user.email),
+    'Could not save the supplier on this order.',
+  )
+}
+
+export async function previewShopSupplierEmail(
+  orderId: string,
+): Promise<Result<SupplierEmailPreview>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  return guarded(() => previewSupplierEmail(orderId, ''), 'Could not build the supplier email.')
+}
+
+export async function sendShopSupplierEmail(
+  orderId: string,
+  input: unknown,
+): Promise<Result<void>> {
+  if (!ORDER_ID.test(orderId)) return { ok: false, message: BAD_ORDER }
+  const parsed = sendSupplierSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: INVALID }
+  const { user } = await requireOnboarded()
+  return guarded(
+    () => sendSupplierEmail(orderId, parsed.data.note, user.name || user.email),
+    'Could not send the order to the supplier.',
+  )
 }
 
 export async function getShopSettings(): Promise<Result<ShopSettingsValues | null>> {

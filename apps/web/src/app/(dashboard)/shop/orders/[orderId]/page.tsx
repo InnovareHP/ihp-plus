@@ -10,6 +10,8 @@ import { OrderItemsTable } from '@/features/shop/components/order-items-table'
 import { OrderProofPanel } from '@/features/shop/components/order-proof-panel'
 import { OrderRefundPanel } from '@/features/shop/components/order-refund-panel'
 import { OrderStatusBadge } from '@/features/shop/components/order-status-badge'
+import { OrderStatusHistory } from '@/features/shop/components/order-status-history'
+import { OrderSupplierPanel } from '@/features/shop/components/order-supplier-panel'
 import { ShopNotConnected } from '@/features/shop/components/shop-not-connected'
 import {
   fulfillmentStatusLook,
@@ -17,6 +19,7 @@ import {
   paymentProviderLabel,
   paymentStatusLook,
 } from '@/features/shop/order-status'
+import { orderHistory } from '@/features/shop/order-history'
 import { loadOrder } from '@/features/shop/service'
 import { requireOrganizationManager } from '@/lib/auth-guard'
 import { routes, SHOP_ORDERS_ROUTE } from '@/lib/routes'
@@ -60,14 +63,22 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
         <Group gap="xs">
           <OrderStatusBadge look={orderStatusLook(order.status)} kind="Order" />
           <OrderStatusBadge look={paymentStatusLook(order.paymentStatus)} kind="Payment" />
-          <OrderStatusBadge
+          <OrderStatusHistory
             look={fulfillmentStatusLook(order.fulfillmentStatus)}
             kind="Fulfillment"
+            history={orderHistory(order)}
           />
         </Group>
 
         <PageSection title="Proof">
           <OrderProofPanel order={order} />
+        </PageSection>
+
+        <PageSection
+          title="Supplier"
+          description="Who makes this order once the customer approves the proof."
+        >
+          <OrderSupplierPanel order={order} />
         </PageSection>
 
         <PageSection

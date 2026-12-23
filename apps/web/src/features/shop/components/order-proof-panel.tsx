@@ -6,7 +6,7 @@ import { useOrderAction } from '../use-shop'
 import { ProofForm } from './proof-form'
 
 export interface OrderProofPanelProps {
-  order: Pick<OrderDetail, 'id' | 'status' | 'proof' | 'fulfillments'>
+  order: Pick<OrderDetail, 'id' | 'status' | 'proof' | 'fulfillments' | 'supplier'>
 }
 
 const STATUS: Record<NonNullable<OrderDetail['proof']>['status'], string> = {
@@ -69,7 +69,12 @@ export function OrderProofPanel({ order }: OrderProofPanelProps) {
       )}
 
       {proof?.status === 'approved' ? (
-        proof.printing_at || shipped ? null : (
+        proof.printing_at || shipped ? null : !order.supplier?.sent_at ? (
+          // The supplier prints it, so printing starts only once the order went to them.
+          <Text size="sm">
+            Pick a supplier and send them the order below, then mark it as printing.
+          </Text>
+        ) : (
           <Group justify="flex-end">
             <Button
               loading={pending === 'printing'}
