@@ -26,14 +26,16 @@ export default async function Profile() {
 
   return (
     <div className="w-full" data-testid="profile-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Profile</h1>
-        <p className="text-base-regular">
+      <div className="mb-8 flex flex-col gap-y-3">
+        <h1 className="shop-display text-[40px] text-ink small:text-[48px]">
+          Profile
+        </h1>
+        <p className="max-w-prose text-base text-ink-muted">
           Update your name, phone number, billing address and password, or close
           your account.
         </p>
       </div>
-      <div className="flex flex-col gap-y-8 w-full">
+      <div className="flex w-full flex-col gap-y-6 rounded-[10px] border border-[#d9d9d9] p-5 small:px-[27px] small:py-7">
         <ProfileName customer={customer} />
         <Divider />
         <ProfileEmail customer={customer} />
@@ -51,6 +53,5 @@ export default async function Profile() {
 }
 
 const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
+  return <div className="h-px w-full bg-[#d9d9d9]" />
 }
-;``

@@ -2,12 +2,13 @@
 
 import { completePasswordReset, type PasswordState } from "@lib/data/password"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Text } from "@medusajs/ui"
 import { checkNewPassword } from "@lib/util/password"
 import { useActionState, useState } from "react"
+
+import AccountSubmitButton from "../account-button/submit-button"
+import { accountButton } from "../account-button/styles"
 
 const INITIAL: PasswordState = { error: null, done: false }
 
@@ -27,13 +28,10 @@ export default function ResetPasswordForm({
   if (state.done) {
     return (
       <div className="flex flex-col gap-y-4" role="status">
-        <Text className="txt-medium text-ui-fg-base">
+        <p className="rounded-[10px] bg-mint-100 p-5 text-base text-ink">
           Your password is changed. Sign in with the new one.
-        </Text>
-        <LocalizedClientLink
-          href="/account"
-          className="txt-medium underline text-ui-fg-interactive"
-        >
+        </p>
+        <LocalizedClientLink href="/account" className={accountButton.primary}>
           Sign in
         </LocalizedClientLink>
       </div>
@@ -48,13 +46,14 @@ export default function ResetPasswordForm({
         if (isPending) return event.preventDefault()
         setTypedError(checkNewPassword(event))
       }}
-      className="flex flex-col gap-y-4"
+      className="flex flex-col gap-y-3"
     >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="email" value={email} />
-      <Text className="txt-medium text-ui-fg-subtle">
-        Choosing a new password for <strong>{email}</strong>.
-      </Text>
+      <p className="break-words text-base text-ink-muted">
+        Choosing a new password for{" "}
+        <strong className="font-semibold text-ink">{email}</strong>.
+      </p>
       <Input
         label="New password"
         name="new_password"
@@ -75,9 +74,9 @@ export default function ResetPasswordForm({
         error={typedError ?? state.error}
         data-testid="reset-error"
       />
-      <SubmitButton className="w-full" data-testid="reset-button">
+      <AccountSubmitButton className="mt-3 w-full" data-testid="reset-button">
         Save new password
-      </SubmitButton>
+      </AccountSubmitButton>
     </form>
   )
 }

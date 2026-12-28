@@ -1,7 +1,4 @@
-import { Container, Heading, Text } from "@medusajs/ui"
-
 import { isManual, isStripeLike, paymentInfoMap } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -13,53 +10,48 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const payment = order.payment_collections?.[0]?.payments?.[0]
 
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+    <section aria-labelledby="order-payment-heading">
+      <h2
+        id="order-payment-heading"
+        className="mb-4 text-xl font-semibold leading-[23px] text-ink"
+      >
         Payment
-      </Heading>
-      <div>
-        {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method"
-              >
-                {paymentInfoMap[payment.provider_id]?.title ??
-                  payment.provider_id}
-              </Text>
-            </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment details
-              </Text>
-              <div className="flex gap-2 txt-medium text-ui-fg-subtle items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                  {paymentInfoMap[payment.provider_id]?.icon}
-                </Container>
-                <Text data-testid="payment-amount">
-                  {isStripeLike(payment.provider_id) && payment.data?.card_last4
-                    ? `**** **** **** ${payment.data.card_last4}`
-                    : isManual(payment.provider_id)
-                      ? "Awaiting payment — we'll email payment instructions"
-                      : `${convertToLocale({
-                          amount: payment.amount,
-                          currency_code: order.currency_code,
-                        })} paid at ${new Date(
-                          payment.created_at ?? ""
-                        ).toLocaleString()}`}
-                </Text>
-              </div>
+      </h2>
+      {payment && (
+        <div className="grid grid-cols-1 gap-6 rounded-[10px] border border-[#d9d9d9] p-5 xsmall:grid-cols-[1fr_2fr]">
+          <div className="flex min-w-0 flex-col">
+            <p className="mb-1 text-sm font-medium text-ink">Payment method</p>
+            <p
+              className="break-words text-sm text-ink-muted"
+              data-testid="payment-method"
+            >
+              {paymentInfoMap[payment.provider_id]?.title ??
+                payment.provider_id}
+            </p>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <p className="mb-1 text-sm font-medium text-ink">Payment details</p>
+            <div className="flex items-center gap-2 text-sm text-ink-muted">
+              <span className="flex h-7 w-fit shrink-0 items-center rounded-base bg-canvas p-2 text-ink">
+                {paymentInfoMap[payment.provider_id]?.icon}
+              </span>
+              <p className="min-w-0 break-words" data-testid="payment-amount">
+                {isStripeLike(payment.provider_id) && payment.data?.card_last4
+                  ? `**** **** **** ${payment.data.card_last4}`
+                  : isManual(payment.provider_id)
+                  ? "Awaiting payment — we'll email payment instructions"
+                  : `${convertToLocale({
+                      amount: payment.amount,
+                      currency_code: order.currency_code,
+                    })} paid at ${new Date(
+                      payment.created_at ?? ""
+                    ).toLocaleString()}`}
+              </p>
             </div>
           </div>
-        )}
-      </div>
-
-      <Divider className="mt-8" />
-    </div>
+        </div>
+      )}
+    </section>
   )
 }
 

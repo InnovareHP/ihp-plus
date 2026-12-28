@@ -33,14 +33,19 @@ export default async function Checkout(props: {
   ])
 
   return (
-    <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">
+    <div className="content-container py-12 small:py-16">
       {region && cart.region_id !== region.id && (
         <SyncCartRegion countryCode={countryCode} />
       )}
-      <PaymentWrapper cart={cart}>
-        <CheckoutForm cart={cart} customer={customer} />
-      </PaymentWrapper>
-      <CheckoutSummary cart={cart} />
+      <h1 className="shop-display mb-8 text-[48px] text-ink small:mb-10 small:text-[64px]">
+        Checkout
+      </h1>
+      <div className="grid grid-cols-1 gap-y-10 small:grid-cols-[1fr_380px] small:gap-x-16">
+        <PaymentWrapper cart={cart}>
+          <CheckoutForm cart={cart} customer={customer} />
+        </PaymentWrapper>
+        <CheckoutSummary cart={cart} />
+      </div>
     </div>
   )
 }

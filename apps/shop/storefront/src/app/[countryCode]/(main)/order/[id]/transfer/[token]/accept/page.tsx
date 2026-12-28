@@ -1,5 +1,4 @@
 import { acceptTransferRequest } from "@lib/data/orders"
-import { Heading, Text } from "@medusajs/ui"
 import TransferImage from "@modules/order/components/transfer-image"
 
 export default async function TransferPage({
@@ -12,26 +11,31 @@ export default async function TransferPage({
   const { success, error } = await acceptTransferRequest(id, token)
 
   return (
-    <div className="flex flex-col gap-y-4 items-start w-2/5 mx-auto mt-10 mb-20">
+    <div className="shop-container flex max-w-2xl flex-col items-start gap-y-6 py-12 small:py-16">
       <TransferImage />
-      <div className="flex flex-col gap-y-6">
+      <div className="flex w-full min-w-0 flex-col gap-y-6">
         {success && (
           <>
-            <Heading level="h1" className="text-xl text-zinc-900">
-              Order transfered!
-            </Heading>
-            <Text className="text-zinc-600">
-              Order {id} has been successfully transfered to the new owner.
-            </Text>
+            <h1 className="shop-display text-[48px] text-ink small:text-[64px]">
+              Order transferred!
+            </h1>
+            <p className="text-base text-ink [overflow-wrap:anywhere]">
+              Order {id} has been successfully transferred to the new owner.
+            </p>
           </>
         )}
         {!success && (
           <>
-            <Text className="text-zinc-600">
+            <h1 className="shop-display text-[40px] text-ink small:text-[56px]">
+              Transfer not accepted
+            </h1>
+            <p className="text-base text-ink">
               There was an error accepting the transfer. Please try again.
-            </Text>
+            </p>
             {error && (
-              <Text className="text-red-500">Error message: {error}</Text>
+              <p role="alert" className="text-sm text-rose-700 break-words">
+                Error message: {error}
+              </p>
             )}
           </>
         )}

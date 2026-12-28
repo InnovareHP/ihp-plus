@@ -2,7 +2,7 @@
 
 import { Popover, PopoverPanel, Transition } from "@headlessui/react"
 import { ArrowRightMini, XMark } from "@medusajs/icons"
-import { Text, clx, useToggleState } from "@medusajs/ui"
+import { clx, useToggleState } from "@medusajs/ui"
 import { Fragment } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -40,7 +40,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  className="relative flex h-full min-h-[44px] items-center rounded-soft font-medium text-ink transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none"
                 >
                   Menu
                 </Popover.Button>
@@ -48,7 +48,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
 
               {open && (
                 <div
-                  className="fixed inset-0 z-[50] bg-black/0 pointer-events-auto"
+                  className="pointer-events-auto fixed inset-0 z-[50] bg-ink/20"
                   onClick={close}
                   data-testid="side-menu-backdrop"
                 />
@@ -59,15 +59,15 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                 as={Fragment}
                 enter="transition ease-out duration-150"
                 enterFrom="opacity-0"
-                enterTo="opacity-100 backdrop-blur-2xl"
+                enterTo="opacity-100"
                 leave="transition ease-in duration-150"
-                leaveFrom="opacity-100 backdrop-blur-2xl"
+                leaveFrom="opacity-100"
                 leaveTo="opacity-0"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
+                <PopoverPanel className="absolute inset-x-0 z-[51] m-2 flex h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] flex-col text-sm text-ink motion-reduce:transition-none xsmall:w-[360px]">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
+                    className="flex h-full flex-col justify-between gap-y-6 overflow-y-auto rounded-[10px] border border-[#d9d9d9] bg-white p-5 shadow-xl"
                   >
                     <div className="flex justify-end" id="xmark">
                       <button
@@ -75,17 +75,21 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         aria-label="Close menu"
                         data-testid="close-menu-button"
                         onClick={close}
+                        className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center rounded-base text-ink transition-colors hover:bg-grey-10 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none"
                       >
-                        <XMark />
+                        <XMark aria-hidden="true" />
                       </button>
                     </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
+                    <ul className="flex flex-col items-stretch justify-start">
                       {Object.entries(SideMenuItems).map(([name, href]) => {
                         return (
-                          <li key={name}>
+                          <li
+                            key={name}
+                            className="border-b border-[#d9d9d9] last:border-b-0"
+                          >
                             <LocalizedClientLink
                               href={href}
-                              className="text-3xl leading-10 hover:text-ui-fg-disabled"
+                              className="flex min-h-[52px] items-center rounded-soft text-xl font-semibold text-ink transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none"
                               onClick={close}
                               data-testid={`${name.toLowerCase()}-link`}
                             >
@@ -95,10 +99,10 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         )
                       })}
                     </ul>
-                    <div className="flex flex-col gap-y-6">
+                    <div className="flex flex-col gap-y-4 border-t-2 border-[#d9d9d9] pt-4">
                       {!!locales?.length && (
                         <div
-                          className="flex justify-between"
+                          className="flex items-center justify-between text-ink"
                           onMouseEnter={languageToggleState.open}
                           onMouseLeave={languageToggleState.close}
                         >
@@ -116,7 +120,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         </div>
                       )}
                       <div
-                        className="flex justify-between"
+                        className="flex items-center justify-between text-ink"
                         onMouseEnter={countryToggleState.open}
                         onMouseLeave={countryToggleState.close}
                       >
@@ -133,10 +137,10 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                           )}
                         />
                       </div>
-                      <Text className="flex justify-between txt-compact-small">
+                      <p className="text-xs text-ink-muted">
                         © {new Date().getFullYear()} IHP+ Print Shop. All rights
                         reserved.
-                      </Text>
+                      </p>
                     </div>
                   </div>
                 </PopoverPanel>

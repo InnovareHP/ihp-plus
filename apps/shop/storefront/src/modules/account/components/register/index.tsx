@@ -4,10 +4,12 @@ import { useActionState } from "react"
 import Input from "@modules/common/components/input"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
 import { phoneInputProps } from "@lib/util/phone"
+
+import AccountSubmitButton from "../account-button/submit-button"
+import { accountTextLink } from "../account-button/styles"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -18,18 +20,18 @@ const Register = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-center"
+      className="flex w-full max-w-[420px] flex-col rounded-[10px] border border-[#d9d9d9] bg-white p-5 xsmall:p-8"
       data-testid="register-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">
-        Become a IHP+ Print Shop Member
+      <h1 className="shop-display text-center text-[40px] text-ink small:text-[48px]">
+        Create your account
       </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your IHP+ Print Shop Member profile, and get access to an
-        enhanced shopping experience.
+      <p className="mb-8 mt-2 text-center text-base text-ink-muted">
+        Become an IHP+ Print Shop member and get access to an enhanced shopping
+        experience.
       </p>
-      <form className="w-full flex flex-col" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+      <form className="flex w-full flex-col" action={formAction}>
+        <div className="flex w-full flex-col gap-y-3">
           <Input
             label="First name"
             name="first_name"
@@ -68,31 +70,41 @@ const Register = ({ setCurrentView }: Props) => {
           />
         </div>
         <ErrorMessage error={message} data-testid="register-error" />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
+        <p className="mt-6 text-center text-sm text-ink-muted">
           By creating an account, you agree to IHP+ Print Shop&apos;s{" "}
-          <LocalizedClientLink href="/policies/privacy" className="underline">
+          <LocalizedClientLink
+            href="/policies/privacy"
+            className={accountTextLink}
+          >
             Privacy Policy
           </LocalizedClientLink>{" "}
           and{" "}
-          <LocalizedClientLink href="/policies/terms" className="underline">
+          <LocalizedClientLink
+            href="/policies/terms"
+            className={accountTextLink}
+          >
             Terms of Sale
           </LocalizedClientLink>
           .
-        </span>
-        <SubmitButton className="w-full mt-6" data-testid="register-button">
-          Join
-        </SubmitButton>
+        </p>
+        <AccountSubmitButton
+          className="mt-6 w-full"
+          data-testid="register-button"
+        >
+          Create account
+        </AccountSubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <p className="mt-6 text-center text-sm text-ink">
         Already a member?{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline"
+          className={`font-semibold ${accountTextLink}`}
         >
           Sign in
         </button>
         .
-      </span>
+      </p>
     </div>
   )
 }

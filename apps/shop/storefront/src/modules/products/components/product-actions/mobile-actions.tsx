@@ -64,14 +64,14 @@ const MobileActions: React.FC<MobileActionsProps> = ({
           leaveTo="opacity-0"
         >
           <div
-            className="bg-white flex flex-col gap-y-3 justify-center items-center text-large-regular p-4 h-full w-full border-t border-gray-200"
+            className="bg-white flex flex-col gap-y-3 justify-center items-center text-base text-ink p-4 h-full w-full border-t border-gray-200"
             data-testid="mobile-actions"
           >
             <div className="flex flex-wrap items-center justify-center gap-x-2">
               <span data-testid="mobile-title">{product.title}</span>
               <span>—</span>
               {quote ? (
-                <span className="text-ui-fg-base">
+                <span className="font-semibold text-ink">
                   {quote.quantity.toLocaleString("en-US")} ×{" "}
                   {convertUnitToLocale({
                     amount: quote.unit,
@@ -84,7 +84,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                   })}
                 </span>
               ) : (
-                <span className="text-ui-fg-subtle">
+                <span className="text-ink-muted">
                   Not available in your region
                 </span>
               )}
@@ -158,7 +158,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                       type="button"
                       onClick={close}
                       aria-label="Close options"
-                      className="bg-white w-12 h-12 rounded-full text-ui-fg-base flex justify-center items-center"
+                      className="bg-white w-12 h-12 rounded-full text-ink flex justify-center items-center"
                       data-testid="close-modal-button"
                     >
                       <X />

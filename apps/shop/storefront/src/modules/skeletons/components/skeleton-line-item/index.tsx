@@ -2,30 +2,28 @@ import { Table } from "@medusajs/ui"
 
 const SkeletonLineItem = () => {
   return (
-    <Table.Row className="w-full m-4">
-      <Table.Cell className="p-4 w-24">
-        <div className="flex w-24 h-24 p-4 bg-gray-200 animate-pulse" />
+    <Table.Row className="w-full border-b border-[#d9d9d9] hover:bg-transparent">
+      <Table.Cell className="w-24 py-5 !pl-0 pr-4">
+        <div className="aspect-square w-12 rounded-[10px] small:w-24 bg-gray-100 animate-pulse motion-reduce:animate-none" />
       </Table.Cell>
       <Table.Cell className="text-left">
         <div className="flex flex-col gap-y-2">
-          <div className="w-32 h-4 bg-gray-200 animate-pulse" />
-          <div className="w-24 h-4 bg-gray-200 animate-pulse" />
+          <div className="h-5 w-32 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
+          <div className="h-4 w-24 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
         </div>
       </Table.Cell>
       <Table.Cell>
-        <div className="flex gap-2 items-center">
-          <div className="w-6 h-8 bg-gray-200 animate-pulse" />
-          <div className="w-14 h-10 bg-gray-200 animate-pulse" />
+        <div className="flex items-center gap-2">
+          <div className="h-11 w-11 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
+          <div className="h-11 w-16 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
         </div>
       </Table.Cell>
       <Table.Cell>
-        <div className="flex gap-2">
-          <div className="w-12 h-6 bg-gray-200 animate-pulse" />
-        </div>
+        <div className="h-4 w-14 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
       </Table.Cell>
-      <Table.Cell>
-        <div className="flex gap-2 justify-end">
-          <div className="w-12 h-6 bg-gray-200 animate-pulse" />
+      <Table.Cell className="!pr-0">
+        <div className="flex justify-end">
+          <div className="h-4 w-16 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
         </div>
       </Table.Cell>
     </Table.Row>

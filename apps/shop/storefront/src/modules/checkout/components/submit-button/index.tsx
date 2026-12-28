@@ -1,8 +1,8 @@
 "use client"
 
-import { Button } from "@medusajs/ui"
 import React from "react"
 import { useFormStatus } from "react-dom"
+import CheckoutButton from "../checkout-button"
 
 export function SubmitButton({
   children,
@@ -18,15 +18,18 @@ export function SubmitButton({
   const { pending } = useFormStatus()
 
   return (
-    <Button
-      size="large"
+    <CheckoutButton
       className={className}
       type="submit"
       isLoading={pending}
-      variant={variant || "primary"}
+      variant={
+        variant === "secondary" || variant === "transparent"
+          ? "outline"
+          : "primary"
+      }
       data-testid={dataTestId}
     >
       {children}
-    </Button>
+    </CheckoutButton>
   )
 }

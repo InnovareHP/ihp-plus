@@ -2,7 +2,6 @@ import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
 import { isManual } from "@lib/constants"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@medusajs/ui"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
 import Review from "@modules/checkout/components/review"
@@ -25,16 +24,16 @@ export default async function CheckoutForm({
   if (!shippingMethods || !paymentMethods) {
     return (
       <div role="alert" className="flex flex-col gap-y-3 py-8">
-        <Heading level="h2" className="text-xl-regular text-ui-fg-base">
+        <h2 className="text-2xl font-semibold text-ink">
           Checkout didn't load
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle">
+        </h2>
+        <p className="text-base text-ink-muted">
           We couldn't load the {!shippingMethods ? "shipping" : "payment"}{" "}
           options. Your cart is saved. Refresh the page to try again.
-        </Text>
+        </p>
         <a
           href=""
-          className="txt-medium-plus text-ui-fg-interactive hover:text-ui-fg-interactive-hover underline w-fit"
+          className="w-fit rounded-base text-base font-semibold text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
         >
           Try again
         </a>
@@ -49,7 +48,7 @@ export default async function CheckoutForm({
   )
 
   return (
-    <div className="w-full grid grid-cols-1 gap-y-8">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-y-10">
       <Addresses cart={cart} customer={customer} />
 
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />

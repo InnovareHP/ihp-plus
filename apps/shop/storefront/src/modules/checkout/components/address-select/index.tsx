@@ -3,7 +3,7 @@ import { ChevronUpDown } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { Fragment, useMemo } from "react"
 
-import Radio from "@modules/common/components/radio"
+import RadioDot from "../radio-dot"
 import compareAddresses from "@lib/util/compare-addresses"
 import { HttpTypes } from "@medusajs/types"
 
@@ -37,20 +37,23 @@ const AddressSelect = ({
     <Listbox onChange={handleSelect} value={selectedAddress?.id ?? null}>
       <div className="relative">
         <Listbox.Button
-          className="relative w-full flex justify-between items-center px-4 py-[10px] text-left bg-white cursor-default focus:outline-none border rounded-rounded focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-gray-300 focus-visible:ring-offset-2 focus-visible:border-gray-300 text-base-regular"
+          className="relative flex h-11 w-full cursor-default items-center justify-between gap-x-2 rounded-base border border-ink bg-white px-4 text-left text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           data-testid="shipping-address-select"
         >
           {({ open }) => (
             <>
-              <span className="block truncate">
+              <span className="block min-w-0 truncate">
                 {selectedAddress
                   ? selectedAddress.address_1
                   : "Choose an address"}
               </span>
               <ChevronUpDown
-                className={clx("transition-rotate duration-200", {
-                  "transform rotate-180": open,
-                })}
+                className={clx(
+                  "shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+                  {
+                    "transform rotate-180": open,
+                  }
+                )}
               />
             </>
           )}
@@ -62,7 +65,7 @@ const AddressSelect = ({
           leaveTo="opacity-0"
         >
           <Listbox.Options
-            className="absolute z-20 w-full overflow-auto text-small-regular bg-white border border-top-0 max-h-60 focus:outline-none sm:text-sm"
+            className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-[10px] border border-[#d9d9d9] bg-white text-sm text-ink shadow-lg focus:outline-none"
             data-testid="shipping-address-options"
           >
             {addresses.map((address) => {
@@ -70,24 +73,24 @@ const AddressSelect = ({
                 <Listbox.Option
                   key={address.id}
                   value={address.id}
-                  className="cursor-default select-none relative pl-6 pr-10 hover:bg-gray-50 py-4"
+                  className="relative cursor-default select-none border-b border-[#d9d9d9] py-4 pl-5 pr-5 last:border-b-0 hover:bg-canvas data-[focus]:bg-brand-100/40"
                   data-testid="shipping-address-option"
                 >
                   <div className="flex gap-x-4 items-start">
-                    <Radio
+                    <RadioDot
                       checked={selectedAddress?.id === address.id}
                       data-testid="shipping-address-radio"
                     />
-                    <div className="flex flex-col">
-                      <span className="text-left text-base-semi">
+                    <div className="flex min-w-0 flex-col break-words">
+                      <span className="text-left text-base font-semibold">
                         {address.first_name} {address.last_name}
                       </span>
                       {address.company && (
-                        <span className="text-small-regular text-ui-fg-base">
+                        <span className="text-sm text-ink-muted">
                           {address.company}
                         </span>
                       )}
-                      <div className="flex flex-col text-left text-base-regular mt-2">
+                      <div className="mt-2 flex flex-col text-left text-sm text-ink">
                         <span>
                           {address.address_1}
                           {address.address_2 && (

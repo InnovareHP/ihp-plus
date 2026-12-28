@@ -1,5 +1,4 @@
 import { HttpTypes } from "@medusajs/types"
-import { Text } from "@medusajs/ui"
 
 type OrderDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -14,48 +13,43 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   }
 
   return (
-    <div>
-      <Text>
+    <div className="flex flex-col gap-y-2 rounded-[10px] bg-mint-100 p-5 text-base text-ink">
+      <p className="break-words">
         We have sent the order confirmation details to{" "}
-        <span
-          className="text-ui-fg-medium-plus font-semibold"
-          data-testid="order-email"
-        >
+        <span className="font-semibold" data-testid="order-email">
           {order.email}
         </span>
         .
-      </Text>
-      <Text className="mt-2">
+      </p>
+      <p>
         Order date:{" "}
-        <span data-testid="order-date">
+        <span className="font-medium" data-testid="order-date">
           {new Date(order.created_at).toDateString()}
         </span>
-      </Text>
-      <Text className="mt-2 text-ui-fg-interactive">
-        Order number: <span data-testid="order-id">{order.display_id}</span>
-      </Text>
+      </p>
+      <p>
+        Order number:{" "}
+        <span className="font-semibold" data-testid="order-id">
+          {order.display_id}
+        </span>
+      </p>
 
-      <div className="flex items-center text-compact-small gap-x-4 mt-4">
-        {showStatus && (
-          <>
-            <Text>
-              Order status:{" "}
-              <span className="text-ui-fg-subtle " data-testid="order-status">
-                {formatStatus(order.fulfillment_status)}
-              </span>
-            </Text>
-            <Text>
-              Payment status:{" "}
-              <span
-                className="text-ui-fg-subtle "
-                sata-testid="order-payment-status"
-              >
-                {formatStatus(order.payment_status)}
-              </span>
-            </Text>
-          </>
-        )}
-      </div>
+      {showStatus && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <p>
+            Order status:{" "}
+            <span className="text-ink-muted" data-testid="order-status">
+              {formatStatus(order.fulfillment_status)}
+            </span>
+          </p>
+          <p>
+            Payment status:{" "}
+            <span className="text-ink-muted" data-testid="order-payment-status">
+              {formatStatus(order.payment_status)}
+            </span>
+          </p>
+        </div>
+      )}
     </div>
   )
 }

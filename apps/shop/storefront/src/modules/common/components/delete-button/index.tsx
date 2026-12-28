@@ -36,9 +36,13 @@ const DeleteButton = ({
   }
 
   return (
-    <div className={clx("text-small-regular", className)}>
+    <div className={clx("text-sm", className)}>
       <button
-        className="flex gap-x-1 text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer"
+        type="button"
+        className={clx(
+          "flex min-h-[44px] cursor-pointer items-center gap-x-1 rounded-base text-ink-muted transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none",
+          children ? "justify-start" : "min-w-[44px] justify-center"
+        )}
         onClick={() => handleDelete(id)}
         aria-label={children ? undefined : "Remove item"}
         aria-busy={isDeleting}

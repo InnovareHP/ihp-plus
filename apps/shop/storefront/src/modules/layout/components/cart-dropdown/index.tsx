@@ -8,12 +8,12 @@ import {
 } from "@headlessui/react"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemDesign from "@modules/common/components/line-item-design"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import ShopButton from "@modules/common/components/shop-button"
 import CartLabel from "@modules/layout/components/cart-label"
 import Thumbnail from "@modules/products/components/thumbnail"
 import { usePathname } from "next/navigation"
@@ -103,15 +103,17 @@ const CartDropdown = ({
         >
           <PopoverPanel
             static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-white border-x border-b border-gray-200 w-[420px] text-ui-fg-base"
+            className="absolute right-0 top-[calc(100%+1px)] hidden w-[420px] rounded-b-[10px] border-2 border-t-0 border-brand-600 bg-white text-ink shadow-lg small:block"
             data-testid="nav-cart-dropdown"
           >
-            <div className="p-4 flex items-center justify-center">
-              <h3 className="text-large-semi">Cart</h3>
+            <div className="px-5 pb-3 pt-5">
+              <h3 className="text-xl font-semibold leading-[23px]">
+                Your cart
+              </h3>
             </div>
             {cartState && cartState.items?.length ? (
               <>
-                <div className="overflow-y-scroll max-h-[402px] px-4 grid grid-cols-1 gap-y-8 no-scrollbar p-px">
+                <div className="no-scrollbar grid max-h-[402px] grid-cols-1 gap-y-5 overflow-y-scroll px-5 py-2">
                   {[...cartState.items]
                     .sort((a, b) => {
                       return (a.created_at ?? "") > (b.created_at ?? "")
@@ -120,7 +122,7 @@ const CartDropdown = ({
                     })
                     .map((item) => (
                       <div
-                        className="grid grid-cols-[122px_1fr] gap-x-4"
+                        className="grid grid-cols-[96px_1fr] gap-x-4"
                         key={item.id}
                         data-testid="cart-item"
                       >
@@ -130,7 +132,7 @@ const CartDropdown = ({
                               ? `/products/${item.product_handle}`
                               : "/cart"
                           }
-                          className="w-24"
+                          className="w-24 overflow-hidden rounded-[10px]"
                         >
                           <Thumbnail
                             thumbnail={item.thumbnail}
@@ -142,7 +144,7 @@ const CartDropdown = ({
                           <div className="flex flex-col flex-1">
                             <div className="flex items-start justify-between">
                               <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
-                                <h3 className="text-base-regular overflow-hidden text-ellipsis">
+                                <h3 className="overflow-hidden text-ellipsis text-base font-semibold">
                                   <LocalizedClientLink
                                     href={
                                       item.product_handle
@@ -163,10 +165,12 @@ const CartDropdown = ({
                                 )}
                                 <LineItemDesign metadata={item.metadata} />
                                 <span
+                                  className="text-sm text-ink-muted"
                                   data-testid="cart-item-quantity"
                                   data-value={item.quantity}
                                 >
-                                  Quantity: {item.quantity}
+                                  Quantity:{" "}
+                                  {item.quantity.toLocaleString("en-US")}
                                 </span>
                               </div>
                               <div className="flex justify-end">
@@ -180,7 +184,6 @@ const CartDropdown = ({
                           </div>
                           <DeleteButton
                             id={item.id}
-                            className="mt-1"
                             data-testid="cart-item-remove-button"
                           >
                             Remove
@@ -189,14 +192,16 @@ const CartDropdown = ({
                       </div>
                     ))}
                 </div>
-                <div className="p-4 flex flex-col gap-y-4 text-small-regular">
+                <div className="mt-3 flex flex-col gap-y-4 border-t-2 border-[#d9d9d9] px-5 pb-5 pt-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-ui-fg-base font-semibold">
+                    <span className="text-sm font-semibold">
                       Subtotal{" "}
-                      <span className="font-normal">(excl. taxes)</span>
+                      <span className="font-normal text-ink-muted">
+                        (excl. taxes)
+                      </span>
                     </span>
                     <span
-                      className="text-large-semi"
+                      className="font-display text-[28px] font-semibold leading-none"
                       data-testid="cart-subtotal"
                       data-value={subtotal}
                     >
@@ -206,33 +211,19 @@ const CartDropdown = ({
                       })}
                     </span>
                   </div>
-                  <LocalizedClientLink href="/cart" passHref>
-                    <Button
-                      className="w-full"
-                      size="large"
-                      data-testid="go-to-cart-button"
-                    >
-                      Go to cart
-                    </Button>
-                  </LocalizedClientLink>
+                  <ShopButton
+                    href="/cart"
+                    className="w-full"
+                    data-testid="go-to-cart-button"
+                  >
+                    Go to cart
+                  </ShopButton>
                 </div>
               </>
             ) : (
-              <div>
-                <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-gray-900 text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
-                    <span>0</span>
-                  </div>
-                  <span>Your shopping bag is empty.</span>
-                  <div>
-                    <LocalizedClientLink href="/store">
-                      <>
-                        <span className="sr-only">Go to all products page</span>
-                        <Button onClick={close}>Explore products</Button>
-                      </>
-                    </LocalizedClientLink>
-                  </div>
-                </div>
+              <div className="flex flex-col items-center justify-center gap-y-4 px-5 pb-10 pt-6 text-center">
+                <p className="text-sm text-ink-muted">Your cart is empty.</p>
+                <ShopButton href="/store">Shop products</ShopButton>
               </div>
             )}
           </PopoverPanel>

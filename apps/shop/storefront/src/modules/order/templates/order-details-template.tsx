@@ -23,28 +23,38 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
 }) => {
   return (
-    <div className="flex flex-col justify-center gap-y-4">
-      <div className="flex gap-2 justify-between items-center">
-        <h1 className="text-2xl-semi">Order details</h1>
+    <div className="flex flex-col justify-center gap-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold text-ink">Order details</h1>
         <LocalizedClientLink
           href="/account/orders"
-          className="flex gap-2 items-center text-ui-fg-subtle hover:text-ui-fg-base"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-brand-600 underline-offset-4 hover:text-brand-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
           data-testid="back-to-overview-button"
         >
-          <XMark /> Back to overview
+          <XMark aria-hidden /> Back to overview
         </LocalizedClientLink>
       </div>
       <div
-        className="flex flex-col gap-4 h-full bg-white w-full"
+        className="flex h-full w-full min-w-0 flex-col gap-8 bg-white"
         data-testid="order-details-container"
       >
         <OrderDetails order={order} />
         <OrderProgress order={order} />
-        <Items order={order} />
+        <section aria-labelledby="order-items-heading">
+          <h2
+            id="order-items-heading"
+            className="mb-4 text-xl font-semibold leading-[23px] text-ink"
+          >
+            Items
+          </h2>
+          <Items order={order} />
+        </section>
         <ShippingDetails order={order} />
         <OrderSummary order={order} />
-        <OrderDocuments order={order} />
-        <ReorderButton orderId={order.id} />
+        <div className="flex flex-col gap-y-6">
+          <OrderDocuments order={order} />
+          <ReorderButton orderId={order.id} />
+        </div>
         <OrderClaims key={order.id} order={order} />
         <WriteReview order={order} />
         <Help />

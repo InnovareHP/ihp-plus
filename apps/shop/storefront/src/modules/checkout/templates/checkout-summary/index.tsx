@@ -1,28 +1,24 @@
-import { Heading } from "@medusajs/ui"
-
 import ItemsPreviewTemplate from "@modules/cart/templates/preview"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import CartTotals from "@modules/common/components/cart-totals"
-import Divider from "@modules/common/components/divider"
 
 const CheckoutSummary = ({ cart }: { cart: any }) => {
   return (
-    <div className="sticky top-0 flex flex-col-reverse small:flex-col gap-y-8 py-8 small:py-0 ">
-      <div className="w-full bg-white flex flex-col">
-        <Divider className="my-6 small:hidden" />
-        <Heading
-          level="h2"
-          className="flex flex-row text-3xl-regular items-baseline"
+    <div className="relative min-w-0">
+      <section
+        aria-labelledby="checkout-summary-heading"
+        className="sticky top-12 flex flex-col gap-y-5 rounded-[10px] border-2 border-brand-600 bg-white p-5 small:px-[27px] small:py-7"
+      >
+        <h2
+          id="checkout-summary-heading"
+          className="text-xl font-semibold leading-[23px] text-ink"
         >
-          In your Cart
-        </Heading>
-        <Divider className="my-6" />
-        <CartTotals totals={cart} />
+          Order summary
+        </h2>
         <ItemsPreviewTemplate cart={cart} />
-        <div className="my-6">
-          <DiscountCode cart={cart} />
-        </div>
-      </div>
+        <CartTotals totals={cart} />
+        <DiscountCode cart={cart} />
+      </section>
     </div>
   )
 }

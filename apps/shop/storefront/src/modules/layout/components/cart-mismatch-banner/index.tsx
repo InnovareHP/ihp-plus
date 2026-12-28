@@ -3,7 +3,6 @@
 import { transferCart } from "@lib/data/customer"
 import { ExclamationCircleSolid } from "@medusajs/icons"
 import { StoreCart, StoreCustomer } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
 import { useState } from "react"
 
 function CartMismatchBanner(props: {
@@ -31,24 +30,23 @@ function CartMismatchBanner(props: {
   }
 
   return (
-    <div className="flex items-center justify-center small:p-4 p-2 text-center bg-orange-300 small:gap-2 gap-1 text-sm mt-2 text-orange-800">
-      <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">
-        <span className="flex items-center gap-1">
-          <ExclamationCircleSolid className="inline" />
+    <div className="bg-brand-100 text-ink">
+      <div className="shop-container flex flex-col items-center justify-center gap-x-4 gap-y-2 py-3 text-center text-sm small:flex-row">
+        <span className="flex items-center gap-2">
+          <ExclamationCircleSolid
+            className="shrink-0 text-brand-600"
+            aria-hidden="true"
+          />
           Something went wrong when we tried to transfer your cart
         </span>
-
-        <span>·</span>
-
-        <Button
-          variant="transparent"
-          className="hover:bg-transparent active:bg-transparent focus:bg-transparent disabled:text-orange-500 text-orange-950 p-0 bg-transparent"
-          size="base"
+        <button
+          type="button"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-base border border-ink px-[22px] text-sm font-semibold uppercase text-ink transition-colors hover:bg-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#d9d9d9] disabled:bg-[#d9d9d9] disabled:text-ink-muted motion-reduce:transition-none"
           disabled={isPending}
           onClick={handleSubmit}
         >
           {actionText}
-        </Button>
+        </button>
       </div>
     </div>
   )

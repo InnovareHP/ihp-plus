@@ -44,7 +44,7 @@ const PaymentWrapper: React.FC<PaymentWrapperProps> = ({ cart, children }) => {
     )
   }
 
-  return <div>{children}</div>
+  return <div className="min-w-0">{children}</div>
 }
 
 export default PaymentWrapper

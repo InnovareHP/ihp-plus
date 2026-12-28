@@ -3,9 +3,9 @@
 import { isManual, isStripeLike } from "@lib/constants"
 import { placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@medusajs/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import React, { useState } from "react"
+import CheckoutButton from "../checkout-button"
 import ErrorMessage from "../error-message"
 
 /** Places the order and returns why it failed, or null; a success navigates away instead. */
@@ -49,7 +49,11 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return (
+        <CheckoutButton disabled className="w-full small:w-auto">
+          Select a payment method
+        </CheckoutButton>
+      )
   }
 }
 
@@ -138,15 +142,15 @@ const StripePaymentButton = ({
 
   return (
     <>
-      <Button
+      <CheckoutButton
         disabled={disabled || notReady}
         onClick={handlePayment}
-        size="large"
         isLoading={submitting}
+        className="w-full small:w-auto"
         data-testid={dataTestId}
       >
         Place order
-      </Button>
+      </CheckoutButton>
       <ErrorMessage
         error={errorMessage}
         data-testid="stripe-payment-error-message"
@@ -172,15 +176,15 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
 
   return (
     <>
-      <Button
+      <CheckoutButton
         disabled={notReady}
         isLoading={submitting}
         onClick={handlePayment}
-        size="large"
+        className="w-full small:w-auto"
         data-testid="submit-order-button"
       >
         Place order
-      </Button>
+      </CheckoutButton>
       <ErrorMessage
         error={errorMessage}
         data-testid="manual-payment-error-message"

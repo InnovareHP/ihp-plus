@@ -1,6 +1,5 @@
 import ForgotPasswordForm from "@modules/account/components/forgot-password"
 import ResetPasswordForm from "@modules/account/components/reset-password"
-import { Heading, Text } from "@medusajs/ui"
 import { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -19,31 +18,33 @@ export default async function ResetPasswordPage(props: Props) {
   const fromEmail = !!token && !!email
 
   return (
-    <div className="content-container max-w-md w-full py-16 flex flex-col gap-y-6">
-      <div className="flex flex-col gap-y-2">
-        <Heading level="h1" className="text-3xl-regular text-ui-fg-base">
-          {fromEmail ? "Choose a new password" : "Forgot your password?"}
-        </Heading>
-        {fromEmail ? null : (
-          <Text className="txt-medium text-ui-fg-subtle">
-            Enter the email you signed up with and we&apos;ll send you a link to
-            choose a new password.
-          </Text>
+    <div className="content-container flex justify-center py-12 small:py-16">
+      <div className="flex w-full max-w-[420px] flex-col gap-y-6 rounded-[10px] border border-[#d9d9d9] bg-white p-5 xsmall:p-8">
+        <div className="flex flex-col gap-y-2 text-center">
+          <h1 className="shop-display text-[40px] text-ink small:text-[48px]">
+            {fromEmail ? "Choose a new password" : "Forgot your password?"}
+          </h1>
+          {fromEmail ? null : (
+            <p className="text-base text-ink-muted">
+              Enter the email you signed up with and we&apos;ll send you a link
+              to choose a new password.
+            </p>
+          )}
+        </div>
+        {fromEmail ? (
+          <>
+            <ResetPasswordForm token={token} email={email} />
+            <div className="flex flex-col gap-y-4 border-t-2 border-[#d9d9d9] pt-6">
+              <p className="text-sm text-ink-muted">
+                Link not working? Ask for a new one.
+              </p>
+              <ForgotPasswordForm />
+            </div>
+          </>
+        ) : (
+          <ForgotPasswordForm />
         )}
       </div>
-      {fromEmail ? (
-        <>
-          <ResetPasswordForm token={token} email={email} />
-          <div className="border-t border-ui-border-base pt-6 flex flex-col gap-y-4">
-            <Text className="txt-small text-ui-fg-subtle">
-              Link not working? Ask for a new one.
-            </Text>
-            <ForgotPasswordForm />
-          </div>
-        </>
-      ) : (
-        <ForgotPasswordForm />
-      )}
     </div>
   )
 }

@@ -11,7 +11,7 @@ type ModalProps = {
   size?: "small" | "medium" | "large"
   search?: boolean
   children: React.ReactNode
-  'data-testid'?: string
+  "data-testid"?: string
 }
 
 const Modal = ({
@@ -20,7 +20,7 @@ const Modal = ({
   size = "medium",
   search = false,
   children,
-  'data-testid': dataTestId
+  "data-testid": dataTestId,
 }: ModalProps) => {
   return (
     <Transition appear show={isOpen} as={Fragment}>
@@ -34,7 +34,7 @@ const Modal = ({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-opacity-75 backdrop-blur-md  h-screen" />
+          <div className="fixed inset-0 h-screen bg-ink/40 backdrop-blur-sm" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-hidden">
@@ -59,13 +59,14 @@ const Modal = ({
               <Dialog.Panel
                 data-testid={dataTestId}
                 className={clx(
-                  "flex flex-col justify-start w-full transform p-5 text-left align-middle transition-all max-h-[75vh] h-fit",
+                  "flex h-fit max-h-[75vh] w-full transform flex-col justify-start p-5 text-left align-middle text-ink transition-all small:p-7",
                   {
                     "max-w-md": size === "small",
                     "max-w-xl": size === "medium",
                     "max-w-3xl": size === "large",
                     "bg-transparent shadow-none": search,
-                    "bg-white shadow-xl border rounded-rounded": !search,
+                    "rounded-[10px] border border-[#d9d9d9] bg-white shadow-xl":
+                      !search,
                   }
                 )}
               >
@@ -83,20 +84,29 @@ const Title: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { close } = useModal()
 
   return (
-    <Dialog.Title className="flex items-center justify-between">
-      <div className="text-large-semi">{children}</div>
-      <div>
-        <button onClick={close} data-testid="close-modal-button">
-          <X size={20} />
+    // The close button sits beside the title so "Close" stays out of the heading's name.
+    <div className="flex items-center justify-between gap-x-4">
+      <Dialog.Title className="min-w-0 break-words text-xl font-semibold leading-[23px] text-ink">
+        {children}
+      </Dialog.Title>
+      <div className="-mr-2 shrink-0">
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="flex h-11 w-11 items-center justify-center rounded-base text-ink transition-colors hover:bg-grey-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none"
+          data-testid="close-modal-button"
+        >
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
-    </Dialog.Title>
+    </div>
   )
 }
 
 const Description: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <Dialog.Description className="flex text-small-regular text-ui-fg-base items-center justify-center pt-2 pb-4 h-full">
+    <Dialog.Description className="flex h-full items-center justify-center pb-4 pt-2 text-sm text-ink-muted">
       {children}
     </Dialog.Description>
   )

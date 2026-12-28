@@ -1,10 +1,12 @@
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useActionState } from "react"
+
+import AccountSubmitButton from "../account-button/submit-button"
+import { accountTextLink } from "../account-button/styles"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -15,15 +17,17 @@ const Login = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center"
+      className="flex w-full max-w-[420px] flex-col rounded-[10px] border border-[#d9d9d9] bg-white p-5 xsmall:p-8"
       data-testid="login-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
+      <h1 className="shop-display text-center text-[40px] text-ink small:text-[48px]">
+        Welcome back
+      </h1>
+      <p className="mb-8 mt-2 text-center text-base text-ink-muted">
         Sign in to access an enhanced shopping experience.
       </p>
       <form className="w-full" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+        <div className="flex w-full flex-col gap-y-3">
           <Input
             label="Email"
             name="email"
@@ -44,27 +48,31 @@ const Login = ({ setCurrentView }: Props) => {
         </div>
         <LocalizedClientLink
           href="/reset-password"
-          className="mt-2 inline-block text-small-regular underline text-ui-fg-interactive"
+          className={`mt-1 inline-flex min-h-[44px] items-center text-sm font-medium ${accountTextLink}`}
           data-testid="forgot-password-link"
         >
           Forgot your password?
         </LocalizedClientLink>
         <ErrorMessage error={message} data-testid="login-error-message" />
-        <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
+        <AccountSubmitButton
+          data-testid="sign-in-button"
+          className="mt-6 w-full"
+        >
           Sign in
-        </SubmitButton>
+        </AccountSubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <p className="mt-6 text-center text-sm text-ink">
         Not a member?{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline"
+          className={`font-semibold ${accountTextLink}`}
           data-testid="register-button"
         >
           Join us
         </button>
         .
-      </span>
+      </p>
     </div>
   )
 }

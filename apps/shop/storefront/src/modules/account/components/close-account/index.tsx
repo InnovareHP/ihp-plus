@@ -2,9 +2,11 @@
 
 import { useActionState, useState } from "react"
 import { useParams } from "next/navigation"
-import { Button } from "@medusajs/ui"
 import { closeAccount, type CloseAccountState } from "@lib/data/customer"
 import Input from "@modules/common/components/input"
+
+import AccountSubmitButton from "../account-button/submit-button"
+import { accountDangerTextButton } from "../account-button/styles"
 
 const INITIAL: CloseAccountState = { error: null }
 
@@ -16,26 +18,31 @@ const CloseAccount = () => {
   return (
     <section
       aria-labelledby="close-account-heading"
-      className="text-small-regular"
+      className="text-sm"
       data-testid="close-account"
     >
-      <div className="flex items-end justify-between gap-x-4">
-        <div className="flex flex-col">
-          <h2 id="close-account-heading" className="uppercase text-ui-fg-base">
+      <div className="flex items-start justify-between gap-x-4">
+        <div className="flex min-w-0 flex-col gap-y-1">
+          <h2
+            id="close-account-heading"
+            className="text-sm font-medium text-ink-muted"
+          >
             Close account
           </h2>
-          <span>Your past orders and invoices stay on our records.</span>
+          <p className="text-base text-ink">
+            Your past orders and invoices stay on our records.
+          </p>
         </div>
-        <Button
-          variant="secondary"
-          className="min-h-[25px] py-1 shrink-0"
+        <button
+          type="button"
+          className={`shrink-0 px-2 ${accountDangerTextButton}`}
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="close-account-form"
           data-testid="close-account-toggle"
         >
           {open ? "Cancel" : "Close account"}
-        </Button>
+        </button>
       </div>
 
       {open && (
@@ -44,9 +51,9 @@ const CloseAccount = () => {
           action={formAction}
           // A second click while the first is in flight would hit an account that is already gone.
           onSubmit={(event) => isPending && event.preventDefault()}
-          className="mt-4 flex flex-col gap-y-4 rounded-rounded border border-rose-200 bg-rose-50 p-4"
+          className="mt-4 flex flex-col gap-y-4 rounded-[10px] border border-rose-200 bg-rose-50 p-5"
         >
-          <p className="text-ui-fg-base">
+          <p className="text-sm text-ink">
             This closes your account for good. Your sign-in, saved addresses and
             profile are deleted, and you can&apos;t undo it. We keep your past
             orders and invoices for our records. You can open a new account with
@@ -66,22 +73,21 @@ const CloseAccount = () => {
             <p
               id="close-account-error"
               role="alert"
-              className="text-rose-700"
+              className="text-sm font-medium text-rose-700"
               data-testid="close-account-error"
             >
               {state.error}
             </p>
           )}
           <div className="flex justify-end">
-            <Button
-              type="submit"
+            <AccountSubmitButton
               variant="danger"
               isLoading={isPending}
               className="w-full small:w-auto"
               data-testid="close-account-submit"
             >
               Close my account
-            </Button>
+            </AccountSubmitButton>
           </div>
         </form>
       )}

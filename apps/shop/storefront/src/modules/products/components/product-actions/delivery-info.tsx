@@ -17,7 +17,7 @@ export default function DeliveryInfo({
   }
   const { standard, rush } = shipping
   return (
-    <div className="flex flex-col gap-y-1 rounded-rounded bg-ui-bg-subtle p-3 text-small-regular">
+    <div className="flex flex-col gap-y-1 rounded-[10px] bg-canvas p-4 text-sm text-ink">
       <p>
         <span className="font-semibold">Standard:</span>{" "}
         {deliveryDays(standard, "standard")} after you approve your proof

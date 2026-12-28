@@ -1,6 +1,6 @@
 "use client"
 
-import { Badge, Heading, Input, Label, Text } from "@medusajs/ui"
+import { Badge, Input, Text } from "@medusajs/ui"
 import React from "react"
 
 import { applyPromotions } from "@lib/data/cart"
@@ -57,26 +57,31 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
 
   return (
     <div className="w-full bg-white flex flex-col">
-      <div className="txt-medium">
-        <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
-          <Label className="flex gap-x-1 my-2 items-center">
+      <div className="text-sm">
+        <form action={(a) => addPromotionCode(a)} className="w-full">
+          <div className="flex items-center gap-x-1">
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              aria-expanded={isOpen}
+              aria-controls="promotion-fields"
+              className="min-h-[44px] rounded-base text-sm font-medium text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
               data-testid="add-discount-button"
             >
-              Add Promotion Code(s)
+              Have a promo code?
             </button>
 
             {/* <Tooltip content="You can add multiple promotion codes">
               <InformationCircleSolid color="var(--fg-muted)" />
             </Tooltip> */}
-          </Label>
+          </div>
 
           {isOpen && (
             <>
-              <div className="flex w-full gap-x-2">
+              <label htmlFor="promotion-input" className="sr-only">
+                Promo code
+              </label>
+              <div id="promotion-fields" className="flex w-full gap-x-2">
                 <Input
                   className="size-full"
                   id="promotion-input"
@@ -102,11 +107,11 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
         </form>
 
         {promotions.length > 0 && (
-          <div className="w-full flex items-center">
+          <div className="mt-3 w-full flex items-center">
             <div className="flex flex-col w-full">
-              <Heading className="txt-medium mb-2">
+              <h3 className="mb-2 text-sm font-semibold text-ink">
                 Promotion(s) applied:
-              </Heading>
+              </h3>
 
               {promotions.map((promotion) => {
                 return (
@@ -115,7 +120,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                     className="flex items-center justify-between w-full max-w-full mb-2"
                     data-testid="discount-row"
                   >
-                    <Text className="flex gap-x-1 items-baseline txt-small-plus w-4/5 pr-1">
+                    <Text className="flex gap-x-1 items-baseline text-sm text-ink w-4/5 pr-1">
                       <span className="truncate" data-testid="discount-code">
                         <Badge
                           color={promotion.is_automatic ? "green" : "grey"}
