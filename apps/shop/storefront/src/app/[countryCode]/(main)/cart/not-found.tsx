@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 
-import InteractiveLink from "@modules/common/components/interactive-link"
+import ShopButton from "@modules/common/components/shop-button"
 
 export const metadata: Metadata = {
   title: "404",
@@ -9,13 +9,17 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Page not found</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        The cart you tried to access does not exist. Clear your cookies and try
-        again.
+    <div className="shop-container flex flex-col items-start gap-y-4 py-24 small:py-32">
+      <h1 className="shop-display text-[48px] text-ink small:text-[64px]">
+        Page not found
+      </h1>
+      <p className="max-w-[32rem] text-base text-ink-muted">
+        The page you tried to open doesn&apos;t exist. It may have moved, or the
+        link may be mistyped.
       </p>
-      <InteractiveLink href="/">Go to frontpage</InteractiveLink>
+      <ShopButton href="/" className="mt-4">
+        Back to the shop
+      </ShopButton>
     </div>
   )
 }

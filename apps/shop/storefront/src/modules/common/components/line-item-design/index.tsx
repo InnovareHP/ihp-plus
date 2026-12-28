@@ -16,7 +16,7 @@ const LineItemDesign = ({ metadata }: LineItemDesignProps) => {
   ].join(", ")
 
   return (
-    <Text className="inline-block txt-medium text-ui-fg-subtle w-full overflow-hidden text-ellipsis">
+    <Text className="inline-block w-full overflow-hidden text-ellipsis text-sm text-ink-muted">
       {design.kind === "request"
         ? `Design: made by our team${names ? ` (using ${names})` : ""}`
         : `Design: ${names}`}

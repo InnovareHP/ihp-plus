@@ -1,8 +1,12 @@
 const SkeletonCardDetails = () => {
   return (
-    <div className="flex flex-col gap-1 my-4 transition-all duration-150 ease-in-out">
-      <div className="h-4 bg-ui-bg-component-pressed rounded-md w-1/4 animate-pulse mb-1"></div>
-      <div className="pt-3 pb-1 block w-full h-11 px-4 mt-0 bg-ui-bg-field border rounded-md appearance-none border-ui-border-base animate-pulse" />
+    <div
+      className="my-4 flex flex-col gap-2 motion-safe:animate-pulse"
+      aria-busy="true"
+    >
+      <span className="sr-only">Loading the card form</span>
+      <div className="h-4 w-1/4 rounded-base bg-gray-100" />
+      <div className="h-11 w-full rounded-base border border-[#d9d9d9] bg-white" />
     </div>
   )
 }

@@ -12,7 +12,8 @@ export const phoneInputProps = {
   inputMode: "tel",
   autoComplete: "tel",
   maxLength: PHONE_MAX_LENGTH,
-  pattern: "[+]?[0-9 ().-]{10,20}",
+  // Browsers compile pattern with the v flag, which rejects unescaped brackets and hyphens in a class.
+  pattern: "\\+?[0-9 \\(\\)\\-.]{10,20}",
   title: PHONE_HINT,
 } as const
 

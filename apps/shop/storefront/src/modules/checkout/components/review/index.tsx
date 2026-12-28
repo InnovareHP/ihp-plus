@@ -1,15 +1,14 @@
 "use client"
 
-import { Heading, Text, clx } from "@medusajs/ui"
-
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import PaymentButton from "../payment-button"
+import StepHeading from "../step-heading"
 import { useSearchParams } from "next/navigation"
 
 const PolicyLink = ({ slug, children }: { slug: string; children: string }) => (
   <LocalizedClientLink
     href={`/policies/${slug}`}
-    className="underline"
+    className="rounded-base text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     target="_blank"
     rel="noopener noreferrer"
   >
@@ -32,35 +31,25 @@ const Review = ({ cart }: { cart: any }) => {
 
   return (
     <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
-          className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none": !isOpen,
-            }
-          )}
-        >
-          Review
-        </Heading>
-      </div>
+      <StepHeading title="Review" muted={!isOpen} />
       {isOpen && previousStepsCompleted && (
         <>
-          <div className="mb-6 space-y-2">
-            <Text className="txt-medium-plus text-ui-fg-base">
+          <div className="mb-6 flex flex-col gap-y-3">
+            <p className="rounded-[10px] bg-mint-100 p-5 text-sm font-medium text-ink">
               Inspect your delivery before opening. For a refund on a visible
               issue, keep the affected package sealed and photograph the issue
               and label. You can still report defects found after opening.
-            </Text>
-            <Text className="txt-medium text-ui-fg-subtle">
+            </p>
+            <p className="text-sm text-ink-muted">
               By placing your order, you agree to our{" "}
               <PolicyLink slug="ordering">Ordering policy</PolicyLink>,{" "}
               <PolicyLink slug="terms">Terms of sale</PolicyLink> and{" "}
-              <PolicyLink slug="returns">Refunds and reprints policy</PolicyLink>.
-              You also acknowledge our{" "}
+              <PolicyLink slug="returns">
+                Refunds and reprints policy
+              </PolicyLink>
+              . You also acknowledge our{" "}
               <PolicyLink slug="privacy">Privacy policy</PolicyLink>.
-            </Text>
+            </p>
           </div>
           <PaymentButton cart={cart} data-testid="submit-order-button" />
         </>

@@ -1,23 +1,18 @@
-import { Heading, Text } from "@medusajs/ui"
-
-import InteractiveLink from "@modules/common/components/interactive-link"
+import ShopButton from "@modules/common/components/shop-button"
 
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-      >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
-      </div>
+    <div
+      className="flex flex-col items-start py-24 small:py-32"
+      data-testid="empty-cart-message"
+    >
+      <h1 className="shop-display text-[48px] text-ink small:text-[64px]">
+        Your cart
+      </h1>
+      <p className="mb-8 mt-4 max-w-[32rem] text-base text-ink-muted">
+        Your cart is empty. Pick a product to start your print order.
+      </p>
+      <ShopButton href="/store">Shop products</ShopButton>
     </div>
   )
 }

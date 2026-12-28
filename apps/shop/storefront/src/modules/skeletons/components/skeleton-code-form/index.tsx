@@ -1,11 +1,8 @@
+// The promotion code starts collapsed to a single 44px link.
 const SkeletonCodeForm = () => {
   return (
-    <div className="w-full flex flex-col">
-      <div className="bg-gray-100 h-7 w-24 mb-4"></div>
-      <div className="grid grid-cols-[1fr_80px] gap-x-2">
-        <div className="bg-gray-100 h-12"></div>
-        <div className="bg-gray-100 h-12"></div>
-      </div>
+    <div className="flex min-h-[44px] w-full items-center">
+      <div className="h-4 w-40 rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
     </div>
   )
 }

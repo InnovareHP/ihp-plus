@@ -4,7 +4,6 @@ import { requestQuote, type QuoteState } from "@lib/data/quotes"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
-import { Heading, Text } from "@medusajs/ui"
 import { useActionState } from "react"
 import { phoneInputProps } from "@lib/util/phone"
 
@@ -21,14 +20,17 @@ export default function QuoteForm({
 
   if (state.sent) {
     return (
-      <div role="status" className="flex flex-col gap-y-2">
-        <Heading level="h2" className="text-xl-semi">
+      <div
+        role="status"
+        className="flex flex-col gap-y-2 rounded-[10px] bg-mint-100 p-5"
+      >
+        <h2 className="text-xl font-semibold leading-[23px] text-ink">
           Request sent
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle">
+        </h2>
+        <p className="text-base text-ink">
           Thanks. We emailed you a copy and will reply within one business day
           with pricing and timing.
-        </Text>
+        </p>
       </div>
     )
   }
@@ -53,10 +55,13 @@ export default function QuoteForm({
         defaultValue={quantity}
       />
       <div className="flex flex-col gap-y-1">
-        <label htmlFor="quote-details" className="txt-medium">
+        <label htmlFor="quote-details" className="text-sm font-medium text-ink">
           What do you need?
+          <span aria-hidden="true" className="text-rose-700">
+            *
+          </span>
         </label>
-        <p id="quote-details-help" className="txt-small text-ui-fg-subtle">
+        <p id="quote-details-help" className="text-sm text-ink-muted">
           Size, paper or material, colors, delivery date, and anything else we
           should price.
         </p>
@@ -68,7 +73,7 @@ export default function QuoteForm({
           minLength={10}
           maxLength={4000}
           aria-describedby="quote-details-help"
-          className="rounded-rounded border border-ui-border-base p-3 txt-medium bg-ui-bg-field"
+          className="rounded-base border border-ink bg-white p-4 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-[invalid=true]:border-rose-600"
         />
       </div>
       <ErrorMessage error={state.error} data-testid="quote-error" />

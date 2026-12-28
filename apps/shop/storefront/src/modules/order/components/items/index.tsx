@@ -2,7 +2,6 @@ import repeat from "@lib/util/repeat"
 import { HttpTypes } from "@medusajs/types"
 import { Table } from "@medusajs/ui"
 
-import Divider from "@modules/common/components/divider"
 import Item from "@modules/order/components/item"
 import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
 
@@ -14,9 +13,9 @@ const Items = ({ order }: ItemsProps) => {
   const items = order.items
 
   return (
-    <div className="flex flex-col">
-      <Divider className="!mb-0" />
-      <Table>
+    // The scroll box catches a long unbroken name on a 320px screen.
+    <div className="overflow-x-auto border-t-2 border-[#d9d9d9]">
+      <Table className="border-collapse">
         <Table.Body data-testid="products-table">
           {items?.length
             ? items

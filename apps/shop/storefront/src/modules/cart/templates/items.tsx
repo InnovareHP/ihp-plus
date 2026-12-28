@@ -1,6 +1,6 @@
 import repeat from "@lib/util/repeat"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Table } from "@medusajs/ui"
+import { Table } from "@medusajs/ui"
 
 import Item from "@modules/cart/components/item"
 import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
@@ -12,15 +12,18 @@ type ItemsTemplateProps = {
 const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
   const items = cart?.items
   return (
-    <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-[2.75rem]">Cart</Heading>
-      </div>
-      <Table>
-        <Table.Header className="border-t-0">
-          <Table.Row className="text-ui-fg-subtle txt-medium-plus">
-            <Table.HeaderCell className="!pl-0">Item</Table.HeaderCell>
-            <Table.HeaderCell></Table.HeaderCell>
+    // Phones drop the thumbnail column; the scroll box catches anything still too wide.
+    <div className="overflow-x-auto">
+      <h2 className="sr-only">Items</h2>
+      <Table className="border-collapse">
+        <Table.Header className="border-t-0 border-b-2 border-ink">
+          <Table.Row className="!bg-transparent text-xs font-semibold uppercase tracking-wide text-ink">
+            <Table.HeaderCell className="hidden !pl-0 xsmall:table-cell">
+              Item
+            </Table.HeaderCell>
+            <Table.HeaderCell>
+              <span className="xsmall:hidden">Item</span>
+            </Table.HeaderCell>
             <Table.HeaderCell>Quantity</Table.HeaderCell>
             <Table.HeaderCell className="hidden small:table-cell">
               Price

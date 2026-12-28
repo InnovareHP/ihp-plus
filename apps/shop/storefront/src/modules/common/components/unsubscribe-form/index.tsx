@@ -3,7 +3,6 @@
 import { optOut, type OptOutState } from "@lib/data/email-opt-out"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import { Text } from "@medusajs/ui"
 import { useActionState } from "react"
 
 const INITIAL: OptOutState = { error: null, done: false }
@@ -14,14 +13,14 @@ export default function UnsubscribeForm({ token }: { token: string }) {
 
   if (state.done) {
     return (
-      <Text
+      <p
         role="status"
-        className="txt-medium text-ui-fg-base"
+        className="rounded-[10px] bg-mint-100 p-5 text-base text-ink"
         data-testid="unsubscribe-done"
       >
         You're unsubscribed. We won't send you cart reminders again. Order
         updates, like proofs and shipping, still arrive as usual.
-      </Text>
+      </p>
     )
   }
 

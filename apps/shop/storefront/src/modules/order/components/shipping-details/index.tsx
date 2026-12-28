@@ -1,8 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@medusajs/ui"
-
-import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -10,55 +7,60 @@ type ShippingDetailsProps = {
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+    <section aria-labelledby="order-delivery-heading">
+      <h2
+        id="order-delivery-heading"
+        className="mb-4 text-xl font-semibold leading-[23px] text-ink"
+      >
         Delivery
-      </Heading>
-      <div className="grid grid-cols-1 small:grid-cols-3 gap-6">
-        <div className="flex flex-col" data-testid="shipping-address-summary">
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">
-            Shipping Address
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+      </h2>
+      <div className="grid grid-cols-1 gap-6 rounded-[10px] border border-[#d9d9d9] p-5 xsmall:grid-cols-2">
+        <div
+          className="flex min-w-0 flex-col break-words text-sm text-ink-muted"
+          data-testid="shipping-address-summary"
+        >
+          <p className="mb-1 text-sm font-medium text-ink">Shipping address</p>
+          <p>
             {order.shipping_address?.first_name}{" "}
             {order.shipping_address?.last_name}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+          </p>
+          <p>
             {order.shipping_address?.address_1}{" "}
             {order.shipping_address?.address_2}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+          </p>
+          <p>
             {order.shipping_address?.postal_code},{" "}
             {order.shipping_address?.city}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.country_code?.toUpperCase()}
-          </Text>
+          </p>
+          <p>{order.shipping_address?.country_code?.toUpperCase()}</p>
         </div>
 
-        <div className="flex flex-col" data-testid="shipping-contact-summary">
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Contact</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.phone}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
+        <div
+          className="flex min-w-0 flex-col break-words text-sm text-ink-muted"
+          data-testid="shipping-contact-summary"
+        >
+          <p className="mb-1 text-sm font-medium text-ink">Contact</p>
+          <p>{order.shipping_address?.phone}</p>
+          <p>{order.email}</p>
         </div>
 
-        <div className="flex flex-col" data-testid="shipping-method-summary">
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>
+        <div
+          className="flex min-w-0 flex-col break-words text-sm text-ink-muted"
+          data-testid="shipping-method-summary"
+        >
+          <p className="mb-1 text-sm font-medium text-ink">Method</p>
           {/* An order can reach here without a shipping method, which used to crash the page. */}
-          <Text className="txt-medium text-ui-fg-subtle">
+          <p>
             {order.shipping_methods?.[0]
               ? `${order.shipping_methods[0].name} (${convertToLocale({
                   amount: order.shipping_methods[0].total ?? 0,
                   currency_code: order.currency_code,
                 })})`
               : "Not chosen"}
-          </Text>
+          </p>
         </div>
       </div>
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 

@@ -126,11 +126,11 @@ const LanguageSelect = ({
         }
         disabled={isPending}
       >
-        <ListboxButton className="py-1 w-full">
-          <div className="txt-compact-small flex items-start gap-x-2">
-            <span>Language:</span>
+        <ListboxButton className="flex min-h-[44px] w-full items-center rounded-soft text-left text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
+          <div className="flex flex-wrap items-center gap-x-2 text-sm">
+            <span className="text-ink-muted">Language:</span>
             {current && (
-              <span className="txt-compact-small flex items-center gap-x-2">
+              <span className="flex items-center gap-x-2 font-medium text-ink">
                 {current.countryCode && (
                   /* @ts-ignore */
                   <ReactCountryFlag
@@ -147,7 +147,7 @@ const LanguageSelect = ({
             )}
           </div>
         </ListboxButton>
-        <div className="flex relative w-full min-w-[320px]">
+        <div className="relative flex w-full">
           <Transition
             show={state}
             as={Fragment}
@@ -156,14 +156,14 @@ const LanguageSelect = ({
             leaveTo="opacity-0"
           >
             <ListboxOptions
-              className="absolute -bottom-[calc(100%-36px)] left-0 xsmall:left-auto xsmall:right-0 max-h-[442px] overflow-y-scroll z-[900] bg-white drop-shadow-md text-small-regular uppercase text-black no-scrollbar rounded-rounded w-full"
+              className="no-scrollbar absolute -bottom-[calc(100%-36px)] left-0 z-[900] max-h-[442px] w-full overflow-y-scroll rounded-[10px] border border-[#d9d9d9] bg-white py-1 text-sm text-ink shadow-lg xsmall:left-auto xsmall:right-0"
               static
             >
               {options.map((o) => (
                 <ListboxOption
                   key={o.code || "default"}
                   value={o}
-                  className="py-2 hover:bg-gray-200 px-3 cursor-pointer flex items-center gap-x-2"
+                  className="flex min-h-[44px] cursor-pointer items-center gap-x-2 px-3 py-2 hover:bg-brand-100 data-[focus]:bg-brand-100 data-[selected]:font-semibold"
                 >
                   {o.countryCode ? (
                     /* @ts-ignore */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizePhone, PHONE_HINT } from "./phone"
+import { normalizePhone, PHONE_HINT, phoneInputProps } from "./phone"
 
 describe("normalizePhone", () => {
   it("writes a ten-digit US number in the house format", () => {
@@ -27,5 +27,14 @@ describe("normalizePhone", () => {
   it("explains a number that is too short or has letters", () => {
     expect(normalizePhone("555-0123").error).toBe(PHONE_HINT)
     expect(normalizePhone("616 CALL NOW").error).toBe(PHONE_HINT)
+  })
+})
+
+describe("phoneInputProps.pattern", () => {
+  it("compiles under the v flag browsers use and accepts written numbers", () => {
+    const re = new RegExp(`^(?:${phoneInputProps.pattern})$`, "v")
+    expect(re.test("(616) 555-0123")).toBe(true)
+    expect(re.test("+44 20 7946 0958")).toBe(true)
+    expect(re.test("616-555-abcd")).toBe(false)
   })
 })

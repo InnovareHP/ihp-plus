@@ -73,7 +73,10 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
       )?.label || billingAddress.country_code?.toUpperCase()
 
     return (
-      <div className="flex flex-col font-semibold" data-testid="current-info">
+      <div
+        className="flex flex-col font-semibold text-ink"
+        data-testid="current-info"
+      >
         <span>
           {billingAddress.first_name} {billingAddress.last_name}
         </span>
@@ -101,8 +104,8 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
         clearState={clearState}
         data-testid="account-billing-address-editor"
       >
-        <div className="grid grid-cols-1 gap-y-2">
-          <div className="grid grid-cols-2 gap-x-2">
+        <div className="grid grid-cols-1 gap-y-3">
+          <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2">
             <Input
               label="First name"
               name="first_name"
@@ -145,7 +148,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             defaultValue={billingAddress?.address_2 || undefined}
             data-testid="billing-address-2-input"
           />
-          <div className="grid grid-cols-[144px_1fr] gap-x-2">
+          <div className="grid grid-cols-[120px_1fr] gap-x-3 xsmall:grid-cols-[144px_1fr]">
             <Input
               label="Postal code"
               name="postal_code"
@@ -169,6 +172,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
           />
           <NativeSelect
             name="country_code"
+            aria-label="Country"
             defaultValue={billingAddress?.country_code || undefined}
             required
             data-testid="billing-country-code-select"

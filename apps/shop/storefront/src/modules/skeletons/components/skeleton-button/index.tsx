@@ -1,5 +1,7 @@
 const SkeletonButton = () => {
-  return <div className="w-full min-h-[50px] px-5 py-[10px] bg-gray-100"></div>
+  return (
+    <div className="min-h-[44px] w-full rounded-base bg-gray-100 animate-pulse motion-reduce:animate-none" />
+  )
 }
 
 export default SkeletonButton

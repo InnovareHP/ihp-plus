@@ -58,13 +58,20 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   }
 
   return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
+    <Table.Row
+      className="w-full border-b border-[#d9d9d9] hover:bg-transparent"
+      data-testid="product-row"
+    >
+      <Table.Cell
+        className={clx("!pl-0 py-5 pr-4 w-24", {
+          "hidden xsmall:table-cell": type === "full",
+        })}
+      >
         <LocalizedClientLink
           href={
             item.product_handle ? `/products/${item.product_handle}` : "/cart"
           }
-          className={clx("flex", {
+          className={clx("flex overflow-hidden rounded-[10px]", {
             "w-16": type === "preview",
             "small:w-24 w-12": type === "full",
           })}
@@ -79,7 +86,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
 
       <Table.Cell className="text-left">
         <Text
-          className="txt-medium-plus text-ui-fg-base"
+          className="text-base font-semibold text-ink"
           data-testid="product-title"
         >
           {item.product_title ?? item.title}
@@ -95,13 +102,13 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
 
       {type === "full" && isFee && (
         <Table.Cell>
-          <Text className="txt-medium">1</Text>
+          <Text className="text-sm text-ink">1</Text>
         </Table.Cell>
       )}
 
       {type === "full" && !isFee && (
         <Table.Cell>
-          <div className="flex gap-2 items-center">
+          <div className="flex items-center gap-1 small:gap-2">
             <DeleteButton
               id={item.id}
               onError={setError}
@@ -111,7 +118,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
-              className="w-20 h-10 px-2 text-center border border-ui-border-base rounded-md bg-transparent"
+              className="h-11 w-16 small:w-24 rounded-base border border-ink bg-white px-2 text-center text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-[invalid=true]:border-rose-600"
               value={draft}
               onChange={(event) =>
                 setDraft(event.target.value.replace(/\D/g, ""))
@@ -128,17 +135,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
             />
             {updating && <Spinner />}
           </div>
-          <p
-            id={`qty-help-${item.id}`}
-            className="text-small-regular text-ui-fg-subtle pt-1"
-          >
+          <p id={`qty-help-${item.id}`} className="pt-1 text-xs text-ink-muted">
             Minimum order {min.toLocaleString("en-US")}
           </p>
           {error && (
             <p
               id={`qty-error-${item.id}`}
               role="alert"
-              className="text-small-regular text-rose-600 pt-1"
+              className="pt-1 text-xs text-rose-700"
               data-testid="product-error-message"
             >
               {error}
@@ -165,7 +169,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         >
           {type === "preview" && (
             <span className="flex gap-x-1 ">
-              <Text className="text-ui-fg-muted">{item.quantity}x </Text>
+              <Text className="text-ink-muted">{item.quantity}x </Text>
               <LineItemUnitPrice
                 item={item}
                 style="tight"

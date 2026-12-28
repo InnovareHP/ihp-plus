@@ -21,27 +21,25 @@ export default function CollectionTemplate({
   const sort = sortBy || "created_at"
 
   return (
-    <div className="flex flex-col small:flex-row small:items-start py-6 content-container">
-      <RefinementList sortBy={sort} />
-      <div className="w-full">
-        <div className="mb-8 text-2xl-semi">
-          <h1>{collection.title}</h1>
-        </div>
-        <Suspense
-          fallback={
-            <SkeletonProductGrid
-              numberOfProducts={collection.products?.length}
-            />
-          }
-        >
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            collectionId={collection.id}
-            countryCode={countryCode}
-          />
-        </Suspense>
+    <div className="shop-container pb-16 pt-12 small:pt-16">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <h1 className="shop-display min-w-0 break-words text-[48px] text-ink small:text-[64px]">
+          {collection.title}
+        </h1>
+        <RefinementList sortBy={sort} />
       </div>
+      <Suspense
+        fallback={
+          <SkeletonProductGrid numberOfProducts={collection.products?.length} />
+        }
+      >
+        <PaginatedProducts
+          sortBy={sort}
+          page={pageNumber}
+          collectionId={collection.id}
+          countryCode={countryCode}
+        />
+      </Suspense>
     </div>
   )
 }

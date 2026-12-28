@@ -153,7 +153,7 @@ const AddressAutocomplete = ({
         role="listbox"
         aria-label="Suggested addresses"
         hidden={!open}
-        className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-md border border-ui-border-base bg-ui-bg-base shadow-elevation-flyout"
+        className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-[10px] border border-[#d9d9d9] bg-white py-1 shadow-lg"
         data-testid="address-suggestions"
       >
         {suggestions.map((suggestion, index) => (
@@ -168,8 +168,8 @@ const AddressAutocomplete = ({
               void pick(suggestion)
             }}
             onMouseEnter={() => setActive(index)}
-            className={`cursor-pointer px-4 py-3 txt-compact-medium ${
-              index === active ? "bg-ui-bg-base-hover" : ""
+            className={`flex min-h-[44px] cursor-pointer items-center break-words px-4 py-2 text-sm text-ink ${
+              index === active ? "bg-brand-100" : ""
             }`}
           >
             {suggestion.label}

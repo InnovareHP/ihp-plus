@@ -1,4 +1,3 @@
-import { Heading, Text } from "@medusajs/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { POLICIES, POLICY_FACTS, policyBySlug } from "@modules/policies/content"
 import { Metadata } from "next"
@@ -24,36 +23,39 @@ export default async function PolicyPage(props: Props) {
   if (!policy) notFound()
 
   return (
-    <div className="content-container max-w-2xl w-full py-16 flex flex-col gap-y-8">
-      <div className="flex flex-col gap-y-2">
-        <Heading level="h1" className="text-3xl-regular text-ui-fg-base">
+    <div className="shop-container flex w-full max-w-[768px] flex-col gap-y-10 pb-16 pt-12 small:pt-16">
+      <div className="flex flex-col gap-y-3">
+        <h1 className="shop-display break-words text-[40px] text-ink small:text-[56px]">
           {policy.title}
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle">
+        </h1>
+        <p className="text-base leading-7 text-ink-muted">
           {policy.summary} Last updated {POLICY_FACTS.updated}.
-        </Text>
+        </p>
       </div>
       {policy.sections.map((section) => (
         <section key={section.heading} className="flex flex-col gap-y-3">
-          <Heading level="h2" className="text-xl-semi text-ui-fg-base">
+          <h2 className="text-xl font-semibold leading-[23px] text-ink">
             {section.heading}
-          </Heading>
+          </h2>
           {section.paragraphs.map((paragraph) => (
-            <Text key={paragraph} className="txt-medium text-ui-fg-base">
+            <p
+              key={paragraph}
+              className="break-words text-base leading-7 text-ink"
+            >
               {paragraph}
-            </Text>
+            </p>
           ))}
         </section>
       ))}
       <nav
         aria-label="Other policies"
-        className="flex flex-wrap gap-x-6 gap-y-2 border-t border-ui-border-base pt-6"
+        className="flex flex-wrap gap-x-6 gap-y-1 border-t-2 border-[#d9d9d9] pt-6"
       >
         {POLICIES.filter((p) => p.slug !== policy.slug).map((p) => (
           <LocalizedClientLink
             key={p.slug}
             href={`/policies/${p.slug}`}
-            className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover underline"
+            className="inline-flex min-h-[44px] items-center rounded-soft text-base text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
           >
             {p.title}
           </LocalizedClientLink>

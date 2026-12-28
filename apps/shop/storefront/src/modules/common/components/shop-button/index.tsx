@@ -13,6 +13,7 @@ export interface ShopButtonProps {
   variant?: ShopButtonVariant
   className?: string
   children: React.ReactNode
+  "data-testid"?: string
 }
 
 // The design's uppercase call to action, as a link because every one navigates.
@@ -21,10 +22,12 @@ export default function ShopButton({
   variant = "primary",
   className,
   children,
+  "data-testid": dataTestId,
 }: ShopButtonProps) {
   return (
     <LocalizedClientLink
       href={href}
+      data-testid={dataTestId}
       className={[
         "inline-flex min-h-[44px] items-center justify-center rounded-base px-[22px] text-sm font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 motion-reduce:transition-none",
         variants[variant],

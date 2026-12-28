@@ -2,10 +2,11 @@
 
 import { useActionState } from "react"
 import { createTransferRequest } from "@lib/data/orders"
-import { Text, Heading, Input, Button, IconButton, Toaster } from "@medusajs/ui"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
-import { CheckCircleMiniSolid, XCircleSolid } from "@medusajs/icons"
+import { CheckCircleMiniSolid, XMark } from "@medusajs/icons"
 import { useEffect, useState } from "react"
+import Input from "@modules/common/components/input"
+
+import AccountSubmitButton from "../account-button/submit-button"
 
 export default function TransferRequestForm() {
   const [showSuccess, setShowSuccess] = useState(false)
@@ -23,57 +24,59 @@ export default function TransferRequestForm() {
   }, [state.success, state.order])
 
   return (
-    <div className="flex flex-col gap-y-4 w-full">
-      <div className="grid sm:grid-cols-2 items-center gap-x-8 gap-y-4 w-full">
+    <div className="flex w-full flex-col gap-y-4">
+      <div className="grid w-full items-start gap-x-8 gap-y-4 xsmall:grid-cols-2">
         <div className="flex flex-col gap-y-1">
-          <Heading level="h3" className="text-lg text-neutral-950">
+          <h2 className="text-xl font-semibold leading-[23px] text-ink">
             Order transfers
-          </Heading>
-          <Text className="text-base-regular text-neutral-500">
-            Can&apos;t find the order you are looking for?
-            <br /> Connect an order to your account.
-          </Text>
+          </h2>
+          <p className="text-base text-ink-muted">
+            Can&apos;t find the order you are looking for? Connect an order to
+            your account.
+          </p>
         </div>
-        <form
-          action={formAction}
-          className="flex flex-col gap-y-1 sm:items-end"
-        >
-          <div className="flex flex-col gap-y-2 w-full">
-            <Input className="w-full" name="order_id" placeholder="Order ID" />
-            <SubmitButton
-              variant="secondary"
-              className="w-fit whitespace-nowrap self-end"
-            >
-              Request transfer
-            </SubmitButton>
-          </div>
+        <form action={formAction} className="flex w-full flex-col gap-y-3">
+          <Input label="Order ID" name="order_id" />
+          <AccountSubmitButton
+            variant="outline"
+            className="self-end whitespace-nowrap"
+          >
+            Request transfer
+          </AccountSubmitButton>
         </form>
       </div>
       {!state.success && state.error && (
-        <Text className="text-base-regular text-rose-500 text-right">
+        <p
+          role="alert"
+          className="text-right text-sm font-medium text-rose-700"
+        >
           {state.error}
-        </Text>
+        </p>
       )}
       {showSuccess && (
-        <div className="flex justify-between p-4 bg-neutral-50 shadow-borders-base w-full self-stretch items-center">
-          <div className="flex gap-x-2 items-center">
-            <CheckCircleMiniSolid className="w-4 h-4 text-emerald-500" />
-            <div className="flex flex-col gap-y-1">
-              <Text className="text-medim-pl text-neutral-950">
+        <div
+          role="status"
+          className="flex w-full items-start justify-between gap-x-3 rounded-[10px] bg-mint-100 p-4"
+        >
+          <div className="flex min-w-0 items-start gap-x-2">
+            <CheckCircleMiniSolid className="mt-0.5 h-4 w-4 shrink-0 text-[#076d0a]" />
+            <div className="flex min-w-0 flex-col gap-y-1">
+              <p className="break-words text-sm font-semibold text-ink">
                 Transfer for order {state.order?.id} requested
-              </Text>
-              <Text className="text-base-regular text-neutral-600">
+              </p>
+              <p className="break-words text-sm text-ink">
                 Transfer request email sent to {state.order?.email}
-              </Text>
+              </p>
             </div>
           </div>
-          <IconButton
-            variant="transparent"
-            className="h-fit"
+          <button
+            type="button"
+            aria-label="Dismiss"
+            className="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-base text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             onClick={() => setShowSuccess(false)}
           >
-            <XCircleSolid className="w-4 h-4 text-neutral-500" />
-          </IconButton>
+            <XMark />
+          </button>
         </div>
       )}
     </div>

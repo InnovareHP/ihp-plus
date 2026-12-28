@@ -1,5 +1,4 @@
-import { Label } from "@medusajs/ui"
-import React, { useEffect, useImperativeHandle, useState } from "react"
+import React, { useEffect, useId, useImperativeHandle, useState } from "react"
 
 import Eye from "@modules/common/icons/eye"
 import EyeOff from "@modules/common/icons/eye-off"
@@ -17,6 +16,9 @@ type InputProps = Omit<
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ type, name, label, touched, required, topLabel, ...props }, ref) => {
+    // The label pointed at `name`, which no input carried as an id, so fields had no accessible name.
+    const generatedId = useId()
+    const inputId = props.id ?? generatedId
     const inputRef = React.useRef<HTMLInputElement>(null)
     const [showPassword, setShowPassword] = useState(false)
     const [inputType, setInputType] = useState(type)
@@ -34,33 +36,42 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     useImperativeHandle(ref, () => inputRef.current!)
 
     return (
-      <div className="flex flex-col w-full">
+      <div className="flex w-full flex-col">
         {topLabel && (
-          <Label className="mb-2 txt-compact-medium-plus">{topLabel}</Label>
+          <span className="mb-2 text-sm font-medium text-ink">{topLabel}</span>
         )}
-        <div className="flex relative z-0 w-full txt-compact-medium">
+        <div className="relative z-0 flex w-full text-sm">
           <input
             type={inputType}
             name={name}
             placeholder=" "
             required={required}
-            className="pt-4 pb-1 block w-full h-11 px-4 mt-0 bg-ui-bg-field border rounded-md appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active border-ui-border-base hover:bg-ui-bg-field-hover"
+            className={[
+              "mt-0 block h-11 w-full appearance-none rounded-base border border-ink bg-white px-4 pb-1 pt-4 text-sm text-ink transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-[invalid=true]:border-rose-600 motion-reduce:transition-none",
+              type === "password" ? "pr-12" : "",
+            ].join(" ")}
             {...props}
+            id={inputId}
             ref={inputRef}
           />
           <label
-            htmlFor={name}
+            htmlFor={inputId}
             onClick={() => inputRef.current?.focus()}
-            className="flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-3 -z-1 origin-0 text-ui-fg-subtle"
+            className="absolute top-3 mx-3 flex items-center justify-center px-1 text-ink-muted transition-all duration-300 motion-reduce:transition-none"
           >
             {label}
-            {required && <span className="text-rose-500">*</span>}
+            {required && (
+              <span aria-hidden="true" className="text-rose-700">
+                *
+              </span>
+            )}
           </label>
           {type === "password" && (
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-ui-fg-subtle px-4 focus:outline-none transition-all duration-150 outline-none focus:text-ui-fg-base absolute right-0 top-3"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-base text-ink-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 motion-reduce:transition-none"
             >
               {showPassword ? <Eye /> : <EyeOff />}
             </button>

@@ -1,7 +1,6 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { proofOf } from "@lib/util/proof"
-import { Heading, Text } from "@medusajs/ui"
 import { POLICY_FACTS } from "@modules/policies/content"
 
 type Fulfillment = {
@@ -115,7 +114,10 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
       aria-labelledby="order-progress-heading"
       className="flex flex-col gap-y-4"
     >
-      <Heading level="h2" id="order-progress-heading" className="text-xl-semi">
+      <h2
+        id="order-progress-heading"
+        className="text-xl font-semibold leading-[23px] text-ink"
+      >
         {canceled
           ? "This order was canceled"
           : current === "Delivered"
@@ -129,61 +131,79 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
           : current === "Proof sent"
           ? "Your proof is waiting for you"
           : "We're preparing your proof"}
-      </Heading>
+      </h2>
       <ol
-        className="grid grid-cols-1 small:grid-cols-3 gap-3"
+        className="grid grid-cols-1 gap-3 xsmall:grid-cols-2 small:grid-cols-3"
         data-testid="order-progress"
       >
-        {steps.map((step) => (
-          <li
-            key={step.label}
-            className={`rounded-md border p-3 ${
-              step.done
-                ? canceled && step.label === "Canceled"
-                  ? "border-ui-border-error bg-ui-bg-subtle"
-                  : "border-ui-border-interactive bg-ui-bg-subtle"
-                : "border-ui-border-base"
-            }`}
-            aria-current={step.label === current ? "step" : undefined}
-          >
-            <Text className="txt-medium-plus text-ui-fg-base">
-              {step.done ? "✓ " : ""}
-              {step.label}
-            </Text>
-            <Text className="txt-small text-ui-fg-subtle">
-              {step.done
-                ? step.date
-                  ? formatDate(step.date)
-                  : "Done"
-                : "Not yet"}
-            </Text>
-          </li>
-        ))}
+        {steps.map((step) => {
+          const stopped = canceled && step.label === "Canceled"
+          return (
+            <li
+              key={step.label}
+              className={`flex items-start gap-x-3 rounded-[10px] border p-3 ${
+                !step.done
+                  ? "border-[#d9d9d9]"
+                  : stopped
+                  ? "border-rose-700"
+                  : step.label === current
+                  ? "border-brand-600 bg-brand-100"
+                  : "border-brand-600"
+              }`}
+              aria-current={step.label === current ? "step" : undefined}
+            >
+              <span
+                aria-hidden
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                  !step.done
+                    ? "border-2 border-[#d9d9d9]"
+                    : stopped
+                    ? "bg-rose-700 text-white"
+                    : "bg-brand-600 text-white"
+                }`}
+              >
+                {step.done ? (stopped ? "✕" : "✓") : ""}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm font-semibold text-ink">
+                  {step.label}
+                </span>
+                <span className="text-xs text-ink-muted">
+                  {step.done
+                    ? step.date
+                      ? formatDate(step.date)
+                      : "Done"
+                    : "Not yet"}
+                </span>
+              </span>
+            </li>
+          )
+        })}
       </ol>
       {canceled ? (
-        <Text className="txt-medium text-ui-fg-subtle">
+        <p className="text-base text-ink-muted">
           Any payment taken has been refunded the way you paid, and an unpaid
           invoice is void.
-        </Text>
+        </p>
       ) : shipped.length === 0 ? (
-        <Text className="txt-medium text-ui-fg-subtle">
+        <p className="text-base text-ink-muted">
           We&apos;ll email you a tracking number as soon as your order ships.
-        </Text>
+        </p>
       ) : parcels.length ? (
         <ul className="flex flex-col gap-y-3" data-testid="order-tracking">
           {parcels.map((parcel) => (
             <li
               key={parcel.tracking_number}
-              className="flex flex-col gap-y-1 txt-medium"
+              className="flex flex-col gap-y-1 rounded-[10px] border border-[#d9d9d9] p-4 text-base text-ink"
             >
-              <span>
+              <span className="break-words">
                 Tracking number:{" "}
                 {parcel.tracking_url ? (
                   <a
                     href={parcel.tracking_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="underline text-ui-fg-interactive"
+                    className="font-semibold text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                   >
                     {parcel.tracking_number}
                   </a>
@@ -194,42 +214,45 @@ const OrderProgress = ({ order }: { order: HttpTypes.StoreOrder }) => {
                 )}
               </span>
               {parcel.status ? (
-                <Text
-                  className="txt-small text-ui-fg-subtle"
+                <p
+                  className="text-sm text-ink-muted"
                   data-testid="carrier-status"
                 >
                   {carrierLine(parcel.status)}
-                </Text>
+                </p>
               ) : null}
               {parcel.status?.code === "failure" ? (
-                <Text className="txt-small text-ui-fg-base">
+                <p className="text-sm text-ink">
                   The carrier reported a delivery problem. Email{" "}
                   <a
                     href={`mailto:${POLICY_FACTS.contactEmail}`}
-                    className="underline text-ui-fg-interactive"
+                    className="break-words text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                   >
                     {POLICY_FACTS.contactEmail}
                   </a>{" "}
                   and we&apos;ll sort it out with them.
-                </Text>
+                </p>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <Text className="txt-medium text-ui-fg-subtle">
+        <p className="text-base text-ink-muted">
           This shipment has no tracking number. Contact us if it hasn&apos;t
           arrived.
-        </Text>
+        </p>
       )}
       {!canceled && shipped.length > 0 && (
-        <Text className="txt-medium text-ui-fg-subtle">
+        <p className="text-base text-ink-muted">
           Inspect your delivery before opening. If you see a problem, keep the
           package sealed and photograph the issue and label.{" "}
-          <LocalizedClientLink href="/policies/returns" className="underline">
+          <LocalizedClientLink
+            href="/policies/returns"
+            className="text-brand-600 underline underline-offset-4 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+          >
             How to request a refund or reprint
           </LocalizedClientLink>
-        </Text>
+        </p>
       )}
     </section>
   )

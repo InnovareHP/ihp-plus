@@ -76,7 +76,7 @@ export default async function PaginatedProducts({
 
   if (query && !products.length) {
     return (
-      <p role="status" className="text-base-regular text-ui-fg-subtle">
+      <p role="status" className="text-base text-ink-muted">
         No products match &ldquo;{query}&rdquo;. Try another word or{" "}
         <LocalizedClientLink href="/store" className="text-brand-600 underline">
           see all products
