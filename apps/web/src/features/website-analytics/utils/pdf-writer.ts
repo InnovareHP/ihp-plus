@@ -377,8 +377,9 @@ export async function createWriter() {
 
     // About six date labels, so they never collide on a long range.
     const every = Math.max(1, Math.ceil(points.length / 6))
+    const last = points.length - 1
     points.forEach((point, index) => {
-      if (index % every !== 0 && index !== points.length - 1) return
+      if (index !== last && (index % every !== 0 || last - index < every / 2)) return
       const label = clean(point.label)
       const x = Math.min(
         left + width - widthOf(label, 7),
