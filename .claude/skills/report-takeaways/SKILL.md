@@ -14,6 +14,20 @@ always do the dry run first and show the user what will be saved.
 
 ## Steps
 
+0. **Save the Netlify days first.** The Railway `cron` service sleeps, so the nightly save does
+   not run; save the last 35 days into the live database from here (Netlify keeps visitors and
+   top lists only ~30 days, so run this on the 25th). Needs `NETLIFY_API_TOKEN` in `.env`, and
+   `GOOGLE_SERVICE_ACCOUNT_KEY` for step 1 (base64 of `C:\keys\ihp-analytics.json` if `.env`
+   lacks it). Expect `"failed":[]`; a 401 means the token was revoked.
+
+   ```bash
+   # from apps/web, in a throwaway scripts/_tmp-netlify-save.mts, deleted afterwards:
+   #   import { saveNetlifyDays } from '@/features/website-analytics/save'
+   #   import { db } from '@ihp/db'
+   #   console.log(JSON.stringify(await saveNetlifyDays(35))); await db.$disconnect()
+   pnpm exec dotenv -e ../../.env -- pnpm exec tsx scripts/_tmp-netlify-save.mts
+   ```
+
 1. **Collect the numbers** (read-only). Default range is the report month (last finished 25th
    to 24th); pass `--start`/`--end` only if the user names other dates.
 
