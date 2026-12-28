@@ -45,6 +45,9 @@ const withoutCountry = (label: string) => label.replace(/,\s*(United States|Phil
 // Autocomplete drops a typed house number and answers street-level, so a full address is geocoded instead.
 const startsWithNumber = (text: string) => /^\s*\d/.test(text)
 
+// A bare US ZIP or Philippine postal code looks up that area, so the city and state fill first.
+export const isPostalCode = (text: string) => /^\s*\d{4,5}(-\d{4})?\s*$/.test(text)
+
 /** Addresses matching what has been typed so far, in one shop country or ('any') in both. */
 export async function suggestAddresses(
   places: Sender,
@@ -60,15 +63,21 @@ export async function suggestAddresses(
     // Single use keeps the cheaper rate; nothing from the lookup is stored apart from the order's address.
     IntendedUse: 'SingleUse' as const,
   }
+  // Street-level unless only a postal code was typed: a town picked mid-street emptied the Address field.
+  const types = isPostalCode(text)
+    ? (['PostalCode'] as const)
+    : (['PointAddress', 'InterpolatedAddress', 'Street'] as const)
   const { ResultItems } = startsWithNumber(text)
-    ? await places.send(new GeocodeCommand({ ...common, Filter: { IncludeCountries: codes } }))
+    ? await places.send(
+        new GeocodeCommand({
+          ...common,
+          Filter: { IncludeCountries: codes, IncludePlaceTypes: [...types] },
+        }),
+      )
     : await places.send(
         new AutocompleteCommand({
           ...common,
-          Filter: {
-            IncludeCountries: codes,
-            IncludePlaceTypes: ['PointAddress', 'InterpolatedAddress', 'Street'],
-          },
+          Filter: { IncludeCountries: codes, IncludePlaceTypes: [...types] },
         }),
       )
   return (ResultItems ?? []).flatMap((item) =>
