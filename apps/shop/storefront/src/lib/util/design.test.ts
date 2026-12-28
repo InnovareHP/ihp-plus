@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   designBlocker,
   designOf,
   emptyDesign,
+  fileLink,
   isShareLink,
   readDesign,
   type DesignDraft,
@@ -85,6 +86,36 @@ describe("designOf", () => {
       brief: "Blue logo, white text",
       link: "https://x/ref",
     })
+  })
+})
+
+describe("stored files", () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it("saves an uploaded file by its stored name, not its full link", () => {
+    const design = designOf(
+      draft({
+        files: [
+          {
+            key: "draft-1",
+            name: "logo.png",
+            url: "https://api.test/static/a.png",
+            stored: "a.png",
+          },
+        ],
+      })
+    )
+    expect(design.files).toEqual([{ key: "a.png", name: "logo.png" }])
+  })
+
+  it("links a stored file through the shop API and keeps an old link as it was", () => {
+    vi.stubEnv("NEXT_PUBLIC_MEDUSA_BACKEND_URL", "https://api.test")
+    expect(fileLink({ key: "a b.png", name: "logo.png" })).toBe(
+      "https://api.test/files/a%20b.png"
+    )
+    expect(fileLink({ url: "https://old.test/a.png", name: "a.png" })).toBe(
+      "https://old.test/a.png"
+    )
   })
 })
 

@@ -3,6 +3,7 @@ import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { MedusaError, Modules } from '@medusajs/framework/utils'
 import { ARTWORK_TYPES, MAX_ARTWORK_BYTES } from '../../../lib/artwork'
 import { inspectArtwork } from '../../../lib/artwork-check'
+import { fileKey } from '../../../lib/files'
 import { clientIp, rateLimiter } from '../../../lib/rate-limit'
 
 // shortcut: per-process memory, so the cap is per replica and resets on deploy; move to Redis if shop-api scales out.
@@ -54,5 +55,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       access: 'public',
     },
   ])
-  res.json({ url: file!.url, name, warnings: check.warnings })
+  res.json({ url: file!.url, key: fileKey(file!.url), name, warnings: check.warnings })
 }

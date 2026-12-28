@@ -22,6 +22,7 @@ describe('assertDesign', () => {
 
   it('accepts an uploaded file, a share link, or a described request', () => {
     expect(upload({ files: [{ url: ok, name: 'a.pdf' }] })).not.toThrow()
+    expect(upload({ files: [{ key: ok.slice(base.length), name: 'a.pdf' }] })).not.toThrow()
     expect(upload({ link: 'https://www.canva.com/design/x/view' })).not.toThrow()
     expect(() =>
       assertDesign({ design: { kind: 'request', files: [], brief: 'Blue logo, white name' } }),
@@ -35,6 +36,7 @@ describe('assertDesign', () => {
       /not uploaded here/,
     )
     expect(upload({ files: [{ url: `${base}../x.pdf`, name: 'x' }] })).toThrow(/not uploaded here/)
+    expect(upload({ files: [{ key: '../x.pdf', name: 'x' }] })).toThrow(/not uploaded here/)
     expect(upload({ link: 'javascript:alert(1)' })).toThrow(/https/)
     expect(upload({ link: 'http://x.com' })).toThrow(/https/)
     expect(upload({ files: Array(6).fill({ url: ok, name: 'a.pdf' }) })).toThrow(/up to 5/)

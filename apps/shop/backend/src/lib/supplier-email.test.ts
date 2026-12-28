@@ -132,8 +132,8 @@ describe('orderSheet', () => {
     expect(sheet.sections.map((section) => section.heading)).toEqual([
       'Quantity',
       'Items',
-      'Approved design',
-      'Customer files',
+      'Print this: approved design',
+      'Original files from the customer (for higher resolution only)',
       'Ship to',
       'Your requirements on file',
     ])

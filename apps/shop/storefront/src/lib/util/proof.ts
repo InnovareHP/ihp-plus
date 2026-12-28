@@ -1,8 +1,10 @@
+import type { DesignFile } from "./design"
+
 // Mirrors the shop API's lib/proof.ts, which owns these values.
 export type Proof = {
   status: "sent" | "approved" | "changes"
   round: number
-  files: { url: string; name: string }[]
+  files: DesignFile[]
   note?: string
   feedback?: string
   sent_at: string

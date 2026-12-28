@@ -60,7 +60,12 @@ export default function DesignPicker({
             ...prev,
             files: prev.files.map((f) =>
               f.key === key
-                ? { ...f, url: stored.url, warnings: stored.warnings }
+                ? {
+                    ...f,
+                    url: stored.url,
+                    stored: stored.key,
+                    warnings: stored.warnings,
+                  }
                 : f
             ),
           })),

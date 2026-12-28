@@ -51,6 +51,17 @@ describe('supplierOrderPdf', () => {
     expect(action?.get(PDFName.of('URI'))?.toString()).toBe('(https://shop.test/static/proof.pdf)')
   })
 
+  it('shows a stored file by its name and links it through the shop', async () => {
+    const stored = {
+      ...order,
+      proof: { ...order.proof!, files: [{ name: 'logo-final.png', key: 'logo-final.png' }] },
+    }
+    const document = await PDFDocument.load(await supplierOrderPdf(stored, supplier, new Date()))
+    const [link] = linksOf(document)
+    const action = link?.lookup(PDFName.of('A'), PDFDict)
+    expect(action?.get(PDFName.of('URI'))?.toString()).toMatch(/\/files\/logo-final\.png\)$/)
+  })
+
   it('runs onto more pages for a long order instead of drawing over the footer', async () => {
     const items = Array.from({ length: 80 }, (_, index) => ({
       title: `Item ${index}`,

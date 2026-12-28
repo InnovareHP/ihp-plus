@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { shopFileUrl } from '@/lib/routes'
 
 export const PRODUCT_STATUSES = ['draft', 'published'] as const
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number]
@@ -242,10 +243,27 @@ export interface OrderAddress {
   phone: string | null
 }
 
+// Mirrors the shop's lib/files.ts: one path segment from its own uploads, never a path or a link.
+export const SHOP_FILE_KEY = /^[\w.-][\w .()+-]{0,299}$/
+
+// New orders keep only the stored file name, so the link is built here; older ones carry a full link.
+const storedFileSchema = z
+  .object({
+    name: z.string(),
+    key: z
+      .string()
+      .regex(SHOP_FILE_KEY)
+      .refine((key) => !key.includes('..'))
+      .optional(),
+    url: z.url({ protocol: /^https?$/ }).optional(),
+  })
+  .refine((file) => file.key || file.url)
+  .transform(({ name, key, url }) => ({ name, url: key ? shopFileUrl(key) : (url ?? '') }))
+
 // Written by shoppers through the storefront, so it is parsed rather than trusted.
 export const orderDesignSchema = z.object({
   kind: z.enum(['upload', 'request']),
-  files: z.array(z.object({ url: z.url({ protocol: /^https?$/ }), name: z.string() })).default([]),
+  files: z.array(storedFileSchema).default([]),
   brief: z.string().nullish(),
   link: z.url({ protocol: /^https$/ }).nullish(),
 })
@@ -266,7 +284,7 @@ export interface OrderLine {
 export const orderProofSchema = z.object({
   status: z.enum(['sent', 'approved', 'changes']),
   round: z.number(),
-  files: z.array(z.object({ url: z.url({ protocol: /^https?$/ }), name: z.string() })),
+  files: z.array(storedFileSchema),
   note: z.string().nullish(),
   feedback: z.string().nullish(),
   sent_at: z.string(),

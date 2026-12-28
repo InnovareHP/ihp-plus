@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 import { MedusaError } from '@medusajs/framework/utils'
 import { sendShopEmail } from '../../../../../lib/email'
+import { toStoredFile } from '../../../../../lib/files'
 import { loadEmailOrder } from '../../../../../lib/load-email-order'
 import { proofReadyEmail } from '../../../../../lib/order-emails'
 import { loadProofOrder, saveProof, withProofLock } from '../../../../../lib/proof'
@@ -26,10 +27,9 @@ export async function POST(req: MedusaRequest<Body>, res: MedusaResponse) {
     await saveProof(req.scope, order, {
       status: 'sent',
       round: (order.proof?.round ?? 0) + 1,
-      files: files.map((f: { url: string; name: string }) => ({
-        url: f.url,
-        name: f.name.slice(0, 200),
-      })),
+      files: files.map((f: { url: string; name: string }) =>
+        toStoredFile({ url: f.url, name: f.name.slice(0, 200) }),
+      ),
       ...(note ? { note } : {}),
       sent_at: new Date().toISOString(),
     })

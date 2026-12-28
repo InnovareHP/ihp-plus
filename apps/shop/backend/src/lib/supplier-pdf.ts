@@ -109,7 +109,7 @@ export async function supplierOrderPdf(
   }
   const link = ({ name, url }: Link) => {
     const lines = wrap(regular, name, 11, width)
-    room(lines.length * 15 + 13)
+    room(lines.length * 15)
     for (const line of lines) {
       y -= 11
       page.drawText(line, { x: MARGIN, y, size: 11, font: regular, color: BRAND })
@@ -123,8 +123,6 @@ export async function supplierOrderPdf(
       addLink(document, page, url, [MARGIN, y - 3, MARGIN + lineWidth, y + 11])
       y -= 4
     }
-    // The address is printed too, so a paper copy still says where the file is.
-    write(url, regular, 8, MUTED, 4)
   }
   const section = ({ heading, lines }: SheetSection) => {
     room(12 + 18 + 15)

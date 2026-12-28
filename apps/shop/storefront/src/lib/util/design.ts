@@ -16,7 +16,14 @@ export const isShareLink = (link: string) => {
 }
 
 export type DesignKind = "upload" | "request"
-export type DesignFile = { url: string; name: string }
+// New orders keep only the stored file name; older ones still carry the full link.
+export type DesignFile = { name: string; key?: string; url?: string }
+
+/** The file's link through the shop API, which forwards to wherever the file is stored. */
+export const fileLink = (file: DesignFile) =>
+  file.key
+    ? `${process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ?? ""}/files/${encodeURIComponent(file.key)}`
+    : (file.url ?? "")
 export type Design = {
   kind: DesignKind
   files: DesignFile[]
@@ -28,6 +35,7 @@ export type DraftFile = {
   key: string
   name: string
   url?: string
+  stored?: string | null
   error?: string
   warnings?: string[]
 }
@@ -61,8 +69,12 @@ export const designBlocker = (draft: DesignDraft): string | null => {
 
 export const designOf = (draft: DesignDraft): Design => ({
   kind: draft.kind,
-  files: draft.files.flatMap((f) =>
-    f.url ? [{ url: f.url, name: f.name }] : []
+  files: draft.files.flatMap((f): DesignFile[] =>
+    f.stored
+      ? [{ key: f.stored, name: f.name }]
+      : f.url
+        ? [{ url: f.url, name: f.name }]
+        : []
   ),
   ...(draft.kind === "request" ? { brief: draft.brief.trim() } : {}),
   ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
@@ -77,7 +89,12 @@ export const readDesign = (
 
 export async function uploadArtwork(
   file: File
-): Promise<DesignFile & { warnings?: string[] }> {
+): Promise<{
+  url: string
+  key?: string | null
+  name: string
+  warnings?: string[]
+}> {
   if (file.size > MAX_ARTWORK_BYTES) {
     throw new Error("Files can be up to 50 MB.")
   }
@@ -106,5 +123,10 @@ export async function uploadArtwork(
         "We couldn't upload that file. Try again, or paste a link to your design instead."
     )
   }
-  return body as DesignFile & { warnings?: string[] }
+  return body as {
+    url: string
+    key?: string | null
+    name: string
+    warnings?: string[]
+  }
 }
