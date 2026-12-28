@@ -58,6 +58,7 @@ export default async function ShopOrderPage({ params }: { params: Promise<{ orde
           title={`Order #${order.displayId}`}
           description={`Placed ${placed.format(new Date(order.placedAt))}`}
           breadcrumbs={[...crumbs, { label: `#${order.displayId}` }]}
+          back={{ label: 'Back to orders', href: SHOP_ORDERS_ROUTE }}
         />
 
         <Group gap="xs">

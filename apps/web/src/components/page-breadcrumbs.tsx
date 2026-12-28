@@ -7,13 +7,20 @@ import type { Crumb } from '@/lib/navigation'
 import classes from './page-breadcrumbs.module.css'
 
 // A client leaf: Mantine's component={Link} cannot cross the RSC boundary.
-export function PageBreadcrumbs({ items }: { items: readonly Crumb[] }) {
+export function PageBreadcrumbs({
+  items,
+  phoneBack = true,
+}: {
+  items: readonly Crumb[]
+  /** Off when the page shows its own back link on every screen. */
+  phoneBack?: boolean
+}) {
   const parent = items.filter((crumb) => crumb.href).at(-1)
 
   return (
     <>
       {/* A phone gets one back link; the full trail wrapped and repeated the title under it. */}
-      {parent?.href ? (
+      {phoneBack && parent?.href ? (
         <Anchor
           component={Link}
           href={parent.href}
