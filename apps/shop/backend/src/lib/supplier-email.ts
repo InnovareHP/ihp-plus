@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils'
 import type { Design } from './artwork'
+import { fileLink, type StoredFile } from './files'
 import type { ShopEmail } from './email'
 import type { OrderSupplier } from './order-supplier'
 import { letterheadImages, letterheadLayout } from './letterhead'
@@ -142,17 +143,22 @@ export type Link = { name: string; url: string }
 // A link is only written into the email or PDF if it is a web address, never a script or data URL.
 const safe = (links: Link[]) => links.filter((link) => /^https?:\/\//i.test(link.url))
 
+const links = (files: StoredFile[]) =>
+  files.map((file) => ({ name: file.name, url: fileLink(file) }))
+
+const approvedFiles = (order: SupplierOrder) => safe(links(order.proof?.files ?? []))
+
 const customerFiles = (order: SupplierOrder) =>
   safe(
     order.items.flatMap((item) => [
       ...(item.design?.link ? [{ name: 'Customer design link', url: item.design.link }] : []),
-      ...(item.design?.files ?? []),
+      ...links(item.design?.files ?? []),
     ]),
   )
 
 /** The design links a supplier needs; empty means there is nothing for them to print from. */
 export function designLinks(order: SupplierOrder) {
-  return [...safe(order.proof?.files ?? []), ...customerFiles(order)]
+  return [...approvedFiles(order), ...customerFiles(order)]
 }
 
 const quantityOf = (order: SupplierOrder) =>
@@ -165,7 +171,7 @@ export interface SheetSection {
 
 /** What the order PDF says: what to make, how many, the designs, where it goes, the rules on file. */
 export function orderSheet(order: SupplierOrder, supplier: EmailSupplier) {
-  const approved = safe(order.proof?.files ?? [])
+  const approved = approvedFiles(order)
   const artwork = customerFiles(order)
   const requirements = requirementLines(supplier)
   const sections: SheetSection[] = [
@@ -177,8 +183,15 @@ export function orderSheet(order: SupplierOrder, supplier: EmailSupplier) {
           `${count(item.quantity)} × ${item.title}${item.variant ? ` (${item.variant})` : ''}`,
       ),
     },
-    ...(approved.length ? [{ heading: 'Approved design', lines: approved }] : []),
-    ...(artwork.length ? [{ heading: 'Customer files', lines: artwork }] : []),
+    ...(approved.length ? [{ heading: 'Print this: approved design', lines: approved }] : []),
+    ...(artwork.length
+      ? [
+          {
+            heading: 'Original files from the customer (for higher resolution only)',
+            lines: artwork,
+          },
+        ]
+      : []),
     ...(order.ship_to.length ? [{ heading: 'Ship to', lines: order.ship_to }] : []),
     ...(requirements.length ? [{ heading: 'Your requirements on file', lines: requirements }] : []),
   ]

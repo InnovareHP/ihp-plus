@@ -1,6 +1,7 @@
 "use client"
 
 import { answerProof } from "@lib/data/orders"
+import { fileLink } from "@lib/util/design"
 import { FEEDBACK_MAX, FEEDBACK_MIN, Proof } from "@lib/util/proof"
 import { Button, Heading, Text } from "@medusajs/ui"
 import { useRouter } from "next/navigation"
@@ -58,9 +59,9 @@ export default function ProofReview({ orderId, proof }: ProofReviewProps) {
       )}
       <ul className="flex flex-col gap-y-1">
         {proof.files.map((file) => (
-          <li key={file.url}>
+          <li key={file.key ?? file.url}>
             <a
-              href={file.url}
+              href={fileLink(file)}
               target="_blank"
               rel="noopener noreferrer"
               className="underline text-ui-fg-interactive txt-medium"

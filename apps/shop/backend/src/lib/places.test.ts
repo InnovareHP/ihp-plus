@@ -27,6 +27,20 @@ describe('suggestAddresses', () => {
     const command = places.send.mock.calls[0]?.[0] as unknown as GeocodeCommand
     expect(command).toBeInstanceOf(GeocodeCommand)
     expect(command.input.Filter?.IncludeCountries).toEqual(['PHL'])
+    // A ZIP code or town has no street, so picking one would leave the Address field empty.
+    expect(command.input.Filter?.IncludePlaceTypes).toEqual([
+      'PointAddress',
+      'InterpolatedAddress',
+      'Street',
+    ])
+  })
+
+  it('looks up the area when only a ZIP code is typed', async () => {
+    const places = sender({ ResultItems: [] })
+    await suggestAddresses(places, '49321', 'us')
+    const command = places.send.mock.calls[0]?.[0] as unknown as GeocodeCommand
+    expect(command).toBeInstanceOf(GeocodeCommand)
+    expect(command.input.Filter?.IncludePlaceTypes).toEqual(['PostalCode'])
   })
 
   it('searches both shop countries for a supplier address', async () => {

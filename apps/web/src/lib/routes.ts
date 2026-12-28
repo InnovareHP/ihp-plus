@@ -303,3 +303,8 @@ export function securityDigestImageHref(issueId: string) {
 
 /** Where a round's capture is handed off, so the browser runs in its own function. */
 export const WEBSITE_SNAPSHOT_CAPTURE_PATH = '/api/websites/snapshots/capture'
+
+/** A customer or proof file stored by the shop, opened through the portal; basePath is written in. */
+export function shopFileUrl(key: string) {
+  return withBasePath(`/api/shop/files/${encodeURIComponent(key)}`)
+}

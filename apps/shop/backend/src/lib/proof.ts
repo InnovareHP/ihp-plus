@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types'
 import { ContainerRegistrationKeys, MedusaError, Modules } from '@medusajs/framework/utils'
+import type { StoredFile } from './files'
 
 export const PROOF_STATUSES = ['sent', 'approved', 'changes'] as const
 export type ProofStatus = (typeof PROOF_STATUSES)[number]
@@ -8,7 +9,7 @@ export type ProofStatus = (typeof PROOF_STATUSES)[number]
 export type Proof = {
   status: ProofStatus
   round: number
-  files: { url: string; name: string }[]
+  files: StoredFile[]
   note?: string
   feedback?: string
   sent_at: string

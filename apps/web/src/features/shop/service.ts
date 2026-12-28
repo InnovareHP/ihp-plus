@@ -693,6 +693,17 @@ export async function assignSupplier(orderId: string, supplierId: string | null,
 }
 
 /** The order PDF the supplier would get, so staff can check it before it goes out. */
+/** Where the shop keeps a stored file right now; the shop answers with a redirect to it. */
+export async function shopFileLocation(key: string) {
+  const base = process.env.SHOP_URL || 'http://localhost:9100'
+  const response = await fetch(`${base}/files/${encodeURIComponent(key)}`, {
+    redirect: 'manual',
+    cache: 'no-store',
+  })
+  const location = response.headers.get('location')
+  return response.status >= 300 && response.status < 400 && location ? location : null
+}
+
 export async function readSupplierPdf(orderId: string) {
   const { name, data } = await shop.client.fetch<{ name: string; data: string }>(
     `/admin/orders/${encodeURIComponent(orderId)}/supplier/pdf`,

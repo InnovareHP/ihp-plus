@@ -50,6 +50,7 @@ const AddressAutocomplete = ({
   const pending = useRef<AbortController>(undefined)
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [active, setActive] = useState(-1)
+  const [needStreet, setNeedStreet] = useState(false)
   const open = suggestions.length > 0
 
   // Read when asked, so a country changed after typing began is the one searched.
@@ -93,9 +94,17 @@ const AddressAutocomplete = ({
 
   const pick = async (suggestion: AddressSuggestion) => {
     close()
-    const address = await pickAddress(suggestion.id, country())
-    if (!address) return
+    const picked = await pickAddress(suggestion.id, country())
+    if (!picked) return
     const input = inputRef.current
+    const typed = input?.value.trim() ?? ""
+    // A ZIP picked on its own fills the area, then the field asks for the street; otherwise typing is kept.
+    const zipOnly = !picked.address_1 && /^\d{4,5}(-\d{4})?$/.test(typed)
+    setNeedStreet(zipOnly)
+    const address = {
+      ...picked,
+      address_1: picked.address_1 || (zipOnly ? "" : typed),
+    }
     if (onPick) onPick(address)
     else if (input) {
       input.value = address.address_1
@@ -132,6 +141,7 @@ const AddressAutocomplete = ({
         aria-controls={listId}
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         onChange={(event) => {
+          setNeedStreet(false)
           onChange?.(event)
           lookUp(event.target.value)
         }}
@@ -166,6 +176,16 @@ const AddressAutocomplete = ({
           </li>
         ))}
       </ul>
+      <p
+        className="mt-1 text-sm text-ink"
+        role="status"
+        hidden={!needStreet}
+        data-testid="address-need-street"
+      >
+        {needStreet
+          ? "City, state and ZIP are filled in. Now type the street and house number."
+          : ""}
+      </p>
       <span className="sr-only" aria-live="polite">
         {open
           ? `${suggestions.length} suggested ${

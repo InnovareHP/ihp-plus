@@ -1,5 +1,5 @@
 import { MedusaError } from '@medusajs/framework/utils'
-import { uploadsBase } from './uploads'
+import { fileKey, type StoredFile } from './files'
 
 // Extension decides the served Content-Type, so only types a browser will not execute are allowed.
 export const ARTWORK_TYPES: Record<string, string> = {
@@ -18,7 +18,7 @@ export const MAX_ARTWORK_FILES = 5
 export const BRIEF_MIN = 10
 export const BRIEF_MAX = 2000
 
-export type DesignFile = { url: string; name: string }
+export type DesignFile = StoredFile
 export type Design = {
   kind: 'upload' | 'request'
   files: DesignFile[]
@@ -61,14 +61,10 @@ export function assertDesign(metadata: Record<string, unknown> | null | undefine
   if (files.length > MAX_ARTWORK_FILES) {
     throw invalid(`Attach up to ${MAX_ARTWORK_FILES} files per item.`)
   }
-  const base = uploadsBase()
   for (const file of files) {
-    const url = typeof file?.url === 'string' ? file.url : ''
-    if (
-      !url.startsWith(base) ||
-      !ARTWORK_NAME.test(url.slice(base.length)) ||
-      typeof file.name !== 'string'
-    ) {
+    // Carts filled before files were saved by name still hold the full link.
+    const key = file?.key ?? (typeof file?.url === 'string' ? fileKey(file.url) : null)
+    if (typeof key !== 'string' || !ARTWORK_NAME.test(key) || typeof file.name !== 'string') {
       throw invalid('One of the attached files was not uploaded here. Upload it again.')
     }
   }

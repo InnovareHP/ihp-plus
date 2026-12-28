@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { fileLink, type DesignFile } from "@lib/util/design"
 import medusaError from "@lib/util/medusa-error"
 import { actionMessage, type ActionResult } from "@lib/util/action-message"
 import { HttpTypes } from "@medusajs/types"
@@ -558,7 +559,7 @@ export async function reorder(
   const { retrieveOrder } = await import("./orders")
   const order = await retrieveOrder(orderId)
   const proof = order.metadata?.proof as
-    | { status?: string; files?: { url: string }[] }
+    | { status?: string; files?: DesignFile[] }
     | undefined
   const approvedFiles = proof?.status === "approved" ? proof.files ?? [] : []
   let designed = 0
@@ -577,8 +578,9 @@ export async function reorder(
             kind: "upload",
             files: [],
             // Staff send one proof file per designed item, in item order; fewer files share the last.
-            link: approvedFiles[Math.min(designed++, approvedFiles.length - 1)]!
-              .url,
+            link: fileLink(
+              approvedFiles[Math.min(designed++, approvedFiles.length - 1)]!
+            ),
             brief: `Reprint of the design approved on order #${order.display_id}.`,
           }
         : design && { ...design, ref: undefined }
