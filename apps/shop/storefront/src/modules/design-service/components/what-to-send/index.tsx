@@ -31,7 +31,7 @@ export default function WhatToSend() {
         <div className="relative order-last aspect-[535/652] w-full overflow-hidden rounded-[10px] bg-ui-bg-subtle small:order-first small:mt-[14px]">
           <Image
             src="/catalog/tent-card.webp"
-            alt="A printed table tent card"
+            alt="Two printed table tent cards"
             fill
             sizes="(max-width: 1024px) 100vw, 535px"
             className="object-cover"

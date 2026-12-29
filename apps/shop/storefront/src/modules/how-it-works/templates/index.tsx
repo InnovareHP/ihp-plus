@@ -47,7 +47,10 @@ const STEPS: Omit<StepRowProps, "number">[] = [
       "Change your order any time before you approve.",
       "Nothing prints until you say yes.",
     ],
-    image: { src: "/catalog/envelope.webp", alt: "A branded envelope" },
+    image: {
+      src: "/catalog/envelope.webp",
+      alt: "Branded envelopes, front and back",
+    },
   },
   {
     title: "We print. We ship.",
