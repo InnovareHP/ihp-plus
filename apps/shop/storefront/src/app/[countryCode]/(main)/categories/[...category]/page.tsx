@@ -57,15 +57,19 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | IHP+ Print Shop"
+    const name = productCategory.name
 
-    const description = productCategory.description ?? `${title} category.`
+    const description =
+      productCategory.description ||
+      `Custom ${name.toLowerCase()} from the IHP+ Print Shop. Prices upfront, and a free proof before anything prints.`
 
     return {
-      title: `${title} | IHP+ Print Shop`,
+      title: name,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: `/${params.countryCode}/categories/${params.category.join(
+          "/"
+        )}`,
       },
     }
   } catch (error) {

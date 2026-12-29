@@ -49,7 +49,7 @@ export default function ProductJsonLd({
       type="application/ld+json"
       // Product text is the shop's own; "<" is escaped so it cannot close the script tag.
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\u003c"),
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
       }}
     />
   )

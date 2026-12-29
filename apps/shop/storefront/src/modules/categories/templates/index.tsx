@@ -1,16 +1,18 @@
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+import { listCategories } from "@lib/data/categories"
 import BulkCta from "@modules/common/components/bulk-cta"
 import InteractiveLink from "@modules/common/components/interactive-link"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
+import CategoryFilter from "@modules/store/components/category-filter"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import PaginatedProducts from "@modules/store/templates/paginated-products"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 
-export default function CategoryTemplate({
+export default async function CategoryTemplate({
   category,
   sortBy,
   page,
@@ -37,13 +39,15 @@ export default function CategoryTemplate({
 
   getParents(category)
 
+  const categories = await listCategories().catch(() => [])
+
   return (
     <>
       <div
         className="shop-container pb-4 pt-12 small:pt-16"
         data-testid="category-container"
       >
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
             {parents.length > 0 && (
               <nav aria-label="Breadcrumb">
@@ -72,6 +76,11 @@ export default function CategoryTemplate({
           </div>
           <RefinementList sortBy={sort} data-testid="sort-by-container" />
         </div>
+        <CategoryFilter
+          categories={categories}
+          current={category.handle}
+          sortBy={sort}
+        />
         {category.description && (
           <p className="mb-8 max-w-prose text-base text-ink">
             {category.description}

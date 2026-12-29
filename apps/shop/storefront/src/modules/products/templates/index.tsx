@@ -3,6 +3,7 @@ import React, { Suspense } from "react"
 
 import ImageGallery from "@modules/products/components/image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
+import ProductBreadcrumb from "@modules/products/components/product-breadcrumb"
 import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
@@ -31,15 +32,15 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
 
   return (
     <>
+      <ProductBreadcrumb product={product} />
       <div
-        className="shop-container grid grid-cols-1 items-start gap-y-8 pt-8 small:grid-cols-[433px_1fr] small:gap-x-[52px] small:pt-[61px]"
+        className="shop-container grid grid-cols-1 items-start gap-y-8 pt-2 small:grid-cols-[433px_1fr] small:grid-rows-[auto_1fr] small:gap-x-[52px] small:pt-4"
         data-testid="product-container"
       >
-        <div className="flex min-w-0 flex-col gap-y-8 small:pt-2">
+        <div className="min-w-0 small:pt-2">
           <ImageGallery images={images} title={product.title} />
-          <ProductTabs product={product} />
         </div>
-        <div className="flex min-w-0 flex-col gap-y-6">
+        <div className="flex min-w-0 flex-col gap-y-6 small:col-start-2 small:row-span-2 small:row-start-1">
           <ProductInfo product={product} />
           <Suspense
             fallback={
@@ -52,6 +53,10 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           >
             <ProductActionsWrapper id={product.id} region={region} />
           </Suspense>
+        </div>
+        {/* Last in the source so phones show the name and price before the fine print. */}
+        <div className="min-w-0">
+          <ProductTabs product={product} />
         </div>
       </div>
       <CustomerReviews key={product.id} product={product.id} />

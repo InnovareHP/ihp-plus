@@ -5,7 +5,7 @@ import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
-const PRODUCT_LIMIT = 12
+const PRODUCT_LIMIT = 24
 
 type PaginatedProductsParams = {
   limit: number
@@ -34,7 +34,7 @@ export default async function PaginatedProducts({
   countryCode: string
 }) {
   const queryParams: PaginatedProductsParams = {
-    limit: 12,
+    limit: PRODUCT_LIMIT,
   }
 
   if (collectionId) {
@@ -80,6 +80,18 @@ export default async function PaginatedProducts({
         No products match &ldquo;{query}&rdquo;. Try another word or{" "}
         <LocalizedClientLink href="/store" className="text-brand-600 underline">
           see all products
+        </LocalizedClientLink>
+        .
+      </p>
+    )
+  }
+
+  if (!products.length) {
+    return (
+      <p role="status" className="text-base text-ink-muted">
+        There are no products here right now.{" "}
+        <LocalizedClientLink href="/store" className="text-brand-600 underline">
+          See all products
         </LocalizedClientLink>
         .
       </p>

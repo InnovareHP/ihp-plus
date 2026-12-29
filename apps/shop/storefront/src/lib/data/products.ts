@@ -63,7 +63,7 @@ export const listProducts = async ({
           offset,
           region_id: region?.id,
           fields:
-            "*variants.calculated_price,+variants.weight,+variants.inventory_quantity,*variants.images,+metadata,+tags,",
+            "*variants.calculated_price,+variants.weight,+variants.inventory_quantity,*variants.images,+metadata,+tags,*categories",
           ...queryParams,
           // Ask for spares so a page stays full once hidden products are dropped.
           limit: limit + HIDDEN_PRODUCTS.length,

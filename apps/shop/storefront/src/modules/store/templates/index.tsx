@@ -1,13 +1,16 @@
 import { Suspense } from "react"
 
+import { listCategories } from "@lib/data/categories"
 import BulkCta from "@modules/common/components/bulk-cta"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
+import SearchForm from "@modules/layout/components/search-form"
+import CategoryFilter from "@modules/store/components/category-filter"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 import PaginatedProducts from "./paginated-products"
 
-const StoreTemplate = ({
+const StoreTemplate = async ({
   sortBy,
   page,
   query,
@@ -20,6 +23,7 @@ const StoreTemplate = ({
 }) => {
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
+  const categories = await listCategories().catch(() => [])
 
   return (
     <>
@@ -27,7 +31,7 @@ const StoreTemplate = ({
         className="shop-container pb-4 pt-12 small:pt-16"
         data-testid="category-container"
       >
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
           <h1
             className="shop-display text-[48px] text-black small:text-[64px]"
             data-testid="store-page-title"
@@ -36,6 +40,15 @@ const StoreTemplate = ({
           </h1>
           <RefinementList sortBy={sort} />
         </div>
+        {/* The header has no room for search on phones. */}
+        <div className="mb-4 small:hidden">
+          <SearchForm wide />
+        </div>
+        <CategoryFilter
+          categories={categories}
+          current={query ? null : "all"}
+          sortBy={sort}
+        />
         <Suspense fallback={<SkeletonProductGrid />}>
           <PaginatedProducts
             sortBy={sort}
