@@ -23,7 +23,10 @@ const STEPS: Omit<StepRowProps, "number">[] = [
         for bulk pricing.
       </>,
     ],
-    image: { src: "/catalog/calendar.webp", alt: "A printed wall calendar" },
+    image: {
+      src: "/catalog/rubber-coaster.webp",
+      alt: "A stack of branded rubber coasters",
+    },
   },
   {
     title: "Add your artwork.",
@@ -47,7 +50,10 @@ const STEPS: Omit<StepRowProps, "number">[] = [
       "Change your order any time before you approve.",
       "Nothing prints until you say yes.",
     ],
-    image: { src: "/catalog/envelope.webp", alt: "A branded envelope" },
+    image: {
+      src: "/catalog/envelope.webp",
+      alt: "Branded envelopes, front and back",
+    },
   },
   {
     title: "We print. We ship.",

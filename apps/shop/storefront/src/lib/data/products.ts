@@ -1,6 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import { HIDDEN_PRODUCTS, withoutHidden } from "@lib/util/hidden-products"
 import { sortProducts } from "@lib/util/sort-products"
 import { HttpTypes } from "@medusajs/types"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -59,19 +60,23 @@ export const listProducts = async ({
       {
         method: "GET",
         query: {
-          limit,
           offset,
           region_id: region?.id,
           fields:
             "*variants.calculated_price,+variants.weight,+variants.inventory_quantity,*variants.images,+metadata,+tags,",
           ...queryParams,
+          // Ask for spares so a page stays full once hidden products are dropped.
+          limit: limit + HIDDEN_PRODUCTS.length,
         },
         headers,
         next,
         cache: "force-cache",
       }
     )
-    .then(({ products, count }) => {
+    .then(({ products: found, count: total }) => {
+      const visible = withoutHidden(found)
+      const products = visible.slice(0, limit)
+      const count = total - (found.length - visible.length)
       const nextPage = count > offset + limit ? pageParam + 1 : null
 
       return {
