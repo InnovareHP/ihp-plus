@@ -7,15 +7,19 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation"
-import { Suspense, useRef } from "react"
+import { Suspense, useId, useRef } from "react"
 
 function SearchFields({
   query = "",
   params = "",
+  wide,
 }: {
   query?: string
   params?: string
+  wide?: boolean
 }) {
+  // The phone menu and store page show this next to the header's copy, so ids must differ.
+  const id = useId()
   const { countryCode } = useParams()
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -39,9 +43,11 @@ function SearchFields({
     <form
       role="search"
       action={storePath}
-      className="flex h-8 w-[205px] items-center gap-x-2 rounded-[15px] border-[1.5px] border-[#d9d9d9] pl-3 pr-1 focus-within:border-brand-600"
+      className={`flex items-center gap-x-2 border-[1.5px] border-grey-50 pl-3 pr-1 focus-within:border-brand-600 ${
+        wide ? "h-11 w-full rounded-full" : "h-8 w-[205px] rounded-[15px]"
+      }`}
     >
-      <label htmlFor="shop-search" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         Search products
       </label>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,19 +56,24 @@ function SearchFields({
         // Remounts on navigation so the box always shows the search the page is showing.
         key={query}
         ref={inputRef}
-        id="shop-search"
+        id={id}
         name="q"
         type="search"
         enterKeyHint="search"
         defaultValue={query}
-        placeholder=" "
-        className="peer min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-transparent [&::-webkit-search-cancel-button]:appearance-none"
+        placeholder="Search products"
+        className={`peer min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-muted [&::-webkit-search-cancel-button]:appearance-none ${
+          // iPhones zoom the page when a field under 16px is focused.
+          wide ? "text-base" : "text-sm"
+        }`}
       />
       <button
         type="button"
         onClick={clear}
         aria-label="Clear search"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 peer-placeholder-shown:hidden"
+        className={`flex shrink-0 items-center justify-center rounded-full ${
+          wide ? "h-10 w-10" : "h-6 w-6"
+        } text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 peer-placeholder-shown:hidden`}
       >
         <XMark />
       </button>
@@ -70,23 +81,24 @@ function SearchFields({
   )
 }
 
-function SearchFormWithQuery() {
+function SearchFormWithQuery({ wide }: { wide?: boolean }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const onStore = pathname?.endsWith("/store") ?? false
   return (
     <SearchFields
-      query={onStore ? searchParams?.get("q") ?? "" : ""}
+      query={onStore ? (searchParams?.get("q") ?? "") : ""}
       params={searchParams?.toString()}
+      wide={wide}
     />
   )
 }
 
 // A plain GET form, so search works before hydration and lands on a shareable /store?q= URL.
-export default function SearchForm() {
+export default function SearchForm({ wide }: { wide?: boolean }) {
   return (
-    <Suspense fallback={<SearchFields />}>
-      <SearchFormWithQuery />
+    <Suspense fallback={<SearchFields wide={wide} />}>
+      <SearchFormWithQuery wide={wide} />
     </Suspense>
   )
 }

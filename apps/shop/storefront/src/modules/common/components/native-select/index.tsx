@@ -55,9 +55,11 @@ const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
             {...props}
             className="h-full min-w-0 flex-1 appearance-none border-none bg-transparent pl-4 pr-10 outline-none"
           >
-            <option disabled value="">
-              {placeholder}
-            </option>
+            {placeholder && (
+              <option disabled value="">
+                {placeholder}
+              </option>
+            )}
             {children}
           </select>
           <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-ink-muted">

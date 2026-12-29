@@ -1,6 +1,6 @@
 "use client"
 
-import FilterRadioGroup from "@modules/common/components/filter-radio-group"
+import NativeSelect from "@modules/common/components/native-select"
 
 export type SortOptions = "price_asc" | "price_desc" | "created_at"
 
@@ -30,18 +30,30 @@ const SortProducts = ({
   sortBy,
   setQueryParams,
 }: SortProductsProps) => {
-  const handleChange = (value: string) => {
-    setQueryParams("sortBy", value as SortOptions)
-  }
-
   return (
-    <FilterRadioGroup
-      title="Sort by"
-      items={sortOptions}
-      value={sortBy}
-      handleChange={handleChange}
-      data-testid={dataTestId}
-    />
+    <div className="flex items-center gap-x-3">
+      <label
+        htmlFor="sort-products"
+        className="whitespace-nowrap text-sm font-semibold text-ink"
+      >
+        Sort by
+      </label>
+      <NativeSelect
+        id="sort-products"
+        placeholder=""
+        value={sortBy}
+        onChange={(event) =>
+          setQueryParams("sortBy", event.target.value as SortOptions)
+        }
+        data-testid={dataTestId}
+      >
+        {sortOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </NativeSelect>
+    </div>
   )
 }
 

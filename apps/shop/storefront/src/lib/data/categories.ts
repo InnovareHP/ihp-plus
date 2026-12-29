@@ -1,4 +1,5 @@
 import { sdk } from "@lib/config"
+import { withoutHidden } from "@lib/util/hidden-products"
 import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
 
@@ -27,7 +28,7 @@ export const listCategories = async (query?: Record<string, any>) => {
       // setup-store seeds categories the catalog may not fill yet; an empty one is a dead link.
       product_categories.filter(
         (category) =>
-          (category.products?.length ?? 0) > 0 ||
+          withoutHidden(category.products ?? []).length > 0 ||
           (category.category_children?.length ?? 0) > 0
       )
     )

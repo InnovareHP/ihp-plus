@@ -10,6 +10,7 @@ import {
   getPriceQuote,
   getQuantityLimits,
 } from "@lib/util/ihp-pricing"
+import { onlyChoices } from "@lib/util/only-choices"
 import { getQuantityChoices } from "@lib/util/quantity-choices"
 import { convertToLocale } from "@lib/util/money"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
@@ -60,7 +61,9 @@ export default function ProductActions({
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const [options, setOptions] = useState<Record<string, string | undefined>>({})
+  const [options, setOptions] = useState<Record<string, string | undefined>>(
+    () => onlyChoices(product.variants)
+  )
   const [isAdding, setIsAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
   const limits = getQuantityLimits(product)
@@ -74,14 +77,6 @@ export default function ProductActions({
   useEffect(() => {
     if (!disabled) trackShop("shop.product.viewed", { product_id: product.id })
   }, [product.id, disabled])
-
-  // If there is only 1 variant, preselect the options
-  useEffect(() => {
-    if (product.variants?.length === 1) {
-      const variantOptions = optionsAsKeymap(product.variants[0].options)
-      setOptions(variantOptions ?? {})
-    }
-  }, [product.variants])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -188,10 +183,10 @@ export default function ProductActions({
       ? `Choose ${missingOptions.join(" and ")}`
       : "Choose another combination"
     : !quote
-    ? "Not available in your region"
-    : !inStock
-    ? "Out of stock"
-    : designMissing ?? "Add to cart"
+      ? "Not available in your region"
+      : !inStock
+        ? "Out of stock"
+        : (designMissing ?? "Add to cart")
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -296,7 +291,7 @@ export default function ProductActions({
             (value): value is string => !!value
           )}
           total={quote?.total ?? null}
-          designFee={design.kind === "request" ? designFee ?? null : null}
+          designFee={design.kind === "request" ? (designFee ?? null) : null}
           currencyCode={region.currency_code}
           actionLabel={actionLabel}
           blocked={blocked}

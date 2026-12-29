@@ -23,6 +23,8 @@ const RefinementList = ({
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams)
       params.set(name, value)
+      // A new order starts at the top; staying on page 2 would hide its first results.
+      params.delete("page")
 
       return params.toString()
     },

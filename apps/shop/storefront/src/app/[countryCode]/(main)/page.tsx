@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 
 import { listProducts } from "@lib/data/products"
+import { pickPopular } from "@lib/util/popular-products"
 import BulkCta from "@modules/common/components/bulk-cta"
 import BrandStory from "@modules/home/components/brand-story"
 import Faq from "@modules/home/components/faq"
@@ -10,7 +11,7 @@ import PopularProducts from "@modules/home/components/popular-products"
 import TrustStrip from "@modules/home/components/trust-strip"
 
 export const metadata: Metadata = {
-  title: "IHP+ Print Shop",
+  title: { absolute: "IHP+ Print Shop" },
   description:
     "Order brochures, flyers, pens, name tags and more from IHP+. Upload your design or let our team make it, approve a proof, and we print and ship.",
 }
@@ -21,7 +22,7 @@ export default async function Home(props: {
   const { countryCode } = await props.params
   const {
     response: { products },
-  } = await listProducts({ countryCode, queryParams: { limit: 6 } }).catch(
+  } = await listProducts({ countryCode, queryParams: { limit: 100 } }).catch(
     () => ({ response: { products: [] } })
   )
 
@@ -29,7 +30,7 @@ export default async function Home(props: {
     <>
       <Hero />
       <TrustStrip />
-      <PopularProducts products={products} />
+      <PopularProducts products={pickPopular(products)} />
       <BrandStory />
       <HowItWorks />
       <Faq />

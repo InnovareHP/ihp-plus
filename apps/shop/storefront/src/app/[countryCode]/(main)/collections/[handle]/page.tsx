@@ -69,7 +69,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const metadata = {
-    title: `${collection.title} | IHP+ Print Shop`,
+    title: collection.title,
     description: `${collection.title} collection`,
   } as Metadata
 

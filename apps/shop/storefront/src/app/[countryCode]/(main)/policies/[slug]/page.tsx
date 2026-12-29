@@ -12,7 +12,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const policy = policyBySlug(slug)
   if (!policy) notFound()
   return {
-    title: `${policy.title} | ${POLICY_FACTS.shopName}`,
+    title: policy.title,
     description: policy.summary,
   }
 }

@@ -94,7 +94,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   ).slice(0, 160)
 
   return {
-    title: `${product.title} | IHP+ Print Shop`,
+    title: product.title,
     description,
     alternates: { canonical: `/${params.countryCode}/products/${handle}` },
     openGraph: {
