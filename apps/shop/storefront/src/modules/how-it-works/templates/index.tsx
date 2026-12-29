@@ -23,7 +23,10 @@ const STEPS: Omit<StepRowProps, "number">[] = [
         for bulk pricing.
       </>,
     ],
-    image: { src: "/catalog/calendar.webp", alt: "A printed wall calendar" },
+    image: {
+      src: "/catalog/rubber-coaster.webp",
+      alt: "A stack of branded rubber coasters",
+    },
   },
   {
     title: "Add your artwork.",

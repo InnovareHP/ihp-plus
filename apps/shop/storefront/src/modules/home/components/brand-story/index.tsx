@@ -9,7 +9,7 @@ const STRIP = [
     src: "/catalog/wooden-coaster.webp",
     alt: "A stack of engraved wooden coasters",
   },
-  { src: "/catalog/leaflets.webp", alt: "Printed leaflets" },
+  { src: "/catalog/stickers.webp", alt: "A hand holding die-cut stickers" },
 ]
 
 export default function BrandStory() {
