@@ -1,21 +1,13 @@
 "use client"
 
 import { isManual, isStripeLike } from "@lib/constants"
-import { placeOrder } from "@lib/data/cart"
+import { trackShop } from "@lib/data/analytics"
 import { HttpTypes } from "@medusajs/types"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
 import React, { useState } from "react"
 import CheckoutButton from "../checkout-button"
 import ErrorMessage from "../error-message"
-
-/** Places the order and returns why it failed, or null; a success navigates away instead. */
-async function placeOrderError(): Promise<string | null> {
-  try {
-    return (await placeOrder())?.error ?? null
-  } catch {
-    return "We couldn't place your order. Check your connection and try again."
-  }
-}
+import { placeOrderError } from "./place-order-error"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
@@ -128,11 +120,17 @@ const StripePaymentButton = ({
         return await onPaymentCompleted()
       }
 
+      trackShop("shop.payment.failed", {
+        reason: error?.decline_code ?? error?.code ?? "not_charged",
+      }).catch(() => {})
       setErrorMessage(
         error?.message ||
           "Your card wasn't charged. Check the details and try again."
       )
     } catch {
+      trackShop("shop.payment.failed", { reason: "unreachable" }).catch(
+        () => {}
+      )
       setErrorMessage(
         "We couldn't reach the payment provider. Check your connection and try again."
       )

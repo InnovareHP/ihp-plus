@@ -13,6 +13,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import CheckoutButton from "../checkout-button"
 import StepHeading from "../step-heading"
+import WalletPay from "../wallet-pay"
 
 const START_FAILED =
   "We couldn't start the payment. Try again, or choose another method."
@@ -139,6 +140,11 @@ const Payment = ({
           )}
           {!paidByGiftcard && availablePaymentMethods?.length > 0 && (
             <>
+              {isOpen &&
+                activeSession &&
+                isStripeLike(selectedPaymentMethod) && (
+                  <WalletPay cart={cart} />
+                )}
               <RadioGroup
                 value={selectedPaymentMethod}
                 onChange={(value: string) => setPaymentMethod(value)}

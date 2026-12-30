@@ -5,6 +5,7 @@ import { HttpTypes } from "@medusajs/types"
 import Addresses from "@modules/checkout/components/addresses"
 import Payment from "@modules/checkout/components/payment"
 import Review from "@modules/checkout/components/review"
+import StepTracker from "@modules/checkout/components/step-tracker"
 import Shipping from "@modules/checkout/components/shipping"
 
 export default async function CheckoutForm({
@@ -49,6 +50,7 @@ export default async function CheckoutForm({
 
   return (
     <div className="grid w-full min-w-0 grid-cols-1 gap-y-10">
+      <StepTracker />
       <Addresses cart={cart} customer={customer} />
 
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />
