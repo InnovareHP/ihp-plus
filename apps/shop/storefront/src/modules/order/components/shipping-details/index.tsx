@@ -1,4 +1,5 @@
-import { convertToLocale } from "@lib/util/money"
+import { cityLine } from "@lib/util/address"
+import { shippingPrice } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
 type ShippingDetailsProps = {
@@ -28,10 +29,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
             {order.shipping_address?.address_1}{" "}
             {order.shipping_address?.address_2}
           </p>
-          <p>
-            {order.shipping_address?.postal_code},{" "}
-            {order.shipping_address?.city}
-          </p>
+          <p>{cityLine(order.shipping_address)}</p>
           <p>{order.shipping_address?.country_code?.toUpperCase()}</p>
         </div>
 
@@ -52,10 +50,10 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           {/* An order can reach here without a shipping method, which used to crash the page. */}
           <p>
             {order.shipping_methods?.[0]
-              ? `${order.shipping_methods[0].name} (${convertToLocale({
-                  amount: order.shipping_methods[0].total ?? 0,
-                  currency_code: order.currency_code,
-                })})`
+              ? `${order.shipping_methods[0].name} (${shippingPrice(
+                  order.shipping_methods[0].total ?? 0,
+                  order.currency_code
+                )})`
               : "Not chosen"}
           </p>
         </div>

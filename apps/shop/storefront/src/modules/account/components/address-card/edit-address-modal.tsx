@@ -1,5 +1,6 @@
 "use client"
 
+import { cityLine } from "@lib/util/address"
 import React, {
   useEffect,
   useState,
@@ -123,11 +124,8 @@ const EditAddress: React.FC<EditAddressProps> = ({
               {address.address_1}
               {address.address_2 && <span>, {address.address_2}</span>}
             </span>
-            <span data-testid="address-postal-city">
-              {address.postal_code}, {address.city}
-            </span>
-            <span data-testid="address-province-country">
-              {address.province && `${address.province}, `}
+            <span data-testid="address-postal-city">{cityLine(address)}</span>
+            <span data-testid="address-country">
               {address.country_code?.toUpperCase()}
             </span>
           </p>

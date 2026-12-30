@@ -3,6 +3,7 @@ import Input from "@modules/common/components/input"
 import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import React, { useState } from "react"
 import CountrySelect from "../country-select"
+import { needsState } from "@lib/util/address"
 import { phoneInputProps } from "@lib/util/phone"
 
 const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
@@ -123,6 +124,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           autoComplete="address-level1"
           value={formData["billing_address.province"]}
           onChange={handleChange}
+          required={needsState(formData["billing_address.country_code"])}
           data-testid="billing-province-input"
         />
         <Input

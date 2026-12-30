@@ -3,7 +3,8 @@
 import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
-import { convertToLocale } from "@lib/util/money"
+import { cityLine } from "@lib/util/address"
+import { shippingPrice } from "@lib/util/money"
 import { deliveryDays, speedOf } from "@lib/util/delivery"
 import { Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
@@ -26,13 +27,6 @@ type ShippingProps = {
     | null
 }
 
-// A rate of zero is free shipping, not a missing price.
-function formatRate(amount: number, currencyCode: string) {
-  return amount === 0
-    ? "Free"
-    : convertToLocale({ amount, currency_code: currencyCode })
-}
-
 function formatAddress(
   address?: HttpTypes.StoreCartShippingOptionWithServiceZone["service_zone"]["fulfillment_set"]["location"]["address"]
 ) {
@@ -51,7 +45,7 @@ function formatAddress(
   }
 
   if (address.postal_code) {
-    ret += `, ${address.postal_code} ${address.city}`
+    ret += `, ${cityLine(address)}`
   }
 
   if (address.country_code) {
@@ -275,9 +269,9 @@ const Shipping: React.FC<ShippingProps> = ({
                         </div>
                         <span className="shrink-0 font-semibold">
                           {option.price_type === "flat" ? (
-                            formatRate(option.amount!, cart?.currency_code)
+                            shippingPrice(option.amount!, cart?.currency_code)
                           ) : calculatedPricesMap[option.id] !== undefined ? (
-                            formatRate(
+                            shippingPrice(
                               calculatedPricesMap[option.id]!,
                               cart?.currency_code
                             )
@@ -342,10 +336,7 @@ const Shipping: React.FC<ShippingProps> = ({
                             </div>
                           </div>
                           <span className="shrink-0 font-semibold">
-                            {convertToLocale({
-                              amount: option.amount!,
-                              currency_code: cart?.currency_code,
-                            })}
+                            {shippingPrice(option.amount!, cart?.currency_code)}
                           </span>
                         </Radio>
                       )
@@ -380,7 +371,7 @@ const Shipping: React.FC<ShippingProps> = ({
                 <p className="mb-1 text-sm font-semibold text-ink">Method</p>
                 <p className="text-sm text-ink-muted">
                   {cart.shipping_methods!.at(-1)!.name}{" "}
-                  {formatRate(
+                  {shippingPrice(
                     cart.shipping_methods!.at(-1)!.amount!,
                     cart?.currency_code
                   )}

@@ -1,5 +1,6 @@
 "use server"
 
+import { needsState } from "@lib/util/address"
 import { sdk } from "@lib/config"
 import { fileLink, type Design, type DesignFile } from "@lib/util/design"
 import medusaError from "@lib/util/medusa-error"
@@ -522,6 +523,10 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         province: formData.get("billing_address.province"),
         phone: phoneOrThrow(formData.get("billing_address.phone")),
       }
+    for (const address of [data.shipping_address, data.billing_address]) {
+      if (needsState(address.country_code) && !address.province?.trim())
+        throw new Error("Enter the state so the address is complete.")
+    }
     await updateCart(data)
   } catch (e: any) {
     return e.message

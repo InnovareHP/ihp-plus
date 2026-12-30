@@ -25,6 +25,10 @@ export const convertToLocale = ({
     : amount.toString()
 }
 
+/** A shipping charge of zero is free shipping, not a missing price. */
+export const shippingPrice = (amount: number, currency_code: string) =>
+  amount === 0 ? "Free" : convertToLocale({ amount, currency_code })
+
 // Print unit prices go below a cent ($0.045), so they keep up to four decimals.
 export const convertUnitToLocale = (params: ConvertToLocaleParams) =>
   convertToLocale({

@@ -1,6 +1,6 @@
 "use client"
 
-import { convertToLocale } from "@lib/util/money"
+import { convertToLocale, shippingPrice } from "@lib/util/money"
 import React from "react"
 
 type CartTotalsProps = {
@@ -46,10 +46,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals, shippingPending }) => {
             data-value={shipping_subtotal || 0}
           >
             {shippingPending ??
-              convertToLocale({
-                amount: shipping_subtotal ?? 0,
-                currency_code,
-              })}
+              shippingPrice(shipping_subtotal ?? 0, currency_code)}
           </span>
         </div>
         {!!discount_subtotal && (

@@ -6,6 +6,7 @@ import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
+import { needsState } from "@lib/util/address"
 import { phoneInputProps } from "@lib/util/phone"
 
 const ShippingAddress = ({
@@ -212,6 +213,7 @@ const ShippingAddress = ({
           autoComplete="address-level1"
           value={formData["shipping_address.province"]}
           onChange={handleChange}
+          required={needsState(formData["shipping_address.country_code"])}
           data-testid="shipping-province-input"
         />
       </div>

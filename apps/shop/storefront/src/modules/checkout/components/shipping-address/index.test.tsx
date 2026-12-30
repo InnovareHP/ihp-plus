@@ -48,3 +48,29 @@ it("fills the suite from the saved address and lets the shopper change it", asyn
   await userEvent.type(suite, "Floor 2")
   expect(suite).toHaveValue("Floor 2")
 })
+
+it("requires the state for a US address only", async () => {
+  const both = {
+    region: {
+      countries: [
+        { iso_2: "us", display_name: "United States" },
+        { iso_2: "ph", display_name: "Philippines" },
+      ],
+    },
+  } as unknown as HttpTypes.StoreCart
+  render(
+    <ShippingAddress
+      customer={customer}
+      cart={both}
+      checked
+      onChange={() => {}}
+    />
+  )
+  const state = screen.getByLabelText(/State \/ Province/)
+  expect(state).toBeRequired()
+  await userEvent.selectOptions(
+    screen.getByTestId("shipping-country-select"),
+    "ph"
+  )
+  expect(state).not.toBeRequired()
+})

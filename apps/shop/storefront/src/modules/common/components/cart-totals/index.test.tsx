@@ -32,9 +32,9 @@ describe("CartTotals", () => {
     expect(screen.getByText("Total before shipping")).toBeInTheDocument()
   })
 
-  it("shows a chosen free delivery as $0.00", () => {
+  it("says a chosen free delivery is free", () => {
     render(<CartTotals totals={{ ...base, total: 1050 }} />)
-    expect(screen.getByTestId("cart-shipping")).toHaveTextContent("$0.00")
+    expect(screen.getByTestId("cart-shipping")).toHaveTextContent("Free")
     expect(screen.getByText("Total")).toBeInTheDocument()
   })
 

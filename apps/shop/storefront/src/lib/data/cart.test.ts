@@ -225,6 +225,20 @@ describe("setAddresses", () => {
     expect(sdk.store.cart.update).not.toHaveBeenCalled()
   })
 
+  it("asks for the state on a US address, delivery or billing", async () => {
+    const reason = "Enter the state so the address is complete."
+    await expect(
+      setAddresses(null, form({ "shipping_address.province": " " }))
+    ).resolves.toBe(reason)
+    await expect(
+      setAddresses(
+        null,
+        form({ same_as_billing: "", "billing_address.country_code": "us" })
+      )
+    ).resolves.toBe(reason)
+    expect(sdk.store.cart.update).not.toHaveBeenCalled()
+  })
+
   it("explains a phone number that cannot be right", async () => {
     await expect(
       setAddresses(null, form({ "shipping_address.phone": "555" }))

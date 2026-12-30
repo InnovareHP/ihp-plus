@@ -1,5 +1,6 @@
 "use client"
 
+import { cityLine } from "@lib/util/address"
 import React, { useEffect, useMemo, useActionState } from "react"
 
 import Input from "@modules/common/components/input"
@@ -85,9 +86,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
           {billingAddress.address_1}
           {billingAddress.address_2 ? `, ${billingAddress.address_2}` : ""}
         </span>
-        <span>
-          {billingAddress.postal_code}, {billingAddress.city}
-        </span>
+        <span>{cityLine(billingAddress)}</span>
         <span>{country}</span>
       </div>
     )

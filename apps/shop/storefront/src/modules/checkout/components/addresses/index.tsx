@@ -1,6 +1,7 @@
 "use client"
 
 import { setAddresses } from "@lib/data/cart"
+import { cityLine } from "@lib/util/address"
 import compareAddresses from "@lib/util/compare-addresses"
 import { HttpTypes } from "@medusajs/types"
 import { useToggleState } from "@medusajs/ui"
@@ -96,10 +97,7 @@ const Addresses = ({
                   {cart.shipping_address.address_1}{" "}
                   {cart.shipping_address.address_2}
                 </p>
-                <p className={line}>
-                  {cart.shipping_address.postal_code},{" "}
-                  {cart.shipping_address.city}
-                </p>
+                <p className={line}>{cityLine(cart.shipping_address)}</p>
                 <p className={line}>
                   {cart.shipping_address.country_code?.toUpperCase()}
                 </p>
@@ -134,10 +132,7 @@ const Addresses = ({
                       {cart.billing_address?.address_1}{" "}
                       {cart.billing_address?.address_2}
                     </p>
-                    <p className={line}>
-                      {cart.billing_address?.postal_code},{" "}
-                      {cart.billing_address?.city}
-                    </p>
+                    <p className={line}>{cityLine(cart.billing_address)}</p>
                     <p className={line}>
                       {cart.billing_address?.country_code?.toUpperCase()}
                     </p>
