@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { cityLine, needsState } from "./address"
+import { addressLabels, cityLine, needsState } from "./address"
 
 const us = { city: "New York", postal_code: "10118", country_code: "us" }
 
@@ -34,5 +34,12 @@ describe("needsState", () => {
     expect(needsState("us")).toBe(true)
     expect(needsState("ph")).toBe(false)
     expect(needsState("")).toBe(false)
+  })
+})
+
+describe("addressLabels", () => {
+  it("says ZIP code and State in the US only", () => {
+    expect(addressLabels("us")).toEqual({ postal: "ZIP code", state: "State" })
+    expect(addressLabels("ph").postal).toBe("Postal code")
   })
 })

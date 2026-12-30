@@ -6,7 +6,7 @@ import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
-import { needsState } from "@lib/util/address"
+import { addressLabels, needsState } from "@lib/util/address"
 import { phoneInputProps } from "@lib/util/phone"
 
 const ShippingAddress = ({
@@ -92,6 +92,8 @@ const ShippingAddress = ({
       setFormAddress(undefined, customer.email)
     }
   }, [cart]) // Add cart as a dependency
+
+  const labels = addressLabels(formData["shipping_address.country_code"])
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -181,7 +183,7 @@ const ShippingAddress = ({
           data-testid="shipping-company-input"
         />
         <Input
-          label="Postal code"
+          label={labels.postal}
           name="shipping_address.postal_code"
           autoComplete="postal-code"
           value={formData["shipping_address.postal_code"]}
@@ -208,7 +210,7 @@ const ShippingAddress = ({
           data-testid="shipping-country-select"
         />
         <Input
-          label="State / Province"
+          label={labels.state}
           name="shipping_address.province"
           autoComplete="address-level1"
           value={formData["shipping_address.province"]}

@@ -191,11 +191,12 @@ describe("setAddresses", () => {
 
   it("saves the address with the phone in the house format and moves to delivery", async () => {
     sdk.store.cart.update.mockResolvedValue({ cart: {} })
-    await expect(setAddresses(null, form({}))).rejects.toThrow(
-      "NEXT_REDIRECT /us/checkout?step=delivery"
-    )
+    await expect(
+      setAddresses(null, form({ "shipping_address.address_1": " 1 Main St" }))
+    ).rejects.toThrow("NEXT_REDIRECT /us/checkout?step=delivery")
     const body = sdk.store.cart.update.mock.calls[0]?.[1]
     expect(body.shipping_address.phone).toBe("(616) 555-0123")
+    expect(body.shipping_address.address_1).toBe("1 Main St")
     expect(body.billing_address).toEqual(body.shipping_address)
   })
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { addressLabels } from "@lib/util/address"
 import { Plus } from "@medusajs/icons"
 import { useEffect, useState, useActionState } from "react"
 
@@ -22,6 +23,9 @@ const AddAddress = ({
   region: HttpTypes.StoreRegion
   addresses: HttpTypes.StoreCustomerAddress[]
 }) => {
+  const labels = addressLabels(
+    region.countries?.length === 1 ? region.countries[0]?.iso_2 : undefined
+  )
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
@@ -121,7 +125,7 @@ const AddAddress = ({
                 />
                 <div className="grid grid-cols-[120px_1fr] gap-x-3 xsmall:grid-cols-[144px_1fr]">
                   <Input
-                    label="Postal code"
+                    label={labels.postal}
                     name="postal_code"
                     required
                     autoComplete="postal-code"
@@ -136,7 +140,7 @@ const AddAddress = ({
                   />
                 </div>
                 <Input
-                  label="Province / State"
+                  label={labels.state}
                   name="province"
                   autoComplete="address-level1"
                   data-testid="state-input"

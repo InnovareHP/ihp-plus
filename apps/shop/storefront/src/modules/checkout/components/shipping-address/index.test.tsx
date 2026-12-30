@@ -66,7 +66,7 @@ it("requires the state for a US address only", async () => {
       onChange={() => {}}
     />
   )
-  const state = screen.getByLabelText(/State \/ Province/)
+  const state = screen.getByLabelText(/^State/)
   expect(state).toBeRequired()
   await userEvent.selectOptions(
     screen.getByTestId("shipping-country-select"),

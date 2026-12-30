@@ -6,6 +6,8 @@ export type PickedAddress = {
   province: string
   postal_code: string
   country_code: string
+  /** False when only a street was picked; missing from an older shop server. */
+  has_number?: boolean
 }
 
 export const PLACES_COUNTRIES = ["us", "ph"]

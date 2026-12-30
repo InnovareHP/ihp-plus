@@ -1,6 +1,6 @@
 "use client"
 
-import { cityLine } from "@lib/util/address"
+import { addressLabels, cityLine } from "@lib/util/address"
 import React, {
   useEffect,
   useState,
@@ -50,6 +50,9 @@ const EditAddress: React.FC<EditAddressProps> = ({
     startMakingDefault(async () => {
       setDefaultError((await setDefaultShippingAddress(address.id)).error)
     })
+  const labels = addressLabels(
+    region.countries?.length === 1 ? region.countries[0]?.iso_2 : undefined
+  )
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
 
@@ -224,7 +227,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
                 />
                 <div className="grid grid-cols-[120px_1fr] gap-x-3 xsmall:grid-cols-[144px_1fr]">
                   <Input
-                    label="Postal code"
+                    label={labels.postal}
                     name="postal_code"
                     required
                     autoComplete="postal-code"
@@ -241,7 +244,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
                   />
                 </div>
                 <Input
-                  label="Province / State"
+                  label={labels.state}
                   name="province"
                   autoComplete="address-level1"
                   defaultValue={address.province || undefined}

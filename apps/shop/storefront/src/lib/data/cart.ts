@@ -495,7 +495,9 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       shipping_address: {
         first_name: formData.get("shipping_address.first_name"),
         last_name: formData.get("shipping_address.last_name"),
-        address_1: formData.get("shipping_address.address_1"),
+        address_1: String(
+          formData.get("shipping_address.address_1") ?? ""
+        ).trim(),
         address_2: formData.get("shipping_address.address_2") ?? "",
         company: formData.get("shipping_address.company"),
         postal_code: formData.get("shipping_address.postal_code"),
@@ -514,7 +516,9 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       data.billing_address = {
         first_name: formData.get("billing_address.first_name"),
         last_name: formData.get("billing_address.last_name"),
-        address_1: formData.get("billing_address.address_1"),
+        address_1: String(
+          formData.get("billing_address.address_1") ?? ""
+        ).trim(),
         address_2: formData.get("billing_address.address_2") ?? "",
         company: formData.get("billing_address.company"),
         postal_code: formData.get("billing_address.postal_code"),

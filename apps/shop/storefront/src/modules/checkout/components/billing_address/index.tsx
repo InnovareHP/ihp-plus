@@ -3,7 +3,7 @@ import Input from "@modules/common/components/input"
 import AddressAutocomplete from "@modules/common/components/address-autocomplete"
 import React, { useState } from "react"
 import CountrySelect from "../country-select"
-import { needsState } from "@lib/util/address"
+import { addressLabels, needsState } from "@lib/util/address"
 import { phoneInputProps } from "@lib/util/phone"
 
 const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
@@ -19,6 +19,8 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
     "billing_address.province": cart?.billing_address?.province || "",
     "billing_address.phone": cart?.billing_address?.phone || "",
   })
+
+  const labels = addressLabels(formData["billing_address.country_code"])
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -94,7 +96,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           data-testid="billing-company-input"
         />
         <Input
-          label="Postal code"
+          label={labels.postal}
           name="billing_address.postal_code"
           autoComplete="postal-code"
           value={formData["billing_address.postal_code"]}
@@ -119,7 +121,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           data-testid="billing-country-select"
         />
         <Input
-          label="State / Province"
+          label={labels.state}
           name="billing_address.province"
           autoComplete="address-level1"
           value={formData["billing_address.province"]}

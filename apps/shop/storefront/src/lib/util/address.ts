@@ -10,6 +10,12 @@ const isUS = (country?: string | null) => country?.toLowerCase() === "us"
 /** Carriers need the state on US labels, while other countries may not have one. */
 export const needsState = (country?: string | null) => isUS(country)
 
+/** The words shoppers in that country use for these two fields. */
+export const addressLabels = (country?: string | null) =>
+  isUS(country)
+    ? { postal: "ZIP code", state: "State" }
+    : { postal: "Postal code", state: "State / Province" }
+
 /** The city line of an address: "New York, NY 10118" in the US, postal code first elsewhere. */
 export function cityLine(address?: AddressParts | null) {
   if (!address) return ""
