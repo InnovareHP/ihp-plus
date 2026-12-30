@@ -13,6 +13,8 @@ export type Proof = {
   note?: string
   feedback?: string
   sent_at: string
+  // Set once the unanswered-proof reminder went out; a new round starts without it.
+  reminded_at?: string
   approved_at?: string
   printing_at?: string
 }
