@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { listCategories } from "@lib/data/categories"
 import BulkCta from "@modules/common/components/bulk-cta"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
+import SearchForm from "@modules/layout/components/search-form"
 import CategoryFilter from "@modules/store/components/category-filter"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -27,9 +28,13 @@ const StoreTemplate = async ({
   return (
     <>
       <div
-        className="shop-container pb-4 pt-12 small:pt-16"
+        className="shop-container pb-4 pt-6 small:pt-16"
         data-testid="category-container"
       >
+        {/* The header has no room for search on phones, so it leads the page. */}
+        <div className="mb-8 small:hidden">
+          <SearchForm wide />
+        </div>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
           <h1
             className="shop-display text-[48px] text-black small:text-[64px]"

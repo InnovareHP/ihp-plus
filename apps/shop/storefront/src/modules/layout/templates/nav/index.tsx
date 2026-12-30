@@ -29,7 +29,7 @@ export default async function Nav() {
   return (
     <div className="sticky top-0 inset-x-0 z-50 group">
       <header className="border-b-[0.5px] border-[#d9d9d9] bg-white">
-        <nav className="shop-container grid h-[60px] grid-cols-[1fr_auto_1fr] items-center small:h-[92px]">
+        <nav className="shop-container grid h-[72px] grid-cols-[1fr_auto_1fr] items-center small:h-[92px]">
           <div className="flex h-full items-center">
             <div className="h-full small:hidden">
               <SideMenu
@@ -92,10 +92,6 @@ export default async function Nav() {
             </div>
           </div>
         </nav>
-        {/* Phones and tablets keep search in view on every page. */}
-        <div className="shop-container pb-3 small:hidden">
-          <SearchForm wide />
-        </div>
       </header>
     </div>
   )

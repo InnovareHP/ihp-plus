@@ -18,7 +18,7 @@ function SearchFields({
   params?: string
   wide?: boolean
 }) {
-  // The header renders a phone copy and a desktop copy, so ids must differ.
+  // The phone menu and product lists show this next to the header's copy, so ids must differ.
   const id = useId()
   const { countryCode } = useParams()
   const router = useRouter()

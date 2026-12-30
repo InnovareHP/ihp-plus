@@ -30,7 +30,7 @@ export default function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-32 bg-canvas py-[90px]"
+      className="scroll-mt-24 bg-canvas py-[90px]"
     >
       <div className="shop-container">
         <h2
