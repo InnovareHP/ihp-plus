@@ -1,4 +1,5 @@
 import { listProducts } from "@lib/data/products"
+import { readRatings } from "@lib/data/reviews"
 import { getRegion } from "@lib/data/regions"
 import { HttpTypes } from "@medusajs/types"
 import Product from "../product-preview"
@@ -46,6 +47,9 @@ export default async function RelatedProducts({
     return null
   }
 
+  const shown = products.slice(0, 4)
+  const ratings = await readRatings(shown.map((p) => p.id))
+
   return (
     <section
       aria-labelledby="related-heading"
@@ -58,9 +62,13 @@ export default async function RelatedProducts({
         You might also like
       </h2>
       <ul className="grid grid-cols-2 gap-5 small:grid-cols-4">
-        {products.slice(0, 4).map((product) => (
+        {shown.map((product) => (
           <li key={product.id}>
-            <Product region={region} product={product} />
+            <Product
+              region={region}
+              product={product}
+              rating={ratings[product.id]}
+            />
           </li>
         ))}
       </ul>

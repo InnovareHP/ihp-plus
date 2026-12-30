@@ -8,8 +8,9 @@ const QUESTIONS: FaqItem[] = [
     q: "What’s the minimum order?",
     a: (
       <>
-        Most products start at 100 pieces, and you&apos;ll see the exact price
-        for each quantity before you check out. Ordering more than 2,000?{" "}
+        It depends on the product. Each product page shows its smallest order
+        and the exact price for every quantity before you check out. Need a very
+        large run?{" "}
         <LocalizedClientLink
           href="/quote"
           className="font-semibold text-brand-600 underline"

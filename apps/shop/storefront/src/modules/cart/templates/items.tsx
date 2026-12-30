@@ -7,9 +7,10 @@ import SkeletonCartItem from "@modules/skeletons/components/skeleton-cart-item"
 
 type ItemsTemplateProps = {
   cart?: HttpTypes.StoreCart
+  designFee?: number | null
 }
 
-const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
+const ItemsTemplate = ({ cart, designFee }: ItemsTemplateProps) => {
   const items = cart?.items
   return (
     <div>
@@ -35,6 +36,7 @@ const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
                   key={item.id}
                   item={item}
                   currencyCode={cart.currency_code}
+                  designFee={designFee}
                 />
               ))
           : repeat(5).map((i) => <SkeletonCartItem key={i} />)}

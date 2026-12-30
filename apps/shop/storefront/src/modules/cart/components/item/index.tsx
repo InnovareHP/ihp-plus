@@ -4,6 +4,7 @@ import { Text } from "@medusajs/ui"
 import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { getQuantityLimits } from "@lib/util/ihp-pricing"
+import ChangeDesign from "@modules/cart/components/change-design"
 import { cartRow } from "@modules/cart/components/item/columns"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemDesign from "@modules/common/components/line-item-design"
@@ -18,9 +19,10 @@ import { useState } from "react"
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
   currencyCode: string
+  designFee?: number | null
 }
 
-const Item = ({ item, currencyCode }: ItemProps) => {
+const Item = ({ item, currencyCode, designFee }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState(String(item.quantity))
@@ -64,7 +66,7 @@ const Item = ({ item, currencyCode }: ItemProps) => {
           item.product_handle ? `/products/${item.product_handle}` : "/cart"
         }
         aria-label={item.product_title ?? item.title}
-        className="block h-16 w-16 overflow-hidden rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 medium:h-24 medium:w-24"
+        className="block h-16 w-16 overflow-hidden rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
         <Thumbnail
           thumbnail={item.thumbnail}
@@ -87,6 +89,13 @@ const Item = ({ item, currencyCode }: ItemProps) => {
           />
         )}
         <LineItemDesign metadata={item.metadata} />
+        {!isFee && (
+          <ChangeDesign
+            item={item}
+            currencyCode={currencyCode}
+            designFee={designFee}
+          />
+        )}
       </div>
 
       <div className="col-span-2 min-w-0 medium:col-span-1">

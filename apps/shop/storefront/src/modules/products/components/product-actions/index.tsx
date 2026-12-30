@@ -28,6 +28,11 @@ import {
   designOf,
   emptyDesign,
 } from "@lib/util/design"
+import {
+  clearProductDraft,
+  readProductDraft,
+  saveProductDraft,
+} from "@lib/util/product-draft"
 import MobileActions from "./mobile-actions"
 import OrderSummary from "./order-summary"
 import QuantitySelect from "./quantity-select"
@@ -70,6 +75,7 @@ export default function ProductActions({
   const minQuantity = limits.min
   const [quantity, setQuantity] = useState(minQuantity)
   const [design, setDesign] = useState<DesignDraft>(emptyDesign)
+  const [restored, setRestored] = useState(false)
   const designMissing = designBlocker(design)
   const countryCode = useParams().countryCode as string
 
@@ -77,6 +83,21 @@ export default function ProductActions({
   useEffect(() => {
     if (!disabled) trackShop("shop.product.viewed", { product_id: product.id })
   }, [product.id, disabled])
+
+  // Reads the link and the tab's storage, which the server render cannot see, so a refresh keeps every choice.
+  useEffect(() => {
+    if (disabled) return
+    const draft = readProductDraft(product, searchParams.get("v_id"))
+    setOptions((prev) => ({ ...prev, ...draft.options }))
+    if (draft.quantity) setQuantity(draft.quantity)
+    if (draft.design) setDesign(draft.design)
+    setRestored(true)
+  }, [product.id, disabled])
+
+  // Writes the choices back to the tab's storage.
+  useEffect(() => {
+    if (restored) saveProductDraft(product.id, { options, quantity, design })
+  }, [restored, product.id, options, quantity, design])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -106,6 +127,8 @@ export default function ProductActions({
   }, [product.variants, options])
 
   useEffect(() => {
+    // Until the link's variant is read back, this would erase it.
+    if (!restored) return
     const params = new URLSearchParams(searchParams.toString())
     const value = isValidVariant ? selectedVariant?.id : null
 
@@ -119,8 +142,8 @@ export default function ProductActions({
       params.delete("v_id")
     }
 
-    router.replace(pathname + "?" + params.toString())
-  }, [selectedVariant, isValidVariant])
+    router.replace(pathname + "?" + params.toString(), { scroll: false })
+  }, [selectedVariant, isValidVariant, restored])
 
   // check if the selected variant is in stock
   const inStock = useMemo(() => {
@@ -206,6 +229,7 @@ export default function ProductActions({
         countryCode,
         metadata: { design: designOf(design) },
       })
+      clearProductDraft(product.id)
       return true
     } catch {
       // Next hides server action messages in production, so the shopper gets a plain one.

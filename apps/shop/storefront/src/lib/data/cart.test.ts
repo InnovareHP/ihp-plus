@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
+  changeDesign,
   deleteLineItem,
   placeOrder,
   setAddresses,
@@ -11,6 +12,8 @@ const sdk = vi.hoisted(() => ({
   store: {
     cart: {
       deleteLineItem: vi.fn(),
+      createLineItem: vi.fn(),
+      updateLineItem: vi.fn(),
       update: vi.fn(),
       complete: vi.fn(),
       addShippingMethod: vi.fn(),
@@ -235,5 +238,79 @@ describe("setAddresses", () => {
     await expect(setAddresses(null, form({}))).resolves.toBe(
       "Country gb is not part of the region"
     )
+  })
+})
+
+describe("changeDesign", () => {
+  const upload = { kind: "upload" as const, files: [], link: "https://x.co/a" }
+  const request = { kind: "request" as const, files: [], brief: "Navy, gold" }
+  const lines = (design: object) => ({
+    cart: {
+      id: "cart_1",
+      region_id: "reg_1",
+      items: [
+        {
+          id: "line_1",
+          variant_id: "v_1",
+          quantity: 500,
+          metadata: { note: "keep", design },
+        },
+        { id: "fee_1", quantity: 1, metadata: { design_fee_for: "r1" } },
+      ],
+    },
+  })
+  const change = (design: typeof upload | typeof request) =>
+    changeDesign({ lineId: "line_1", design, countryCode: "us" })
+
+  beforeEach(async () => {
+    vi.resetAllMocks()
+    const { getRegion } = await import("./regions")
+    vi.mocked(getRegion).mockResolvedValue({ id: "reg_1" } as never)
+    sdk.store.cart.createLineItem.mockResolvedValue({})
+    sdk.store.cart.updateLineItem.mockResolvedValue({})
+    sdk.store.cart.deleteLineItem.mockResolvedValue({})
+  })
+
+  it("edits a brief in place and keeps its link to the paid fee", async () => {
+    sdk.client.fetch.mockResolvedValue(
+      lines({ kind: "request", brief: "Old brief", ref: "r1" })
+    )
+    expect(await change(request)).toEqual({ error: null })
+    expect(sdk.store.cart.updateLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      "line_1",
+      {
+        quantity: 500,
+        metadata: { note: "keep", design: { ...request, ref: "r1" } },
+      },
+      {},
+      {}
+    )
+    expect(sdk.store.cart.deleteLineItem).not.toHaveBeenCalled()
+  })
+
+  it("drops the design fee when a request becomes an upload", async () => {
+    sdk.client.fetch.mockResolvedValue(lines({ kind: "request", ref: "r1" }))
+    expect(await change(upload)).toEqual({ error: null })
+    expect(sdk.store.cart.createLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      {
+        variant_id: "v_1",
+        quantity: 500,
+        metadata: { note: "keep", design: upload },
+      },
+      {},
+      {}
+    )
+    expect(
+      sdk.store.cart.deleteLineItem.mock.calls.map((call) => call[1])
+    ).toEqual(["line_1", "fee_1"])
+  })
+
+  it("keeps the old item when the new design is refused", async () => {
+    sdk.client.fetch.mockResolvedValue(lines({ kind: "request", ref: "r1" }))
+    sdk.store.cart.createLineItem.mockRejectedValue(new Error("no"))
+    expect((await change(upload)).error).toBeTruthy()
+    expect(sdk.store.cart.deleteLineItem).not.toHaveBeenCalled()
   })
 })

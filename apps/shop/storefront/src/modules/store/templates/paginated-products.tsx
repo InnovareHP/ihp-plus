@@ -1,7 +1,9 @@
 import { listProductsWithSort } from "@lib/data/products"
+import { readRatings } from "@lib/data/reviews"
 import { getRegion } from "@lib/data/regions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ProductPreview from "@modules/products/components/product-preview"
+import NoResults from "@modules/store/components/no-results"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
@@ -75,15 +77,7 @@ export default async function PaginatedProducts({
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
   if (query && !products.length) {
-    return (
-      <p role="status" className="text-base text-ink-muted">
-        No products match &ldquo;{query}&rdquo;. Try another word or{" "}
-        <LocalizedClientLink href="/store" className="text-brand-600 underline">
-          see all products
-        </LocalizedClientLink>
-        .
-      </p>
-    )
+    return <NoResults query={query} region={region} countryCode={countryCode} />
   }
 
   if (!products.length) {
@@ -98,6 +92,8 @@ export default async function PaginatedProducts({
     )
   }
 
+  const ratings = await readRatings(products.map((p) => p.id))
+
   return (
     <>
       <ul
@@ -107,7 +103,11 @@ export default async function PaginatedProducts({
         {products.map((p) => {
           return (
             <li key={p.id}>
-              <ProductPreview product={p} region={region} />
+              <ProductPreview
+                product={p}
+                region={region}
+                rating={ratings[p.id]}
+              />
             </li>
           )
         })}

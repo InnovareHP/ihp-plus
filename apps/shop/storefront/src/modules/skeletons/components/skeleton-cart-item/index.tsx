@@ -6,9 +6,7 @@ const bone = "bg-gray-100 animate-pulse motion-reduce:animate-none"
 const SkeletonCartItem = () => {
   return (
     <li className={cartRow}>
-      <div
-        className={`aspect-square w-16 rounded-[10px] medium:w-24 ${bone}`}
-      />
+      <div className={`aspect-square w-16 rounded-[10px] ${bone}`} />
       <div className="col-span-2 flex flex-col gap-y-2 medium:col-span-1">
         <div className={`h-5 w-32 rounded-base ${bone}`} />
         <div className={`h-4 w-24 rounded-base ${bone}`} />

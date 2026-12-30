@@ -15,9 +15,9 @@ const STEPS: Omit<StepRowProps, "number">[] = [
     body: "Choose your product and quantity. Your total updates as you go, so you know the cost before you check out.",
     points: [
       "Choose size, paper or color options.",
-      "Order from 100 pieces. The more you order, the less you pay per piece.",
+      "Each product shows its smallest order. The more you order, the less you pay per piece.",
       <>
-        Over 2,000 pieces?{" "}
+        Need a very large run?{" "}
         <LocalizedClientLink href="/quote" className={inlineLink}>
           Talk to our team
         </LocalizedClientLink>{" "}
