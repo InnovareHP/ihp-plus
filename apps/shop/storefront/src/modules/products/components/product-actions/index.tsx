@@ -202,7 +202,9 @@ export default function ProductActions({
     .filter((option) => !options[option.id])
     .map((option) => option.title?.toLowerCase())
   const actionLabel = !isValidVariant
-    ? missingOptions.length
+    ? missingOptions.length > 2
+      ? "Choose your options"
+      : missingOptions.length
       ? `Choose ${missingOptions.join(" and ")}`
       : "Choose another combination"
     : !quote

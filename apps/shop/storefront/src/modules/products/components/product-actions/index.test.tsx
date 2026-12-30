@@ -70,4 +70,31 @@ describe("ProductActions", () => {
     )
     expect(nav.replace).not.toHaveBeenCalled()
   })
+
+  it("names up to two missing options and shortens a longer list", () => {
+    const withOptions = (...titles: string[]) => ({
+      ...product,
+      options: titles.map((title) => ({ id: title, title, values: [] })),
+    })
+    const { unmount } = render(
+      <ProductActions
+        product={withOptions("Finish", "Paper") as never}
+        region={region}
+      />
+    )
+    expect(
+      screen.getAllByRole("button", { name: "Choose finish and paper" })[0]
+    ).toBeDisabled()
+    unmount()
+
+    render(
+      <ProductActions
+        product={withOptions("Orientation", "Finish", "Paper") as never}
+        region={region}
+      />
+    )
+    expect(
+      screen.getAllByRole("button", { name: "Choose your options" })[0]
+    ).toBeDisabled()
+  })
 })

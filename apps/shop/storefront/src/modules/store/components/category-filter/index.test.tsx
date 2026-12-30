@@ -53,4 +53,17 @@ describe("CategoryFilter", () => {
     )
     expect(container).toBeEmptyDOMElement()
   })
+
+  it("brings the category being shown into the middle of the row", () => {
+    const rect = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        return this.tagName === "UL"
+          ? new DOMRect(0, 0, 300, 50)
+          : new DOMRect(400, 0, 100, 44)
+      })
+    render(<CategoryFilter categories={categories} current="stickers" />)
+    expect(screen.getByRole("list").scrollLeft).toBe(300)
+    rect.mockRestore()
+  })
 })
