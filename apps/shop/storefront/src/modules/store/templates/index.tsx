@@ -28,9 +28,13 @@ const StoreTemplate = async ({
   return (
     <>
       <div
-        className="shop-container pb-4 pt-12 small:pt-16"
+        className="shop-container pb-4 pt-6 small:pt-16"
         data-testid="category-container"
       >
+        {/* The header has no room for search on phones, so it leads the page. */}
+        <div className="mb-8 small:hidden">
+          <SearchForm wide />
+        </div>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
           <h1
             className="shop-display text-[48px] text-black small:text-[64px]"
@@ -39,10 +43,6 @@ const StoreTemplate = async ({
             {query ? `Results for “${query}”` : "All products"}
           </h1>
           <RefinementList sortBy={sort} />
-        </div>
-        {/* The header has no room for search on phones. */}
-        <div className="mb-4 small:hidden">
-          <SearchForm wide />
         </div>
         <CategoryFilter
           categories={categories}

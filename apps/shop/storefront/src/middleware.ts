@@ -60,11 +60,41 @@ async function getRegionMap(cacheId: string) {
   return regionMap
 }
 
+// Self-contained, because no page or stylesheet can be relied on while the shop API is down.
+const UNAVAILABLE_PAGE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop temporarily unavailable | IHP+ Print Shop</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#222;font-family:Poppins,system-ui,sans-serif;line-height:1.5}
+main{max-width:32rem;padding:24px}
+h1{margin:0 0 16px;font-size:32px;line-height:1.2}
+p{margin:0 0 24px}
+a{display:inline-flex;min-height:44px;align-items:center;padding:0 22px;border-radius:4px;background:#1346c5;color:#fff;font-weight:600;text-decoration:none}
+a:hover{background:#0b286b}
+a:focus-visible{outline:2px solid #1346c5;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>The shop is temporarily unavailable</h1>
+<p>We're having trouble loading the shop. Please try again in a few minutes.</p>
+<a href="">Try again</a>
+</main>
+</body>
+</html>`
+
 const unavailable = () =>
-  new NextResponse(
-    "The shop is temporarily unavailable. Please try again in a few minutes.",
-    { status: 503, headers: { "Retry-After": "60" } }
-  )
+  new NextResponse(UNAVAILABLE_PAGE, {
+    status: 503,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Retry-After": "60",
+    },
+  })
 
 /**
  * Fetches regions from Medusa and sets the region cookie.

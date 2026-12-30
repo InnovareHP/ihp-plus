@@ -6,6 +6,7 @@ import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
+import { addressLabels, needsState } from "@lib/util/address"
 import { phoneInputProps } from "@lib/util/phone"
 
 const ShippingAddress = ({
@@ -31,6 +32,7 @@ const ShippingAddress = ({
     "shipping_address.first_name": start?.first_name || "",
     "shipping_address.last_name": start?.last_name || "",
     "shipping_address.address_1": start?.address_1 || "",
+    "shipping_address.address_2": start?.address_2 || "",
     "shipping_address.company": start?.company || "",
     "shipping_address.postal_code": start?.postal_code || "",
     "shipping_address.city": start?.city || "",
@@ -64,6 +66,7 @@ const ShippingAddress = ({
         "shipping_address.first_name": address?.first_name || "",
         "shipping_address.last_name": address?.last_name || "",
         "shipping_address.address_1": address?.address_1 || "",
+        "shipping_address.address_2": address?.address_2 || "",
         "shipping_address.company": address?.company || "",
         "shipping_address.postal_code": address?.postal_code || "",
         "shipping_address.city": address?.city || "",
@@ -89,6 +92,8 @@ const ShippingAddress = ({
       setFormAddress(undefined, customer.email)
     }
   }, [cart]) // Add cart as a dependency
+
+  const labels = addressLabels(formData["shipping_address.country_code"])
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -162,48 +167,66 @@ const ShippingAddress = ({
           data-testid="shipping-address-input"
         />
         <Input
-          label="Company"
-          name="shipping_address.company"
-          value={formData["shipping_address.company"]}
+          label="Apartment, suite, etc."
+          name="shipping_address.address_2"
+          autoComplete="address-line2"
+          value={formData["shipping_address.address_2"]}
           onChange={handleChange}
-          autoComplete="organization"
-          data-testid="shipping-company-input"
+          data-testid="shipping-address-2-input"
         />
-        <Input
-          label="Postal code"
-          name="shipping_address.postal_code"
-          autoComplete="postal-code"
-          value={formData["shipping_address.postal_code"]}
-          onChange={handleChange}
-          required
-          data-testid="shipping-postal-code-input"
-        />
-        <Input
-          label="City"
-          name="shipping_address.city"
-          autoComplete="address-level2"
-          value={formData["shipping_address.city"]}
-          onChange={handleChange}
-          required
-          data-testid="shipping-city-input"
-        />
-        <CountrySelect
-          name="shipping_address.country_code"
-          autoComplete="country"
-          region={cart?.region}
-          value={formData["shipping_address.country_code"]}
-          onChange={handleChange}
-          required
-          data-testid="shipping-country-select"
-        />
-        <Input
-          label="State / Province"
-          name="shipping_address.province"
-          autoComplete="address-level1"
-          value={formData["shipping_address.province"]}
-          onChange={handleChange}
-          data-testid="shipping-province-input"
-        />
+        <div className="small:col-span-2">
+          <Input
+            label="Company"
+            name="shipping_address.company"
+            value={formData["shipping_address.company"]}
+            onChange={handleChange}
+            autoComplete="organization"
+            data-testid="shipping-company-input"
+          />
+        </div>
+        {/* The order a US address is written in, on one line where it fits. */}
+        <div className="grid grid-cols-2 gap-4 small:col-span-2 small:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 small:col-span-1">
+            <Input
+              label="City"
+              name="shipping_address.city"
+              autoComplete="address-level2"
+              value={formData["shipping_address.city"]}
+              onChange={handleChange}
+              required
+              data-testid="shipping-city-input"
+            />
+          </div>
+          <Input
+            label={labels.state}
+            name="shipping_address.province"
+            autoComplete="address-level1"
+            value={formData["shipping_address.province"]}
+            onChange={handleChange}
+            required={needsState(formData["shipping_address.country_code"])}
+            data-testid="shipping-province-input"
+          />
+          <Input
+            label={labels.postal}
+            name="shipping_address.postal_code"
+            autoComplete="postal-code"
+            value={formData["shipping_address.postal_code"]}
+            onChange={handleChange}
+            required
+            data-testid="shipping-postal-code-input"
+          />
+        </div>
+        <div className="small:col-span-2">
+          <CountrySelect
+            name="shipping_address.country_code"
+            autoComplete="country"
+            region={cart?.region}
+            value={formData["shipping_address.country_code"]}
+            onChange={handleChange}
+            required
+            data-testid="shipping-country-select"
+          />
+        </div>
       </div>
       <div className="my-8">
         <Checkbox

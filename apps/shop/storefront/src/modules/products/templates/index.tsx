@@ -4,6 +4,7 @@ import React, { Suspense } from "react"
 import ImageGallery from "@modules/products/components/image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductBreadcrumb from "@modules/products/components/product-breadcrumb"
+import ProductRating from "@modules/products/components/product-rating"
 import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
@@ -34,14 +35,22 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
     <>
       <ProductBreadcrumb product={product} />
       <div
-        className="shop-container grid grid-cols-1 items-start gap-y-8 pt-2 small:grid-cols-[433px_1fr] small:grid-rows-[auto_1fr] small:gap-x-[52px] small:pt-4"
+        className="shop-container grid grid-cols-1 items-start gap-y-8 pt-2 small:grid-cols-[433px_1fr] small:gap-x-[52px] small:pt-4"
         data-testid="product-container"
       >
-        <div className="min-w-0 small:pt-2">
+        {/* The options are far taller than the picture, so it follows the shopper down on wide screens. */}
+        <div className="min-w-0 small:sticky small:top-[116px] small:row-span-2 small:mt-2">
           <ImageGallery images={images} title={product.title} />
         </div>
-        <div className="flex min-w-0 flex-col gap-y-6 small:col-start-2 small:row-span-2 small:row-start-1">
-          <ProductInfo product={product} />
+        <div className="flex min-w-0 flex-col gap-y-6 small:col-start-2">
+          <ProductInfo
+            product={product}
+            rating={
+              <Suspense fallback={null}>
+                <ProductRating productId={product.id} />
+              </Suspense>
+            }
+          />
           <Suspense
             fallback={
               <ProductActions
@@ -54,8 +63,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
             <ProductActionsWrapper id={product.id} region={region} />
           </Suspense>
         </div>
-        {/* Last in the source so phones show the name and price before the fine print. */}
-        <div className="min-w-0">
+        <div className="min-w-0 small:col-start-2">
           <ProductTabs product={product} />
         </div>
       </div>

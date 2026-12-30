@@ -3,9 +3,10 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 type ProductInfoProps = {
   product: HttpTypes.StoreProduct
+  rating?: React.ReactNode
 }
 
-const ProductInfo = ({ product }: ProductInfoProps) => {
+const ProductInfo = ({ product, rating }: ProductInfoProps) => {
   return (
     <div id="product-info" className="flex flex-col gap-y-3">
       {product.collection && (
@@ -22,6 +23,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
       >
         {product.title}
       </h1>
+      {rating}
       <p
         className="max-w-[605px] whitespace-pre-line text-base text-ink"
         data-testid="product-description"

@@ -74,6 +74,7 @@ describe('picking an address', () => {
       province: 'NY',
       postal_code: '10118',
       country_code: 'us',
+      has_number: true,
     })
     expect(places.send.mock.calls[0]?.[0]).toBeInstanceOf(GetPlaceCommand)
   })
@@ -98,6 +99,7 @@ describe('picking an address', () => {
       province: 'Metro Manila',
       postal_code: '1210',
       country_code: 'ph',
+      has_number: true,
     })
   })
 
@@ -109,6 +111,11 @@ describe('picking an address', () => {
     expect(picked.province).toBe('Cavite')
   })
 
+  it('knows a numbered street such as 5th Ave still lacks its street number', () => {
+    const picked = toPickedAddress({ Street: '5th Ave', Locality: 'New York' }, 'us')
+    expect(picked).toMatchObject({ address_1: '5th Ave', has_number: false })
+  })
+
   it('leaves fields blank rather than guessing when the place has no detail', () => {
     expect(toPickedAddress(undefined, 'us')).toEqual({
       address_1: '',
@@ -116,6 +123,7 @@ describe('picking an address', () => {
       province: '',
       postal_code: '',
       country_code: 'us',
+      has_number: false,
     })
   })
 })

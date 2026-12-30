@@ -16,7 +16,7 @@ const LineItemOptions = ({
     <Text
       data-testid={dataTestid}
       data-value={dataValue}
-      className="inline-block w-full overflow-hidden text-ellipsis text-sm text-ink-muted"
+      className="inline-block w-full overflow-hidden text-ellipsis text-sm text-ink-muted [overflow-wrap:anywhere]"
     >
       Variant: {variant?.title}
     </Text>

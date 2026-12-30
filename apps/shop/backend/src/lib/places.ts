@@ -17,6 +17,8 @@ export interface PickedAddress {
   province: string
   postal_code: string
   country_code: string
+  // False when only a street was picked, so checkout can ask for the number.
+  has_number: boolean
 }
 
 // The shop's two regions; Amazon Location filters by ISO 3166 alpha-3.
@@ -107,6 +109,7 @@ export function toPickedAddress(address: Address | undefined, country: string): 
     postal_code:
       (country === 'us' ? address?.PostalCode?.split('-')[0] : address?.PostalCode) ?? '',
     country_code: country,
+    has_number: Boolean(address?.AddressNumber),
   }
 }
 

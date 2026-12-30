@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
+  changeDesign,
   deleteLineItem,
   placeOrder,
   setAddresses,
@@ -11,6 +12,8 @@ const sdk = vi.hoisted(() => ({
   store: {
     cart: {
       deleteLineItem: vi.fn(),
+      createLineItem: vi.fn(),
+      updateLineItem: vi.fn(),
       update: vi.fn(),
       complete: vi.fn(),
       addShippingMethod: vi.fn(),
@@ -188,12 +191,30 @@ describe("setAddresses", () => {
 
   it("saves the address with the phone in the house format and moves to delivery", async () => {
     sdk.store.cart.update.mockResolvedValue({ cart: {} })
-    await expect(setAddresses(null, form({}))).rejects.toThrow(
-      "NEXT_REDIRECT /us/checkout?step=delivery"
-    )
+    await expect(
+      setAddresses(null, form({ "shipping_address.address_1": " 1 Main St" }))
+    ).rejects.toThrow("NEXT_REDIRECT /us/checkout?step=delivery")
     const body = sdk.store.cart.update.mock.calls[0]?.[1]
     expect(body.shipping_address.phone).toBe("(616) 555-0123")
+    expect(body.shipping_address.address_1).toBe("1 Main St")
     expect(body.billing_address).toEqual(body.shipping_address)
+  })
+
+  it("keeps the suite for both the delivery and a separate billing address", async () => {
+    sdk.store.cart.update.mockResolvedValue({ cart: {} })
+    await expect(
+      setAddresses(
+        null,
+        form({
+          "shipping_address.address_2": "Suite 400",
+          same_as_billing: "",
+          "billing_address.address_2": "Floor 2",
+        })
+      )
+    ).rejects.toThrow("NEXT_REDIRECT")
+    const body = sdk.store.cart.update.mock.calls[0]?.[1]
+    expect(body.shipping_address.address_2).toBe("Suite 400")
+    expect(body.billing_address.address_2).toBe("Floor 2")
   })
 
   it("asks for a phone the carrier can call", async () => {
@@ -202,6 +223,20 @@ describe("setAddresses", () => {
     ).resolves.toBe(
       "Enter a phone number so the carrier can reach you about the delivery."
     )
+    expect(sdk.store.cart.update).not.toHaveBeenCalled()
+  })
+
+  it("asks for the state on a US address, delivery or billing", async () => {
+    const reason = "Enter the state so the address is complete."
+    await expect(
+      setAddresses(null, form({ "shipping_address.province": " " }))
+    ).resolves.toBe(reason)
+    await expect(
+      setAddresses(
+        null,
+        form({ same_as_billing: "", "billing_address.country_code": "us" })
+      )
+    ).resolves.toBe(reason)
     expect(sdk.store.cart.update).not.toHaveBeenCalled()
   })
 
@@ -218,5 +253,79 @@ describe("setAddresses", () => {
     await expect(setAddresses(null, form({}))).resolves.toBe(
       "Country gb is not part of the region"
     )
+  })
+})
+
+describe("changeDesign", () => {
+  const upload = { kind: "upload" as const, files: [], link: "https://x.co/a" }
+  const request = { kind: "request" as const, files: [], brief: "Navy, gold" }
+  const lines = (design: object) => ({
+    cart: {
+      id: "cart_1",
+      region_id: "reg_1",
+      items: [
+        {
+          id: "line_1",
+          variant_id: "v_1",
+          quantity: 500,
+          metadata: { note: "keep", design },
+        },
+        { id: "fee_1", quantity: 1, metadata: { design_fee_for: "r1" } },
+      ],
+    },
+  })
+  const change = (design: typeof upload | typeof request) =>
+    changeDesign({ lineId: "line_1", design, countryCode: "us" })
+
+  beforeEach(async () => {
+    vi.resetAllMocks()
+    const { getRegion } = await import("./regions")
+    vi.mocked(getRegion).mockResolvedValue({ id: "reg_1" } as never)
+    sdk.store.cart.createLineItem.mockResolvedValue({})
+    sdk.store.cart.updateLineItem.mockResolvedValue({})
+    sdk.store.cart.deleteLineItem.mockResolvedValue({})
+  })
+
+  it("edits a brief in place and keeps its link to the paid fee", async () => {
+    sdk.client.fetch.mockResolvedValue(
+      lines({ kind: "request", brief: "Old brief", ref: "r1" })
+    )
+    expect(await change(request)).toEqual({ error: null })
+    expect(sdk.store.cart.updateLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      "line_1",
+      {
+        quantity: 500,
+        metadata: { note: "keep", design: { ...request, ref: "r1" } },
+      },
+      {},
+      {}
+    )
+    expect(sdk.store.cart.deleteLineItem).not.toHaveBeenCalled()
+  })
+
+  it("drops the design fee when a request becomes an upload", async () => {
+    sdk.client.fetch.mockResolvedValue(lines({ kind: "request", ref: "r1" }))
+    expect(await change(upload)).toEqual({ error: null })
+    expect(sdk.store.cart.createLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      {
+        variant_id: "v_1",
+        quantity: 500,
+        metadata: { note: "keep", design: upload },
+      },
+      {},
+      {}
+    )
+    expect(
+      sdk.store.cart.deleteLineItem.mock.calls.map((call) => call[1])
+    ).toEqual(["line_1", "fee_1"])
+  })
+
+  it("keeps the old item when the new design is refused", async () => {
+    sdk.client.fetch.mockResolvedValue(lines({ kind: "request", ref: "r1" }))
+    sdk.store.cart.createLineItem.mockRejectedValue(new Error("no"))
+    expect((await change(upload)).error).toBeTruthy()
+    expect(sdk.store.cart.deleteLineItem).not.toHaveBeenCalled()
   })
 })

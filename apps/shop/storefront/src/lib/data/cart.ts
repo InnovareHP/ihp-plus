@@ -1,7 +1,8 @@
 "use server"
 
+import { needsState } from "@lib/util/address"
 import { sdk } from "@lib/config"
-import { fileLink, type DesignFile } from "@lib/util/design"
+import { fileLink, type Design, type DesignFile } from "@lib/util/design"
 import medusaError from "@lib/util/medusa-error"
 import { actionMessage, type ActionResult } from "@lib/util/action-message"
 import { HttpTypes } from "@medusajs/types"
@@ -118,17 +119,29 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
     .catch(medusaError)
 }
 
-export async function addToCart({
-  variantId,
-  quantity,
-  countryCode,
-  metadata,
-}: {
+type NewLine = {
   variantId: string
   quantity: number
   countryCode: string
   metadata?: Record<string, unknown>
-}) {
+}
+
+export async function addToCart(line: NewLine) {
+  await createLine(line)
+  const design = line.metadata?.design as { kind?: string } | undefined
+  await trackShop("shop.cart.item_added", {
+    variant_id: line.variantId,
+    quantity: line.quantity,
+    design: design?.kind ?? null,
+  })
+}
+
+async function createLine({
+  variantId,
+  quantity,
+  countryCode,
+  metadata,
+}: NewLine) {
   if (!variantId) {
     throw new Error("Missing variant ID when adding to cart")
   }
@@ -168,11 +181,77 @@ export async function addToCart({
       revalidateTag(fulfillmentCacheTag)
     })
     .catch(medusaError)
-  await trackShop("shop.cart.item_added", {
-    variant_id: variantId,
-    quantity,
-    design: (design?.kind as string | undefined) ?? null,
-  })
+}
+
+/** Swaps the artwork or brief on a cart line, keeping the product, options and quantity. */
+export async function changeDesign({
+  lineId,
+  design,
+  countryCode,
+}: {
+  lineId: string
+  design: Design
+  countryCode: string
+}): Promise<ActionResult> {
+  const failed = "We couldn't change the design. Try again."
+  const cartId = await getCartId()
+  const cart = cartId
+    ? await retrieveCart(
+        cartId,
+        "items.id,items.quantity,items.variant_id,items.metadata"
+      )
+    : null
+  const line = cart?.items?.find((item) => item.id === lineId)
+  if (!cartId || !line?.variant_id) {
+    return { error: "This item is no longer in your cart. Refresh the page." }
+  }
+  const current = line.metadata?.design as
+    | { kind?: string; ref?: string }
+    | undefined
+
+  // The design-service fee comes and goes with a request, so switching kinds replaces the line.
+  if ((design.kind === "request") !== (current?.kind === "request")) {
+    try {
+      await createLine({
+        variantId: line.variant_id,
+        quantity: line.quantity,
+        countryCode,
+        metadata: { ...line.metadata, design },
+      })
+    } catch (error) {
+      return { error: actionMessage(error, failed) }
+    }
+    try {
+      await deleteLineItem(lineId)
+    } catch {
+      return {
+        error:
+          "Your new design was added, but the old item is still in your cart. Remove the old one before you check out.",
+      }
+    }
+    return { error: null }
+  }
+
+  try {
+    await sdk.store.cart.updateLineItem(
+      cartId,
+      lineId,
+      {
+        quantity: line.quantity,
+        metadata: {
+          ...line.metadata,
+          // The ref ties a request to the fee already paid for in this cart.
+          design: current?.ref ? { ...design, ref: current.ref } : design,
+        },
+      },
+      {},
+      { ...(await getAuthHeaders()) }
+    )
+  } catch (error) {
+    return { error: actionMessage(error, failed) }
+  }
+  revalidateTag(await getCacheTag("carts"))
+  return { error: null }
 }
 
 export async function updateLineItem({
@@ -416,8 +495,10 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       shipping_address: {
         first_name: formData.get("shipping_address.first_name"),
         last_name: formData.get("shipping_address.last_name"),
-        address_1: formData.get("shipping_address.address_1"),
-        address_2: "",
+        address_1: String(
+          formData.get("shipping_address.address_1") ?? ""
+        ).trim(),
+        address_2: formData.get("shipping_address.address_2") ?? "",
         company: formData.get("shipping_address.company"),
         postal_code: formData.get("shipping_address.postal_code"),
         city: formData.get("shipping_address.city"),
@@ -435,8 +516,10 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       data.billing_address = {
         first_name: formData.get("billing_address.first_name"),
         last_name: formData.get("billing_address.last_name"),
-        address_1: formData.get("billing_address.address_1"),
-        address_2: "",
+        address_1: String(
+          formData.get("billing_address.address_1") ?? ""
+        ).trim(),
+        address_2: formData.get("billing_address.address_2") ?? "",
         company: formData.get("billing_address.company"),
         postal_code: formData.get("billing_address.postal_code"),
         city: formData.get("billing_address.city"),
@@ -444,6 +527,10 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         province: formData.get("billing_address.province"),
         phone: phoneOrThrow(formData.get("billing_address.phone")),
       }
+    for (const address of [data.shipping_address, data.billing_address]) {
+      if (needsState(address.country_code) && !address.province?.trim())
+        throw new Error("Enter the state so the address is complete.")
+    }
     await updateCart(data)
   } catch (e: any) {
     return e.message
@@ -476,12 +563,14 @@ export async function placeOrder(cartId?: string): Promise<ActionResult> {
   try {
     cartRes = await sdk.store.cart.complete(id, {}, headers)
   } catch (error) {
+    await trackShop("shop.payment.failed", { reason: "order_error" })
     return { error: actionMessage(error, failed) }
   }
   revalidateTag(await getCacheTag("carts"))
 
   // Medusa answers a failed completion (e.g. a declined payment) with the cart and an error.
   if (cartRes.type !== "order") {
+    await trackShop("shop.payment.failed", { reason: "order_refused" })
     return { error: cartRes.error?.message || failed }
   }
 

@@ -23,6 +23,9 @@ const OrderCard = ({ order }: OrderCardProps) => {
     return order.items?.length ?? 0
   }, [order])
 
+  // Four tiles fit a row, so the last one becomes a count only when there are more products.
+  const shown = numberOfProducts > 4 ? 3 : 4
+
   return (
     <div
       className="flex flex-col gap-y-5 rounded-[10px] border border-[#d9d9d9] bg-white p-5"
@@ -50,7 +53,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-4 xsmall:grid-cols-4">
-        {order.items?.slice(0, 3).map((i) => {
+        {order.items?.slice(0, shown).map((i) => {
           return (
             <div
               key={i.id}
@@ -85,7 +88,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
         {numberOfProducts > 4 && (
           <div className="flex aspect-square w-full flex-col items-center justify-center rounded-[10px] bg-canvas">
             <span className="text-sm font-semibold text-ink">
-              + {numberOfLines - 4}
+              + {numberOfProducts - shown}
             </span>
             <span className="text-sm text-ink-muted">more</span>
           </div>

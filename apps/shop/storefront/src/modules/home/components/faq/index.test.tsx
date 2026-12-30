@@ -8,7 +8,9 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ countryCode: "us" }) }))
 describe("Faq", () => {
   it("opens the first answer and leaves the rest for the shopper to expand", () => {
     render(<Faq />)
-    expect(screen.getByText(/Most products start at 100 pieces/)).toBeVisible()
+    expect(
+      screen.getByText(/Each product page shows its smallest order/)
+    ).toBeVisible()
     expect(
       screen.getByText(/We'll email you a tracking link/)
     ).not.toBeVisible()

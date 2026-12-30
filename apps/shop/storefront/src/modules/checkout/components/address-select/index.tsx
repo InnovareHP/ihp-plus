@@ -1,3 +1,4 @@
+import { cityLine } from "@lib/util/address"
 import { Listbox, Transition } from "@headlessui/react"
 import { ChevronUpDown } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
@@ -97,13 +98,8 @@ const AddressSelect = ({
                             <span>, {address.address_2}</span>
                           )}
                         </span>
-                        <span>
-                          {address.postal_code}, {address.city}
-                        </span>
-                        <span>
-                          {address.province && `${address.province}, `}
-                          {address.country_code?.toUpperCase()}
-                        </span>
+                        <span>{cityLine(address)}</span>
+                        <span>{address.country_code?.toUpperCase()}</span>
                       </div>
                     </div>
                   </div>

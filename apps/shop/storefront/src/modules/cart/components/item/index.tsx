@@ -1,9 +1,11 @@
 "use client"
 
-import { Table, Text, clx } from "@medusajs/ui"
+import { Text } from "@medusajs/ui"
 import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { getQuantityLimits } from "@lib/util/ihp-pricing"
+import ChangeDesign from "@modules/cart/components/change-design"
+import { cartRow } from "@modules/cart/components/item/columns"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemDesign from "@modules/common/components/line-item-design"
 import LineItemOptions from "@modules/common/components/line-item-options"
@@ -16,11 +18,11 @@ import { useState } from "react"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
-  type?: "full" | "preview"
   currencyCode: string
+  designFee?: number | null
 }
 
-const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
+const Item = ({ item, currencyCode, designFee }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState(String(item.quantity))
@@ -58,33 +60,22 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   }
 
   return (
-    <Table.Row
-      className="w-full border-b border-[#d9d9d9] hover:bg-transparent"
-      data-testid="product-row"
-    >
-      <Table.Cell
-        className={clx("!pl-0 py-5 pr-4 w-24", {
-          "hidden xsmall:table-cell": type === "full",
-        })}
+    <li className={cartRow} data-testid="product-row">
+      <LocalizedClientLink
+        href={
+          item.product_handle ? `/products/${item.product_handle}` : "/cart"
+        }
+        aria-label={item.product_title ?? item.title}
+        className="block h-16 w-16 overflow-hidden rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
-        <LocalizedClientLink
-          href={
-            item.product_handle ? `/products/${item.product_handle}` : "/cart"
-          }
-          className={clx("flex overflow-hidden rounded-[10px]", {
-            "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
-          })}
-        >
-          <Thumbnail
-            thumbnail={item.thumbnail}
-            images={item.variant?.product?.images}
-            size="square"
-          />
-        </LocalizedClientLink>
-      </Table.Cell>
+        <Thumbnail
+          thumbnail={item.thumbnail}
+          images={item.variant?.product?.images}
+          size="square"
+        />
+      </LocalizedClientLink>
 
-      <Table.Cell className="text-left">
+      <div className="col-span-2 min-w-0 medium:col-span-1">
         <Text
           className="text-base font-semibold text-ink"
           data-testid="product-title"
@@ -98,93 +89,89 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
           />
         )}
         <LineItemDesign metadata={item.metadata} />
-      </Table.Cell>
+        {!isFee && (
+          <ChangeDesign
+            item={item}
+            currencyCode={currencyCode}
+            designFee={designFee}
+          />
+        )}
+      </div>
 
-      {type === "full" && isFee && (
-        <Table.Cell>
-          <Text className="text-sm text-ink">1</Text>
-        </Table.Cell>
-      )}
-
-      {type === "full" && !isFee && (
-        <Table.Cell>
-          <div className="flex items-center gap-1 small:gap-2">
-            <DeleteButton
-              id={item.id}
-              onError={setError}
-              data-testid="product-delete-button"
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              className="h-11 w-16 small:w-24 rounded-base border border-ink bg-white px-2 text-center text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-[invalid=true]:border-rose-600"
-              value={draft}
-              onChange={(event) =>
-                setDraft(event.target.value.replace(/\D/g, ""))
-              }
-              onBlur={commitQuantity}
-              onKeyDown={(event) => event.key === "Enter" && commitQuantity()}
-              readOnly={updating}
-              aria-label={`Quantity for ${item.product_title}`}
-              aria-invalid={!!error}
-              aria-describedby={`qty-help-${item.id}${
-                error ? ` qty-error-${item.id}` : ""
-              }`}
-              data-testid="product-select-button"
-            />
-            {updating && <Spinner />}
-          </div>
-          <p id={`qty-help-${item.id}`} className="pt-1 text-xs text-ink-muted">
-            Minimum order {min.toLocaleString("en-US")}
+      <div className="col-span-2 min-w-0 medium:col-span-1">
+        {isFee ? (
+          <p className="text-sm text-ink">
+            <span className="medium:sr-only">Quantity </span>1
           </p>
-          {error && (
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <DeleteButton
+                id={item.id}
+                onError={setError}
+                data-testid="product-delete-button"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                className="h-11 w-24 rounded-base border border-ink bg-white px-2 text-center text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-[invalid=true]:border-rose-600"
+                value={draft}
+                onChange={(event) =>
+                  setDraft(event.target.value.replace(/\D/g, ""))
+                }
+                onBlur={commitQuantity}
+                onKeyDown={(event) => event.key === "Enter" && commitQuantity()}
+                readOnly={updating}
+                aria-label={`Quantity for ${item.product_title}`}
+                aria-invalid={!!error}
+                aria-describedby={`qty-help-${item.id}${
+                  error ? ` qty-error-${item.id}` : ""
+                }`}
+                data-testid="product-select-button"
+              />
+              {updating && <Spinner />}
+            </div>
             <p
-              id={`qty-error-${item.id}`}
-              role="alert"
-              className="pt-1 text-xs text-rose-700"
-              data-testid="product-error-message"
+              id={`qty-help-${item.id}`}
+              className="pt-1 text-xs text-ink-muted"
             >
-              {error}
+              Minimum order {min.toLocaleString("en-US")}
             </p>
-          )}
-        </Table.Cell>
-      )}
+            {error && (
+              <p
+                id={`qty-error-${item.id}`}
+                role="alert"
+                className="pt-1 text-xs text-rose-700"
+                data-testid="product-error-message"
+              >
+                {error}
+              </p>
+            )}
+          </>
+        )}
+      </div>
 
-      {type === "full" && (
-        <Table.Cell className="hidden small:table-cell">
+      {/* One stacked block on narrow screens, two columns of the row on wide ones. */}
+      <div className="flex flex-col items-end medium:contents">
+        <div className="flex items-end gap-x-1 text-sm text-ink-muted">
           <LineItemUnitPrice
             item={item}
             style="tight"
             currencyCode={currencyCode}
           />
-        </Table.Cell>
-      )}
-
-      <Table.Cell className="!pr-0">
-        <span
-          className={clx("!pr-0", {
-            "flex flex-col items-end h-full justify-center": type === "preview",
-          })}
-        >
-          {type === "preview" && (
-            <span className="flex gap-x-1 ">
-              <Text className="text-ink-muted">{item.quantity}x </Text>
-              <LineItemUnitPrice
-                item={item}
-                style="tight"
-                currencyCode={currencyCode}
-              />
-            </span>
-          )}
+          <span className="medium:sr-only">each</span>
+        </div>
+        <div>
+          <span className="sr-only">Total</span>
           <LineItemPrice
             item={item}
             style="tight"
             currencyCode={currencyCode}
           />
-        </span>
-      </Table.Cell>
-    </Table.Row>
+        </div>
+      </div>
+    </li>
   )
 }
 

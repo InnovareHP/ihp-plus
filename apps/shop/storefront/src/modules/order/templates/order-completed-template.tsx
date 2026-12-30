@@ -3,6 +3,7 @@ import OrderDocuments from "@modules/order/components/order-documents"
 import CartTotals from "@modules/common/components/cart-totals"
 import Help from "@modules/order/components/help"
 import Items from "@modules/order/components/items"
+import NextSteps from "@modules/order/components/next-steps"
 import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import PaymentDetails from "@modules/order/components/payment-details"
@@ -30,6 +31,7 @@ export default function OrderCompletedTemplate({
               Your order was placed successfully.
             </p>
           </div>
+          <NextSteps orderId={order.id} />
           <OrderDetails order={order} />
           <section aria-labelledby="order-items-heading">
             <h2
@@ -48,7 +50,7 @@ export default function OrderCompletedTemplate({
         <div className="relative">
           <section
             aria-labelledby="order-summary-heading"
-            className="sticky top-12 flex flex-col gap-y-5 rounded-[10px] border-2 border-brand-600 p-5 small:px-[27px] small:py-7"
+            className="sticky top-[116px] flex flex-col gap-y-5 rounded-[10px] border-2 border-brand-600 p-5 small:px-[27px] small:py-7"
           >
             <h2
               id="order-summary-heading"

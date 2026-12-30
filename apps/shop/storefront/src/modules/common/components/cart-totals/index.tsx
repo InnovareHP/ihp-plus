@@ -1,6 +1,6 @@
 "use client"
 
-import { convertToLocale } from "@lib/util/money"
+import { convertToLocale, shippingPrice } from "@lib/util/money"
 import React from "react"
 
 type CartTotalsProps = {
@@ -14,9 +14,11 @@ type CartTotalsProps = {
     discount_subtotal?: number | null
     credit_line_total?: number | null
   }
+  /** Shown instead of a price while no delivery method is chosen, so $0.00 never reads as free. */
+  shippingPending?: string
 }
 
-const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
+const CartTotals: React.FC<CartTotalsProps> = ({ totals, shippingPending }) => {
   const {
     currency_code,
     total,
@@ -30,20 +32,25 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   return (
     <div>
       <div className="flex flex-col gap-y-3 text-sm font-medium text-ink-muted">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Subtotal (excl. shipping and taxes)</span>
           <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
             {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
           </span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Shipping</span>
-          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
-            {convertToLocale({ amount: shipping_subtotal ?? 0, currency_code })}
+          <span
+            className="text-right"
+            data-testid="cart-shipping"
+            data-value={shipping_subtotal || 0}
+          >
+            {shippingPending ??
+              shippingPrice(shipping_subtotal ?? 0, currency_code)}
           </span>
         </div>
         {!!discount_subtotal && (
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-x-4">
             <span>Discount</span>
             <span
               className="text-[#076d0a]"
@@ -60,7 +67,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
         )}
         {!!credit_line_total && (
           // Orders show refunds as credit lines, so the total would otherwise disagree with the rows above it.
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-x-4">
             <span>Refunds and credits</span>
             <span className="text-[#076d0a]" data-testid="cart-credits">
               - {convertToLocale({ amount: credit_line_total, currency_code })}
@@ -75,7 +82,9 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
         </div>
       </div>
       <div className="mt-4 flex items-end justify-between gap-x-4 border-t-2 border-[#d9d9d9] pt-4">
-        <span className="text-sm font-semibold text-ink">Total</span>
+        <span className="text-sm font-semibold text-ink">
+          {shippingPending ? "Total before shipping" : "Total"}
+        </span>
         <span
           className="font-display text-[32px] font-semibold leading-[25px] text-ink"
           data-testid="cart-total"

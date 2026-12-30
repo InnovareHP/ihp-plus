@@ -2,6 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import type { SortOptions } from "../refinement-list/sort-products"
+import CategoryRow from "./category-row"
 
 const chip =
   "inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 motion-reduce:transition-none"
@@ -39,8 +40,7 @@ export default function CategoryFilter({
 
   return (
     <nav aria-label="Product categories" className="mb-8">
-      {/* One swipeable row on phones, so the filters do not push the products off screen. */}
-      <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 small:mx-0 small:flex-wrap small:overflow-visible small:px-0">
+      <CategoryRow current={current}>
         {links.map((link) => (
           <li key={link.key} className="shrink-0">
             <LocalizedClientLink
@@ -56,7 +56,7 @@ export default function CategoryFilter({
             </LocalizedClientLink>
           </li>
         ))}
-      </ul>
+      </CategoryRow>
     </nav>
   )
 }

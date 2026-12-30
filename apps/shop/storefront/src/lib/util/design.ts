@@ -22,8 +22,10 @@ export type DesignFile = { name: string; key?: string; url?: string }
 /** The file's link through the shop API, which forwards to wherever the file is stored. */
 export const fileLink = (file: DesignFile) =>
   file.key
-    ? `${process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ?? ""}/files/${encodeURIComponent(file.key)}`
-    : (file.url ?? "")
+    ? `${
+        process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ?? ""
+      }/files/${encodeURIComponent(file.key)}`
+    : file.url ?? ""
 export type Design = {
   kind: DesignKind
   files: DesignFile[]
@@ -73,12 +75,28 @@ export const designOf = (draft: DesignDraft): Design => ({
     f.stored
       ? [{ key: f.stored, name: f.name }]
       : f.url
-        ? [{ url: f.url, name: f.name }]
-        : []
+      ? [{ url: f.url, name: f.name }]
+      : []
   ),
   ...(draft.kind === "request" ? { brief: draft.brief.trim() } : {}),
   ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
 })
+
+/** A saved design back in the form's shape, so a shopper can edit it. */
+export const draftOf = (design: Design | null): DesignDraft =>
+  design
+    ? {
+        kind: design.kind,
+        files: (design.files ?? []).map((file, index) => ({
+          key: file.key ?? `saved-${index}`,
+          name: file.name,
+          url: fileLink(file),
+          stored: file.key,
+        })),
+        brief: design.brief ?? "",
+        link: design.link ?? "",
+      }
+    : emptyDesign
 
 export const readDesign = (
   metadata?: Record<string, unknown> | null
@@ -87,9 +105,7 @@ export const readDesign = (
   return design?.kind === "upload" || design?.kind === "request" ? design : null
 }
 
-export async function uploadArtwork(
-  file: File
-): Promise<{
+export async function uploadArtwork(file: File): Promise<{
   url: string
   key?: string | null
   name: string

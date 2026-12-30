@@ -1,4 +1,4 @@
-import { convertToLocale } from "@lib/util/money"
+import { convertToLocale, shippingPrice } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
 type OrderSummaryProps = {
@@ -6,16 +6,11 @@ type OrderSummaryProps = {
 }
 
 const OrderSummary = ({ order }: OrderSummaryProps) => {
-  const getAmount = (amount?: number | null) => {
-    if (!amount) {
-      return
-    }
-
-    return convertToLocale({
-      amount,
+  const getAmount = (amount?: number | null) =>
+    convertToLocale({
+      amount: amount ?? 0,
       currency_code: order.currency_code,
     })
-  }
 
   return (
     <section
@@ -52,7 +47,9 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
           )}
           <div className="flex items-center justify-between gap-x-4">
             <span>Shipping</span>
-            <span>{getAmount(order.shipping_total)}</span>
+            <span>
+              {shippingPrice(order.shipping_total ?? 0, order.currency_code)}
+            </span>
           </div>
           <div className="flex items-center justify-between gap-x-4">
             <span>Taxes</span>

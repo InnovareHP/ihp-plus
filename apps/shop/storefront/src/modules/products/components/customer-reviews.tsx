@@ -35,7 +35,7 @@ export default function CustomerReviews({ product }: { product: string }) {
     >
       <h2
         id="reviews-heading"
-        className="font-display text-[40px] font-semibold leading-[1.2] text-ink small:text-[48px]"
+        className="scroll-mt-32 font-display text-[40px] font-semibold leading-[1.2] text-ink small:text-[48px]"
       >
         Customer reviews {page && page.count > 0 && `(${page.count})`}
       </h2>

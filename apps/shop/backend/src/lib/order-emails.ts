@@ -252,6 +252,22 @@ export function proofReadyEmail(order: EmailOrder, note: string): ShopEmail {
   }
 }
 
+export function proofReminderEmail(order: EmailOrder): ShopEmail {
+  const url = orderUrl(order)
+  const body =
+    "Your proof is still waiting for you. We haven't started printing, because nothing prints until you approve it. It takes a minute: check the spelling, colors and layout, then approve it or tell us what to change."
+  return {
+    to: order.email,
+    subject: `Your proof for order #${order.display_id} needs your approval`,
+    html: layout(
+      `Order #${order.display_id} is waiting for your approval`,
+      [escape(greeting(order)), body],
+      { label: 'Review your proof', url },
+    ),
+    text: [greeting(order), '', body, '', `Review your proof: ${url}`].join('\n'),
+  }
+}
+
 export function proofAnsweredEmail(
   order: EmailOrder,
   proof: { status: string; feedback?: string },

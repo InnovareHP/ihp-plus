@@ -1,7 +1,9 @@
+import type { Rating } from "@lib/data/reviews"
 import { getStartingQuote } from "@lib/util/ihp-pricing"
 import { convertToLocale, convertUnitToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import StarRating from "@modules/products/components/star-rating"
 import SafeImage from "@modules/common/components/safe-image"
 import PlaceholderImage from "@modules/common/icons/placeholder-image"
 
@@ -14,9 +16,11 @@ const placeholder = (
 export default function ProductPreview({
   product,
   region,
+  rating,
 }: {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  rating?: Rating
 }) {
   const quote = getStartingQuote(product, region.currency_code)
   const image = product.thumbnail || product.images?.[0]?.url
@@ -68,6 +72,7 @@ export default function ProductPreview({
           each / {quote.quantity.toLocaleString("en-US")} units
         </p>
       )}
+      {rating && <StarRating rating={rating} className="mt-1" />}
     </LocalizedClientLink>
   )
 }

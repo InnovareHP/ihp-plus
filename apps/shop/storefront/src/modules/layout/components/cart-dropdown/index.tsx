@@ -88,7 +88,7 @@ const CartDropdown = ({
             href="/cart"
             data-testid="nav-cart-link"
           >
-            <CartLabel count={totalItems} />
+            <CartLabel count={cartState?.items?.length ?? 0} />
           </LocalizedClientLink>
         </PopoverButton>
         <Transition
