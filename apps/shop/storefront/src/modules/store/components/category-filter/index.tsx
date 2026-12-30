@@ -39,8 +39,8 @@ export default function CategoryFilter({
 
   return (
     <nav aria-label="Product categories" className="mb-8">
-      {/* One swipeable row on phones, so the filters do not push the products off screen. */}
-      <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 small:mx-0 small:flex-wrap small:overflow-visible small:px-0">
+      {/* One swipeable row on phones, whose faded edges replace the scrollbar as the hint that there is more. */}
+      <ul className="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 py-1 [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-24px),transparent)] small:mx-0 small:[mask-image:none] small:flex-wrap small:overflow-visible small:px-0">
         {links.map((link) => (
           <li key={link.key} className="shrink-0">
             <LocalizedClientLink

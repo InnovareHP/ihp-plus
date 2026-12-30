@@ -47,14 +47,6 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                 </Popover.Button>
               </div>
 
-              {open && (
-                <div
-                  className="pointer-events-auto fixed inset-0 z-[50] bg-ink/20"
-                  onClick={close}
-                  data-testid="side-menu-backdrop"
-                />
-              )}
-
               <Transition
                 show={open}
                 as={Fragment}
@@ -65,10 +57,13 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                 leaveFrom="opacity-100"
                 leaveTo="opacity-0"
               >
-                <PopoverPanel className="absolute inset-x-0 z-[51] m-2 flex h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] flex-col text-sm text-ink motion-reduce:transition-none xsmall:w-[360px]">
+                <PopoverPanel
+                  modal
+                  className="fixed inset-0 z-[51] flex h-dvh flex-col bg-white text-sm text-ink motion-reduce:transition-none"
+                >
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex h-full flex-col justify-between gap-y-6 overflow-y-auto rounded-[10px] border border-[#d9d9d9] bg-white p-5 shadow-xl"
+                    className="flex h-full flex-col gap-y-6 overflow-y-auto px-6 py-5"
                   >
                     <div className="flex justify-end" id="xmark">
                       <button
@@ -101,7 +96,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         )
                       })}
                     </ul>
-                    <div className="flex flex-col gap-y-4 border-t-2 border-[#d9d9d9] pt-4">
+                    <div className="mt-auto flex flex-col gap-y-4 border-t-2 border-[#d9d9d9] pt-4">
                       {!!locales?.length && (
                         <div
                           className="flex items-center justify-between text-ink"
