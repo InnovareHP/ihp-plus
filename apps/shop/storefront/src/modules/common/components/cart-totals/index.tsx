@@ -32,15 +32,19 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals, shippingPending }) => {
   return (
     <div>
       <div className="flex flex-col gap-y-3 text-sm font-medium text-ink-muted">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Subtotal (excl. shipping and taxes)</span>
           <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
             {convertToLocale({ amount: item_subtotal ?? 0, currency_code })}
           </span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-x-4">
           <span>Shipping</span>
-          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
+          <span
+            className="text-right"
+            data-testid="cart-shipping"
+            data-value={shipping_subtotal || 0}
+          >
             {shippingPending ??
               convertToLocale({
                 amount: shipping_subtotal ?? 0,
@@ -49,7 +53,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals, shippingPending }) => {
           </span>
         </div>
         {!!discount_subtotal && (
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-x-4">
             <span>Discount</span>
             <span
               className="text-[#076d0a]"
@@ -66,7 +70,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals, shippingPending }) => {
         )}
         {!!credit_line_total && (
           // Orders show refunds as credit lines, so the total would otherwise disagree with the rows above it.
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-x-4">
             <span>Refunds and credits</span>
             <span className="text-[#076d0a]" data-testid="cart-credits">
               - {convertToLocale({ amount: credit_line_total, currency_code })}

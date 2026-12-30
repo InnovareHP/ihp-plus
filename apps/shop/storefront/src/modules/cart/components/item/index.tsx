@@ -1,6 +1,6 @@
 "use client"
 
-import { Table, Text, clx } from "@medusajs/ui"
+import { Table, Text } from "@medusajs/ui"
 import { updateLineItem } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { getQuantityLimits } from "@lib/util/ihp-pricing"
@@ -16,11 +16,10 @@ import { useState } from "react"
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
-  type?: "full" | "preview"
   currencyCode: string
 }
 
-const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
+const Item = ({ item, currencyCode }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState(String(item.quantity))
@@ -62,19 +61,12 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       className="w-full border-b border-[#d9d9d9] hover:bg-transparent"
       data-testid="product-row"
     >
-      <Table.Cell
-        className={clx("!pl-0 py-5 pr-4 w-24", {
-          "hidden xsmall:table-cell": type === "full",
-        })}
-      >
+      <Table.Cell className="hidden w-24 !pl-0 py-5 pr-4 xsmall:table-cell">
         <LocalizedClientLink
           href={
             item.product_handle ? `/products/${item.product_handle}` : "/cart"
           }
-          className={clx("flex overflow-hidden rounded-[10px]", {
-            "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
-          })}
+          className="flex w-12 overflow-hidden rounded-[10px] small:w-24"
         >
           <Thumbnail
             thumbnail={item.thumbnail}
@@ -100,13 +92,13 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         <LineItemDesign metadata={item.metadata} />
       </Table.Cell>
 
-      {type === "full" && isFee && (
+      {isFee && (
         <Table.Cell>
           <Text className="text-sm text-ink">1</Text>
         </Table.Cell>
       )}
 
-      {type === "full" && !isFee && (
+      {!isFee && (
         <Table.Cell>
           <div className="flex items-center gap-1 small:gap-2">
             <DeleteButton
@@ -151,38 +143,16 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </Table.Cell>
       )}
 
-      {type === "full" && (
-        <Table.Cell className="hidden small:table-cell">
-          <LineItemUnitPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
-        </Table.Cell>
-      )}
+      <Table.Cell className="hidden small:table-cell">
+        <LineItemUnitPrice
+          item={item}
+          style="tight"
+          currencyCode={currencyCode}
+        />
+      </Table.Cell>
 
       <Table.Cell className="!pr-0">
-        <span
-          className={clx("!pr-0", {
-            "flex flex-col items-end h-full justify-center": type === "preview",
-          })}
-        >
-          {type === "preview" && (
-            <span className="flex gap-x-1 ">
-              <Text className="text-ink-muted">{item.quantity}x </Text>
-              <LineItemUnitPrice
-                item={item}
-                style="tight"
-                currencyCode={currencyCode}
-              />
-            </span>
-          )}
-          <LineItemPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
-        </span>
+        <LineItemPrice item={item} style="tight" currencyCode={currencyCode} />
       </Table.Cell>
     </Table.Row>
   )
