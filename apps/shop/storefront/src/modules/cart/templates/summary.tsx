@@ -35,7 +35,12 @@ const Summary = ({ cart }: SummaryProps) => {
       >
         Order summary
       </h2>
-      <CartTotals totals={cart} />
+      <CartTotals
+        totals={cart}
+        shippingPending={
+          cart.shipping_methods?.length ? undefined : "Calculated at checkout"
+        }
+      />
       <DiscountCode cart={cart} />
       <ShopButton
         href={"/checkout?step=" + step}

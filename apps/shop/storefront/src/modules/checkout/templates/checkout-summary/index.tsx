@@ -16,7 +16,14 @@ const CheckoutSummary = ({ cart }: { cart: any }) => {
           Order summary
         </h2>
         <ItemsPreviewTemplate cart={cart} />
-        <CartTotals totals={cart} />
+        <CartTotals
+          totals={cart}
+          shippingPending={
+            cart.shipping_methods?.length
+              ? undefined
+              : "Choose a delivery method"
+          }
+        />
         <DiscountCode cart={cart} />
       </section>
     </div>

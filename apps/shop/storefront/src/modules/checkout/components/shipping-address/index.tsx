@@ -31,6 +31,7 @@ const ShippingAddress = ({
     "shipping_address.first_name": start?.first_name || "",
     "shipping_address.last_name": start?.last_name || "",
     "shipping_address.address_1": start?.address_1 || "",
+    "shipping_address.address_2": start?.address_2 || "",
     "shipping_address.company": start?.company || "",
     "shipping_address.postal_code": start?.postal_code || "",
     "shipping_address.city": start?.city || "",
@@ -64,6 +65,7 @@ const ShippingAddress = ({
         "shipping_address.first_name": address?.first_name || "",
         "shipping_address.last_name": address?.last_name || "",
         "shipping_address.address_1": address?.address_1 || "",
+        "shipping_address.address_2": address?.address_2 || "",
         "shipping_address.company": address?.company || "",
         "shipping_address.postal_code": address?.postal_code || "",
         "shipping_address.city": address?.city || "",
@@ -160,6 +162,14 @@ const ShippingAddress = ({
           }
           required
           data-testid="shipping-address-input"
+        />
+        <Input
+          label="Apartment, suite, etc."
+          name="shipping_address.address_2"
+          autoComplete="address-line2"
+          value={formData["shipping_address.address_2"]}
+          onChange={handleChange}
+          data-testid="shipping-address-2-input"
         />
         <Input
           label="Company"

@@ -196,6 +196,23 @@ describe("setAddresses", () => {
     expect(body.billing_address).toEqual(body.shipping_address)
   })
 
+  it("keeps the suite for both the delivery and a separate billing address", async () => {
+    sdk.store.cart.update.mockResolvedValue({ cart: {} })
+    await expect(
+      setAddresses(
+        null,
+        form({
+          "shipping_address.address_2": "Suite 400",
+          same_as_billing: "",
+          "billing_address.address_2": "Floor 2",
+        })
+      )
+    ).rejects.toThrow("NEXT_REDIRECT")
+    const body = sdk.store.cart.update.mock.calls[0]?.[1]
+    expect(body.shipping_address.address_2).toBe("Suite 400")
+    expect(body.billing_address.address_2).toBe("Floor 2")
+  })
+
   it("asks for a phone the carrier can call", async () => {
     await expect(
       setAddresses(null, form({ "shipping_address.phone": "" }))

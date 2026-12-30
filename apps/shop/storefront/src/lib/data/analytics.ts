@@ -8,6 +8,7 @@ export type ShopEvent =
   | "shop.cart.item_added"
   | "shop.checkout.started"
   | "shop.order.placed"
+  | "shop.page.failed"
 
 /**
  * Sends a funnel event to PostHog's capture API from the server, keyed by the visitor's anonymous
