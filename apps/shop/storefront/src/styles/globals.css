@@ -60,6 +60,15 @@
   }
 }
 
+/* iPhones zoom the page in when a focused field's text is under 16px; :not() outranks text-sm. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select:not([hidden]),
+  textarea:not([hidden]) {
+    font-size: 16px;
+  }
+}
+
 @layer components {
   .content-container {
     @apply max-w-[1440px] w-full mx-auto px-6;

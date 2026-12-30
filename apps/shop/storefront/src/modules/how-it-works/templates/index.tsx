@@ -5,8 +5,9 @@ import StepRow, {
   type StepRowProps,
 } from "@modules/how-it-works/components/step-row"
 
+// The padding grows the tap area without moving the sentence around it.
 const inlineLink =
-  "rounded-soft font-semibold text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+  "py-2.5 rounded-soft font-semibold text-brand-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
 
 const STEPS: Omit<StepRowProps, "number">[] = [
   {

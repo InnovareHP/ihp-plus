@@ -183,10 +183,10 @@ export default function ProductActions({
       ? `Choose ${missingOptions.join(" and ")}`
       : "Choose another combination"
     : !quote
-      ? "Not available in your region"
-      : !inStock
-        ? "Out of stock"
-        : (designMissing ?? "Add to cart")
+    ? "Not available in your region"
+    : !inStock
+    ? "Out of stock"
+    : designMissing ?? "Add to cart"
 
   const actionsRef = useRef<HTMLDivElement>(null)
 
@@ -245,7 +245,7 @@ export default function ProductActions({
           />
           <LocalizedClientLink
             href={`/quote?product=${encodeURIComponent(product.title ?? "")}`}
-            className="self-start rounded-soft text-sm font-semibold text-brand-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            className="flex min-h-[44px] items-center self-start rounded-soft text-sm font-semibold text-brand-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
           >
             Need more than {maxQuantity.toLocaleString("en-US")} or a custom
             size? Get a quote
@@ -291,7 +291,7 @@ export default function ProductActions({
             (value): value is string => !!value
           )}
           total={quote?.total ?? null}
-          designFee={design.kind === "request" ? (designFee ?? null) : null}
+          designFee={design.kind === "request" ? designFee ?? null : null}
           currencyCode={region.currency_code}
           actionLabel={actionLabel}
           blocked={blocked}
