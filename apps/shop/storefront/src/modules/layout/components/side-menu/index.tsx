@@ -6,7 +6,6 @@ import { clx, useToggleState } from "@medusajs/ui"
 import { Fragment } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import SearchForm from "../search-form"
 import CountrySelect from "../country-select"
 import LanguageSelect from "../language-select"
 import { HttpTypes } from "@medusajs/types"
@@ -76,7 +75,6 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         <XMark aria-hidden="true" />
                       </button>
                     </div>
-                    <SearchForm wide />
                     <ul className="flex flex-col items-stretch justify-start">
                       {Object.entries(SideMenuItems).map(([name, href]) => {
                         return (

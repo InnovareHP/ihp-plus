@@ -3,7 +3,6 @@ import { Suspense } from "react"
 import { listCategories } from "@lib/data/categories"
 import BulkCta from "@modules/common/components/bulk-cta"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import SearchForm from "@modules/layout/components/search-form"
 import CategoryFilter from "@modules/store/components/category-filter"
 import RefinementList from "@modules/store/components/refinement-list"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -39,10 +38,6 @@ const StoreTemplate = async ({
             {query ? `Results for “${query}”` : "All products"}
           </h1>
           <RefinementList sortBy={sort} />
-        </div>
-        {/* The header has no room for search on phones. */}
-        <div className="mb-4 small:hidden">
-          <SearchForm wide />
         </div>
         <CategoryFilter
           categories={categories}
