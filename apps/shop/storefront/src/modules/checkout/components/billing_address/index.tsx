@@ -87,30 +87,48 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           onChange={handleChange}
           data-testid="billing-address-2-input"
         />
-        <Input
-          label="Company"
-          name="billing_address.company"
-          value={formData["billing_address.company"]}
-          onChange={handleChange}
-          autoComplete="organization"
-          data-testid="billing-company-input"
-        />
-        <Input
-          label={labels.postal}
-          name="billing_address.postal_code"
-          autoComplete="postal-code"
-          value={formData["billing_address.postal_code"]}
-          onChange={handleChange}
-          required
-          data-testid="billing-postal-input"
-        />
-        <Input
-          label="City"
-          name="billing_address.city"
-          autoComplete="address-level2"
-          value={formData["billing_address.city"]}
-          onChange={handleChange}
-        />
+        <div className="small:col-span-2">
+          <Input
+            label="Company"
+            name="billing_address.company"
+            value={formData["billing_address.company"]}
+            onChange={handleChange}
+            autoComplete="organization"
+            data-testid="billing-company-input"
+          />
+        </div>
+        {/* The order a US address is written in, on one line where it fits. */}
+        <div className="grid grid-cols-2 gap-4 small:col-span-2 small:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 small:col-span-1">
+            <Input
+              label="City"
+              name="billing_address.city"
+              autoComplete="address-level2"
+              value={formData["billing_address.city"]}
+              onChange={handleChange}
+              required
+              data-testid="billing-city-input"
+            />
+          </div>
+          <Input
+            label={labels.state}
+            name="billing_address.province"
+            autoComplete="address-level1"
+            value={formData["billing_address.province"]}
+            onChange={handleChange}
+            required={needsState(formData["billing_address.country_code"])}
+            data-testid="billing-province-input"
+          />
+          <Input
+            label={labels.postal}
+            name="billing_address.postal_code"
+            autoComplete="postal-code"
+            value={formData["billing_address.postal_code"]}
+            onChange={handleChange}
+            required
+            data-testid="billing-postal-input"
+          />
+        </div>
         <CountrySelect
           name="billing_address.country_code"
           autoComplete="country"
@@ -119,15 +137,6 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           onChange={handleChange}
           required
           data-testid="billing-country-select"
-        />
-        <Input
-          label={labels.state}
-          name="billing_address.province"
-          autoComplete="address-level1"
-          value={formData["billing_address.province"]}
-          onChange={handleChange}
-          required={needsState(formData["billing_address.country_code"])}
-          data-testid="billing-province-input"
         />
         <Input
           label="Phone"

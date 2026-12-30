@@ -2,6 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
+import BillingAddress from "../billing_address"
 import ShippingAddress from "."
 
 vi.mock("@lib/util/places", () => ({
@@ -73,4 +74,30 @@ it("requires the state for a US address only", async () => {
     "ph"
   )
   expect(state).not.toBeRequired()
+})
+
+it.each([
+  [
+    "shipping_address",
+    <ShippingAddress
+      key="s"
+      customer={null}
+      cart={cart}
+      checked
+      onChange={() => {}}
+    />,
+  ],
+  ["billing_address", <BillingAddress key="b" cart={cart} />],
+])("asks for %s in the order a US address is written", (prefix, form) => {
+  const { container } = render(form)
+  const names = Array.from(
+    container.querySelectorAll("input, select"),
+    (field) => field.getAttribute("name")
+  )
+  const from = names.indexOf(`${prefix}.city`)
+  expect(names.slice(from, from + 4)).toEqual(
+    ["city", "province", "postal_code", "country_code"].map(
+      (name) => `${prefix}.${name}`
+    )
+  )
 })
